@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Call Filter</string>
+    <string name="status_ready">Call Filter is ready. This app is the default phone app.</string>
     <string name="status_not_ready">Call Filter is not ready. Set it as the default phone app.</string>
+    <string name="action_set_default_dialer">Set as default phone app</string>
 </resources>

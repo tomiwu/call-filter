@@ -12,7 +12,7 @@ No Polish in code or docs. The app speaks Polish only to callers at runtime.
 | GATE | Merge gate | **GATE=github** | Public repo => GitHub Actions plus branch protection on `main`. |
 | PS3 | GitHub token | Fine-grained PAT for this repo only (Contents, Issues, Pull requests, Workflows, Administration, Actions, read/write) | Required for the Sandcastle loop. Name: `GITHUB_PAT_CALL_FILTER`. Not yet in the environment. |
 | PS4 | Other secrets | `telegramBotToken-callfilter` (later, BotFather). Loop webhook URL and key when the loop starts. | No paid API keys. Free/self-hosted only. |
-| PS5 | Language and stack | Native Android, Kotlin 2.5.0, Arrow 2.3.0.1, Vosk `vosk-model-small-pl-0.22`, min SDK 29 (Android 10), target/compile SDK 37 | Fits an old Galaxy S9/S10 and stock One UI. Newest stable versions on 2026-12-06. |
+| PS5 | Language and stack | Native Android, Kotlin 2.5.0, Arrow 2.3.0.1, Vosk `vosk-model-small-pl-0.22`, min SDK 29 (Android 10), target/compile SDK 36 | Fits an old Galaxy S9/S10 and stock One UI. Newest stable versions on 2026-12-06. |
 | PS6 | Required CI jobs | `format` (ktlint 1.8.0), `lint` (detekt 1.23.8 + Android lint), `build` (assembleDebug), `test` (JUnit 6.1.3), `crap` (JaCoCo 0.8.16 + CRAP gate, fail when a unit has CRAP ≥ 4) | No "skip if missing" steps. In-memory fakes only. No paid API in CI. |
 | D1 | Default dialer | Hold `ROLE_DIALER` and implement `InCallService`. Auto-answer unknown callers with `Call.answer()`. | Research FPA-1: CallScreeningService cannot answer or capture audio. |
 | D2 | Contacts | Contacts always ring. Never screened. | Owner rule. |

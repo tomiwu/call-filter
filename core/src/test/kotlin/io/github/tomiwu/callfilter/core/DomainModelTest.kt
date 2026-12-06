@@ -2,7 +2,6 @@ package io.github.tomiwu.callfilter.core
 
 import arrow.core.Either
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class DomainModelTest {
@@ -10,11 +9,8 @@ class DomainModelTest {
 
     @Test
     fun `CallerKind covers contact and unknown with a fake number`() {
-        val contact: CallerKind = CallerKind.Contact
-        val unknown: CallerKind = CallerKind.Unknown(fakeNumber)
-
-        assertTrue(contact is CallerKind.Contact)
-        assertEquals(fakeNumber, (unknown as CallerKind.Unknown).number)
+        assertEquals(CallerKind.Contact, CallerKind.Contact)
+        assertEquals(fakeNumber, CallerKind.Unknown(fakeNumber).number)
     }
 
     @Test
@@ -31,50 +27,43 @@ class DomainModelTest {
     }
 
     @Test
-    fun `SalesCategory lists drop categories from the classifier`() {
-        val categories: List<SalesCategory> =
+    fun `classifier sealed labels cover drop and pass variants`() {
+        assertEquals(
+            3,
             listOf(
                 SalesCategory.Marketing,
                 SalesCategory.Finance,
                 SalesCategory.Sales,
-            )
-
-        assertEquals(3, categories.size)
-    }
-
-    @Test
-    fun `PassReason lists pass categories from the classifier`() {
-        val reasons: List<PassReason> =
+            ).size,
+        )
+        assertEquals(
+            3,
             listOf(
                 PassReason.Courier,
                 PassReason.KnowsMe,
                 PassReason.NewNumber,
-            )
-
-        assertEquals(3, reasons.size)
+            ).size,
+        )
     }
 
     @Test
-    fun `Transcript holds text only from invented speech`() {
+    fun `Transcript holds trimmed text from invented speech`() {
         val phrase = "Hello, courier here with a parcel for unit nine"
-        val result = transcript(phrase)
-
-        assertEquals(Either.Right(Transcript(phrase)), result)
+        assertEquals(Either.Right(Transcript(phrase)), transcript(phrase))
+        assertEquals(Either.Right(Transcript(phrase)), transcript("  $phrase  "))
     }
 
     @Test
     fun `blank transcript is InvalidTranscript`() {
-        val result = transcript("   ")
-
         assertEquals(
             Either.Left(CallFilterError.InvalidTranscript("empty")),
-            result,
+            transcript("   "),
         )
     }
 
     @Test
     fun `phoneNumber accepts invented E164 fakes`() {
-        assertEquals(Either.Right(PhoneNumber("+48111000000")), phoneNumber("+48111000000"))
+        assertEquals(Either.Right(fakeNumber), phoneNumber(fakeNumber.e164))
     }
 
     @Test

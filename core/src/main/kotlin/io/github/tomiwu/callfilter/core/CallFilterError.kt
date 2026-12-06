@@ -25,4 +25,11 @@ sealed interface CallFilterError {
     ) : CallFilterError {
         override val message: String get() = "invalid transcript: $reason"
     }
+
+    /** Silence window parameters or timing events are not usable. */
+    data class InvalidSilenceWindow(
+        val reason: String,
+    ) : CallFilterError {
+        override val message: String get() = "invalid silence window: $reason"
+    }
 }

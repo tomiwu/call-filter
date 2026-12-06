@@ -1,6 +1,5 @@
 # detekt 1.23.8 rules for call-filter. Builds on the default config (--build-upon-default-config).
-# The rules here mirror docs/CODING_STANDARDS.md. Issue #2 adds the custom rules
-# (NoVar, NoNullLiteral, NoThrow, NoBareReturn, NoTryOutsideAllowList, SideEffectsAtEdge).
+# Custom rule set from :detekt-rules (issue #2).
 
 config:
   validation: true
@@ -8,6 +7,25 @@ config:
 
 build:
   maxIssues: 0
+
+call-filter:
+  active: true
+  NoVarInCore:
+    active: true
+  NoNullLiteralInCore:
+    active: true
+  NoThrow:
+    active: true
+  NoBareReturn:
+    active: true
+  NoTryOutsideAllowList:
+    active: true
+    # Allow try/catch only here (plus app/src/main edges enforced by path globs).
+    tryAllowList:
+      - '**/core/**/Eithers.kt'
+      - '**/app/src/main/**'
+  SideEffectsAtEdge:
+    active: true
 
 complexity:
   CyclomaticComplexMethod:
@@ -43,11 +61,11 @@ potential-bugs:
     excludes: ['**/test/**']
 
 style:
-  # Standard 2.4: no thrown exceptions in main code.
+  # Standard 2.4: no thrown exceptions in main code (app edge excluded by custom NoThrow).
   ThrowsCount:
     active: true
     max: 0
-    excludes: ['**/test/**']
+    excludes: ['**/test/**', '**/app/src/main/**']
   # Standard 2.3: no bare return. Expression bodies and when/fold do the work.
   ReturnCount:
     active: true
@@ -70,10 +88,12 @@ style:
         value: 'kotlin.checkNotNull'
       - reason: 'Standard 2.4: no unfinished code.'
         value: 'kotlin.TODO'
-      - reason: 'Standard 3.2: side effects only at the edge.'
+      - reason: 'Standard 3.2: println only at the app edge (SideEffectsAtEdge).'
         value: 'kotlin.io.println'
-      - reason: 'Standard 3.2: side effects only at the edge.'
+        excludes: ['**/app/src/main/**']
+      - reason: 'Standard 3.2: print only at the app edge (SideEffectsAtEdge).'
         value: 'kotlin.io.print'
+        excludes: ['**/app/src/main/**']
       - reason: 'Standard 3.2: side effects only at the edge.'
         value: 'kotlin.system.exitProcess'
   ForbiddenImport:

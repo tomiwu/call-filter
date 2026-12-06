@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "call-filter"
-include(":core", ":app")
+include(":core", ":app", ":detekt-rules")

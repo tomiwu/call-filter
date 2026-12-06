@@ -53,7 +53,16 @@ Active gates that mirror this file:
 - `ForbiddenImport` for `android.media.MediaRecorder`.
 - `UnsafeCallOnNullableType`, `LateinitUsage`, complexity limits.
 
-Issue #2 adds custom detekt rules: `NoVar`, `NoNullLiteral`, `NoThrow`, `NoBareReturn`, `NoTryOutsideAllowList`, `SideEffectsAtEdge`.
+Custom detekt plugin (`:detekt-rules`, wired in `scripts/ci/lint.sh`):
+
+- `NoVarInCore` — no `var` under `core/src/main`.
+- `NoNullLiteralInCore` — no `null` literal under `core/src/main`.
+- `NoThrow` — no `throw` outside `app/src/main`.
+- `NoBareReturn` — no bare `return` outside `app/src/main` (lambdas excluded).
+- `NoTryOutsideAllowList` — `try` only on paths in `config/detekt.yml` → `call-filter>NoTryOutsideAllowList>tryAllowList` (`**/core/**/Eithers.kt`, `**/app/src/main/**`).
+- `SideEffectsAtEdge` — no `android.*`, `java.io.*`, `java.net.*` imports and no `print`/`println` outside `app/src/main`.
+
+CI also runs detekt on `lint-gate-fixture/` (intentional `var` in core) and fails the `lint` job if that scan passes.
 
 ### 4.3 Android lint
 

@@ -4,7 +4,7 @@
 Reads standard input and writes standard output. It replaces:
 - the value of each environment variable in SECRET_NAMES (when it is set and 8+ characters),
 - token-shaped values (GitHub PATs, OAuth tokens, Telegram bot tokens, Bearer values, sk- keys),
-- phone numbers with 9 or more digits (privacy rule: no caller numbers in logs).
+- Polish and other phone-shaped values (privacy rule: no caller numbers in logs).
 """
 
 from __future__ import annotations
@@ -22,15 +22,19 @@ SECRET_NAMES = (
     "CURSOR_API_KEY",
     "LOOP_WEBHOOK_KEY",
     "TELEGRAM_BOT_TOKEN",
+    "telegramBotToken-callfilter",
 )
 
 PATTERNS = (
     re.compile(r"github_pat_[A-Za-z0-9_]{20,}"),
     re.compile(r"gh[pousr]_[A-Za-z0-9]{20,}"),
-    re.compile(r"\b\d{6,12}:[A-Za-z0-9_-]{30,}\b"),
+    re.compile(r"\b\d{6,12}:[A-Za-z0-9_-]{30,}\b"),  # Telegram bot token shape
     re.compile(r"(?i)bearer\s+[A-Za-z0-9._~+/=-]{8,}"),
     re.compile(r"\bsk-[A-Za-z0-9_-]{16,}"),
-    re.compile(r"\+?\d[\d \-]{7,}\d"),
+    re.compile(r"\+?48[\d \-]{9,}"),  # Polish numbers (+48, compact, grouped)
+    re.compile(r"\b0048[\d \-]{9,}"),
+    re.compile(r"\b[5678]\d{2}[\- ]\d{3}[\- ]\d{3}\b"),  # Polish local 9-digit mobile
+    re.compile(r"\+?\d[\d \-]{7,}\d"),  # other long digit sequences (caller IDs)
 )
 
 MASK = "[REDACTED]"

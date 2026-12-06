@@ -22,7 +22,7 @@ class NoVarInCore(
 
     override fun visitProperty(property: KtProperty) {
         super.visitProperty(property)
-        if (!property.isVar || !property.offAppMain() || !property.filePath().contains("/core/")) return
+        if (!property.isVar || !property.inCoreMain()) return
         report(CodeSmell(issue, Entity.from(property), "var is not allowed in core."))
     }
 }

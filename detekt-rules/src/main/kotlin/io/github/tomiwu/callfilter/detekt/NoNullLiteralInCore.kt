@@ -22,8 +22,7 @@ class NoNullLiteralInCore(
 
     override fun visitConstantExpression(expression: KtConstantExpression) {
         super.visitConstantExpression(expression)
-        if (expression.text != "null" || !expression.offAppMain()) return
-        if (!expression.filePath().contains("/core/")) return
+        if (expression.text != "null" || !expression.inCoreMain()) return
         report(CodeSmell(issue, Entity.from(expression), "null is not allowed in core."))
     }
 }

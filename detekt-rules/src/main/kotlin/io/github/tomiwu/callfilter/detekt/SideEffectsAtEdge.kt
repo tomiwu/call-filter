@@ -23,8 +23,7 @@ class SideEffectsAtEdge(
 
     override fun visitImportDirective(importDirective: KtImportDirective) {
         super.visitImportDirective(importDirective)
-        val path = importDirective.filePath()
-        if (!importDirective.offAppMain() || path.contains("/detekt-rules/")) return
+        if (!importDirective.offAppMainOutsideDetektRules()) return
         val imported = importDirective.importPath?.pathStr ?: return
         if (
             imported.startsWith("android.") ||
@@ -43,7 +42,7 @@ class SideEffectsAtEdge(
 
     override fun visitCallExpression(expression: KtCallExpression) {
         super.visitCallExpression(expression)
-        if (!expression.offAppMain() || expression.filePath().contains("/detekt-rules/")) return
+        if (!expression.offAppMainOutsideDetektRules()) return
         val callee = expression.calleeExpression?.text ?: return
         if (callee == "println" || callee == "print") {
             report(

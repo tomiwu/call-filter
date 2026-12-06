@@ -25,8 +25,7 @@ private fun listeningClassifierStep(event: OfflineClassifierEvent): Either<CallF
 private fun onListenTimeout(listenedMs: Long): Either<CallFilterError, OfflineClassifierState> =
     when {
         listenedMs < 0 -> invalidListenDuration(listenedMs)
-        listenedMs >= CLASSIFIER_UNCLEAR_TIMEOUT_MS -> decided(CLASSIFIER_UNCLEAR_DEFAULT).right()
-        else -> OfflineClassifierState.Listening.right()
+        else -> unclearOrListening(listenedMs)
     }
 
 private fun onTranscriptHeard(
@@ -44,21 +43,16 @@ private fun classifyHeard(
     listenedMs: Long,
 ): Either<CallFilterError, OfflineClassifierState> =
     classifyTranscriptText(rawText).fold(
-        {
-            when {
-                listenedMs >= CLASSIFIER_UNCLEAR_TIMEOUT_MS -> {
-                    decided(CLASSIFIER_UNCLEAR_DEFAULT).right()
-                }
-
-                else -> {
-                    OfflineClassifierState.Listening.right()
-                }
-            }
-        },
-        { decision -> decided(decision).right() },
+        { unclearOrListening(listenedMs) },
+        { decision -> OfflineClassifierState.Decided(decision).right() },
     )
 
-private fun decided(decision: CallDecision): OfflineClassifierState = OfflineClassifierState.Decided(decision)
+private fun unclearOrListening(listenedMs: Long): Either<CallFilterError, OfflineClassifierState> =
+    if (listenedMs >= CLASSIFIER_UNCLEAR_TIMEOUT_MS) {
+        OfflineClassifierState.Decided(CLASSIFIER_UNCLEAR_DEFAULT).right()
+    } else {
+        OfflineClassifierState.Listening.right()
+    }
 
 private fun invalidListenDuration(listenedMs: Long): Either<CallFilterError, OfflineClassifierState> =
     CallFilterError

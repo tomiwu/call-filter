@@ -204,9 +204,7 @@ class OfflineClassifierTest {
                         ),
                     expected =
                         Either.Right(
-                            OfflineClassifierState.Decided(
-                                CallDecision.Drop(SalesCategory.Sales),
-                            ),
+                            OfflineClassifierState.Decided(CLASSIFIER_UNCLEAR_DEFAULT),
                         ),
                 ),
                 Case(
@@ -215,9 +213,7 @@ class OfflineClassifierTest {
                     event = OfflineClassifierEvent.ListenTimeout(CLASSIFIER_UNCLEAR_TIMEOUT_MS),
                     expected =
                         Either.Right(
-                            OfflineClassifierState.Decided(
-                                CallDecision.Drop(SalesCategory.Sales),
-                            ),
+                            OfflineClassifierState.Decided(CLASSIFIER_UNCLEAR_DEFAULT),
                         ),
                 ),
                 Case(
@@ -231,13 +227,24 @@ class OfflineClassifierTest {
                     expected = Either.Right(OfflineClassifierState.Listening),
                 ),
                 Case(
-                    name = "negative listened duration is invalid",
+                    name = "negative listened duration on transcript is invalid",
                     initial = OfflineClassifierState.Listening,
                     event =
                         OfflineClassifierEvent.TranscriptHeard(
                             "kurier testowy",
                             listenedMs = -1,
                         ),
+                    expected =
+                        Either.Left(
+                            CallFilterError.InvalidClassifierListen(
+                                "listened duration -1 ms must be non-negative",
+                            ),
+                        ),
+                ),
+                Case(
+                    name = "negative listened duration on timeout is invalid",
+                    initial = OfflineClassifierState.Listening,
+                    event = OfflineClassifierEvent.ListenTimeout(-1),
                     expected =
                         Either.Left(
                             CallFilterError.InvalidClassifierListen(

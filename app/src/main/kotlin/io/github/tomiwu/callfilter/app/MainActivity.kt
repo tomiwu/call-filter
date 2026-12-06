@@ -11,7 +11,6 @@ import io.github.tomiwu.callfilter.app.dialer.isDefaultDialerRoleHeld
 import io.github.tomiwu.callfilter.core.DialerReadiness
 import io.github.tomiwu.callfilter.core.dialerReadiness
 
-/** Edge: default dialer role status and request (issue #8). */
 class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -29,20 +28,16 @@ class MainActivity : Activity() {
 
     private fun renderDialerStatus() {
         val readiness = dialerReadiness(isDefaultDialerRoleHeld())
-        findViewById<TextView>(R.id.dialer_status).setText(statusTextRes(readiness))
+        findViewById<TextView>(R.id.dialer_status).setText(
+            when (readiness) {
+                DialerReadiness.Ready -> R.string.status_ready
+                DialerReadiness.NotDefaultDialer -> R.string.status_not_ready
+            },
+        )
         findViewById<Button>(R.id.request_default_dialer).apply {
-            isEnabled = readiness is DialerReadiness.NotDefaultDialer
-            visibility =
-                when (readiness) {
-                    DialerReadiness.Ready -> View.GONE
-                    DialerReadiness.NotDefaultDialer -> View.VISIBLE
-                }
+            val notReady = readiness is DialerReadiness.NotDefaultDialer
+            visibility = if (notReady) View.VISIBLE else View.GONE
+            isEnabled = notReady && defaultDialerRoleRequestIntent() != null
         }
     }
-
-    private fun statusTextRes(readiness: DialerReadiness): Int =
-        when (readiness) {
-            DialerReadiness.Ready -> R.string.status_ready
-            DialerReadiness.NotDefaultDialer -> R.string.status_not_ready
-        }
 }

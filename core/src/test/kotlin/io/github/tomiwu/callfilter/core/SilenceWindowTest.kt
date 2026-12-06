@@ -117,6 +117,25 @@ class SilenceWindowTest {
                             CallFilterError.InvalidSilenceWindow("silence duration -1 ms must be non-negative"),
                         ),
                 ),
+                Case(
+                    name = "events end before required silence is invalid",
+                    requiredSilenceMs = 2_000,
+                    events = listOf(PostAnswerTimingEvent.Silence(500)),
+                    expected =
+                        Either.Left(
+                            CallFilterError.InvalidSilenceWindow("insufficient silence 500ms for required 2000 ms"),
+                        ),
+                ),
+                Case(
+                    name = "robocall after wait completes plays greeting",
+                    requiredSilenceMs = 1_000,
+                    events =
+                        listOf(
+                            PostAnswerTimingEvent.Silence(1_000),
+                            PostAnswerTimingEvent.RemoteSpeech(RemoteSpeechPattern.ObviousAutoDialer),
+                        ),
+                    expected = Either.Right(SilenceWindowOutcome.PlayGreeting),
+                ),
             )
     }
 }

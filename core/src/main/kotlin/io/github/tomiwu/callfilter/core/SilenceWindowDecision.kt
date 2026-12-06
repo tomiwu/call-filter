@@ -13,18 +13,16 @@ fun silenceWindowDecision(
 ): Either<CallFilterError, SilenceWindowOutcome> =
     when {
         requiredSilenceMs < SILENCE_WINDOW_MIN_MS || requiredSilenceMs > SILENCE_WINDOW_MAX_MS -> {
-            invalidRequiredSilence(requiredSilenceMs).left()
+            CallFilterError
+                .InvalidSilenceWindow(
+                    "required silence $requiredSilenceMs ms outside $SILENCE_WINDOW_MIN_MS..$SILENCE_WINDOW_MAX_MS",
+                ).left()
         }
 
         else -> {
             walkSilenceWindow(requiredSilenceMs, events, accumulatedSilenceMs = 0L)
         }
     }
-
-private fun invalidRequiredSilence(requiredSilenceMs: Long): CallFilterError.InvalidSilenceWindow =
-    CallFilterError.InvalidSilenceWindow(
-        "required silence $requiredSilenceMs ms outside $SILENCE_WINDOW_MIN_MS..$SILENCE_WINDOW_MAX_MS",
-    )
 
 private fun walkSilenceWindow(
     requiredSilenceMs: Long,
@@ -37,21 +35,16 @@ private fun walkSilenceWindow(
         }
 
         remainingEvents.isEmpty() -> {
-            insufficientSilence(accumulatedSilenceMs, requiredSilenceMs).left()
+            CallFilterError
+                .InvalidSilenceWindow(
+                    "insufficient silence ${accumulatedSilenceMs}ms for required $requiredSilenceMs ms",
+                ).left()
         }
 
         else -> {
             applyTimingEvent(requiredSilenceMs, remainingEvents.first(), remainingEvents.drop(1), accumulatedSilenceMs)
         }
     }
-
-private fun insufficientSilence(
-    accumulatedSilenceMs: Long,
-    requiredSilenceMs: Long,
-): CallFilterError.InvalidSilenceWindow =
-    CallFilterError.InvalidSilenceWindow(
-        "insufficient silence ${accumulatedSilenceMs}ms for required $requiredSilenceMs ms",
-    )
 
 private fun applyTimingEvent(
     requiredSilenceMs: Long,

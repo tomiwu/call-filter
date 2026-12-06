@@ -14,18 +14,19 @@ BACKUP_DOMAINS = ("root", "file", "database", "sharedpref", "external")
 
 
 def find_call_audio_files(storage_root: Path) -> list[Path]:
-    found: list[Path] = []
-    for path in storage_root.rglob("*"):
-        if path.is_file() and path.suffix.lower() in CALL_AUDIO_EXTENSIONS:
-            found.append(path)
-    return sorted(found)
+    return sorted(
+        path
+        for path in storage_root.rglob("*")
+        if path.is_file() and path.suffix.lower() in CALL_AUDIO_EXTENSIONS
+    )
 
 
 def assert_no_call_audio_files(storage_root: Path) -> None:
     files = find_call_audio_files(storage_root)
     if files:
-        joined = ", ".join(str(path) for path in files)
-        raise AssertionError(f"call-audio extensions found under {storage_root}: {joined}")
+        raise AssertionError(
+            f"call-audio extensions found under {storage_root}: {', '.join(map(str, files))}"
+        )
 
 
 def run_fake_call_session(storage_root: Path) -> None:
@@ -36,10 +37,7 @@ def run_fake_call_session(storage_root: Path) -> None:
 
 
 def manifest_backup_errors(manifest_path: Path, data_rules_path: Path) -> list[str]:
-    errors: list[str] = []
-    errors.extend(_application_backup_errors(manifest_path))
-    errors.extend(_data_extraction_errors(data_rules_path))
-    return errors
+    return _application_backup_errors(manifest_path) + _data_extraction_errors(data_rules_path)
 
 
 def _application_backup_errors(manifest_path: Path) -> list[str]:

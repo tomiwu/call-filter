@@ -7,4 +7,7 @@ sealed interface SalesCategory {
     data object Finance : SalesCategory
 
     data object Sales : SalesCategory
+
+    /** Obvious auto-dialer detected before the greeting wait finished. */
+    data object AutoDialer : SalesCategory
 }

@@ -29,11 +29,12 @@ class DomainModelTest {
     @Test
     fun `classifier sealed labels cover drop and pass variants`() {
         assertEquals(
-            3,
+            4,
             listOf(
                 SalesCategory.Marketing,
                 SalesCategory.Finance,
                 SalesCategory.Sales,
+                SalesCategory.AutoDialer,
             ).size,
         )
         assertEquals(

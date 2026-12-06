@@ -32,4 +32,11 @@ sealed interface CallFilterError {
     ) : CallFilterError {
         override val message: String get() = "invalid silence window: $reason"
     }
+
+    /** Classifier listen duration or timing events are not usable. */
+    data class InvalidClassifierListen(
+        val reason: String,
+    ) : CallFilterError {
+        override val message: String get() = "invalid classifier listen: $reason"
+    }
 }

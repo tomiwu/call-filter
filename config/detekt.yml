@@ -1,0 +1,97 @@
+# detekt 1.23.8 rules for call-filter. Builds on the default config (--build-upon-default-config).
+# The rules here mirror docs/CODING_STANDARDS.md. Issue #2 adds the custom rules
+# (NoVar, NoNullLiteral, NoThrow, NoBareReturn, NoTryOutsideAllowList, SideEffectsAtEdge).
+
+config:
+  validation: true
+  warningsAsErrors: true
+
+build:
+  maxIssues: 0
+
+complexity:
+  CyclomaticComplexMethod:
+    active: true
+    threshold: 8
+  LongMethod:
+    active: true
+    threshold: 30
+  LongParameterList:
+    active: true
+    functionThreshold: 6
+    constructorThreshold: 8
+
+exceptions:
+  TooGenericExceptionCaught:
+    active: true
+    excludes: ['**/core/Eithers.kt']
+  TooGenericExceptionThrown:
+    active: true
+  ThrowingExceptionsWithoutMessageOrCause:
+    active: true
+    excludes: ['**/test/**']
+  SwallowedException:
+    active: true
+
+potential-bugs:
+  UnsafeCallOnNullableType:
+    active: true
+  UnsafeCast:
+    active: true
+  LateinitUsage:
+    active: true
+    excludes: ['**/test/**']
+
+style:
+  # Standard 2.4: no thrown exceptions in main code.
+  ThrowsCount:
+    active: true
+    max: 0
+    excludes: ['**/test/**']
+  # Standard 2.3: no bare return. Expression bodies and when/fold do the work.
+  ReturnCount:
+    active: true
+    max: 0
+    excludeReturnFromLambda: false
+    excludeGuardClauses: false
+    excludes: ['**/test/**']
+  ForbiddenMethodCall:
+    active: true
+    methods:
+      - reason: 'Standard 2.4: report errors as values, not exceptions.'
+        value: 'kotlin.error'
+      - reason: 'Standard 2.4: report errors as values, not exceptions.'
+        value: 'kotlin.require'
+      - reason: 'Standard 2.4: report errors as values, not exceptions.'
+        value: 'kotlin.requireNotNull'
+      - reason: 'Standard 2.4: report errors as values, not exceptions.'
+        value: 'kotlin.check'
+      - reason: 'Standard 2.4: report errors as values, not exceptions.'
+        value: 'kotlin.checkNotNull'
+      - reason: 'Standard 2.4: no unfinished code.'
+        value: 'kotlin.TODO'
+      - reason: 'Standard 3.2: side effects only at the edge.'
+        value: 'kotlin.io.println'
+      - reason: 'Standard 3.2: side effects only at the edge.'
+        value: 'kotlin.io.print'
+      - reason: 'Standard 3.2: side effects only at the edge.'
+        value: 'kotlin.system.exitProcess'
+  ForbiddenImport:
+    active: true
+    imports:
+      - reason: 'Privacy rule: the app never records call audio.'
+        value: 'android.media.MediaRecorder'
+      - reason: 'Privacy rule: the app never writes audio files.'
+        value: 'android.media.AudioFileFormat'
+  WildcardImport:
+    active: true
+  MagicNumber:
+    active: true
+    excludes: ['**/test/**']
+  MaxLineLength:
+    active: true
+    maxLineLength: 120
+  UnusedPrivateMember:
+    active: true
+  VarCouldBeVal:
+    active: true

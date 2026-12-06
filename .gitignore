@@ -1,0 +1,35 @@
+# Build output
+.gradle/
+build/
+.kotlin/
+local.properties
+*.apk
+*.aab
+
+# Tools that scripts/tools.sh downloads
+.tools/
+
+# IDE
+.idea/
+*.iml
+.DS_Store
+
+# Secrets and local settings. Never commit these.
+.env
+.env.*
+!.env.example
+.sandcastle/.env
+*.jks
+*.keystore
+
+# Runtime data that must never enter the repo (privacy rule)
+app/src/main/assets/vosk-model-*/
+*.wav
+*.pcm
+*.ogg
+*.m4a
+*.mp3
+
+# Python
+__pycache__/
+*.pyc

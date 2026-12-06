@@ -1,0 +1,14 @@
+package io.github.tomiwu.callfilter.core
+
+/** A failure that the app can report. Each failure is a value, not an exception. */
+sealed interface CallFilterError {
+    val message: String
+
+    /** A call to a platform API failed with an exception. */
+    data class Unexpected(
+        val operation: String,
+        val reason: String,
+    ) : CallFilterError {
+        override val message: String get() = "$operation failed: $reason"
+    }
+}

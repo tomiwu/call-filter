@@ -1,0 +1,24 @@
+package io.github.tomiwu.callfilter.app
+
+import android.app.Application
+import android.util.Log
+
+/**
+ * Edge: the one last-resort guard of the app.
+ * It writes one log line with the exception class only. The message can contain a phone number,
+ * so the guard does not log it. Then the default handler stops the process.
+ */
+class CallFilterApplication : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        val previous = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, cause ->
+            Log.e(TAG, "Unexpected failure: ${cause.javaClass.name}")
+            previous?.uncaughtException(thread, cause)
+        }
+    }
+
+    private companion object {
+        const val TAG = "CallFilter"
+    }
+}

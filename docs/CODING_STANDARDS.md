@@ -1,0 +1,73 @@
+# call-filter coding standards
+
+Scope: all Kotlin code in this repository. Native Android, Kotlin 2.5, Arrow Core.
+Each rule has one reason. Adapted from [tomiwu/crap4s docs/CODING_STANDARDS.md](https://github.com/tomiwu/crap4s/blob/main/docs/CODING_STANDARDS.md).
+
+## 1. Design
+
+1. **Keep each concern in its own file.** Classifier, call policy, Telegram message, audio edge, dialer edge. Reason: a change then touches the smallest part of the code.
+2. **Compose the flow from small steps.** Answer → wait → greet → listen → classify → act. Reason: each step is easy to read and to test alone.
+3. **Model the domain with data classes and sealed types**, not with raw `String` or `Int`. Reason: names in code show the domain, and the compiler finds mix-ups.
+4. **Use an interface only where there are two or more real implementations, or a test double is necessary.** Reason: abstraction has a cost.
+5. **Inject dependencies through constructor or function parameters.** No DI framework. Reason: plain parameters keep tests simple.
+6. **Keep side effects at the edges.** Only `:app` edge types touch Android APIs, files, network, and logs. `:core` is pure. Reason: pure code needs no device to test.
+7. **Write a unit test for each business rule** without the device where possible. Reason: small tests find the exact failure.
+
+## 2. Kotlin and Arrow
+
+8. **Prefer expression bodies and `when` / `fold` / `getOrElse`.** Do not use a bare `return` in main code. Reason: one exit path, easy to follow.
+9. **Give an explicit result type to every public top-level or member function.** Reason: stable API and clearer compiler errors.
+10. **Do not use `null`, `!!`, `var`, or unsafe casts in core logic.** Prefer non-null types. Wrap a nullable platform value at the edge into `Option` / `Either` at once. Reason: these break the pure, type-safe core.
+11. **Report errors as values** (`Either<CallFilterError, A>` or Raise). No exception may escape from core. Reason: errors stay visible in types.
+12. **Use immutable collections.** Reason: no shared mutable state.
+13. **Keep the CRAP score of every unit below 4.** Formula: `CRAP = cc² × (1 − cov)³ + cc`. Reason: same gate as crap4s (stricter than the generic threshold of 6).
+14. **Wire implementations only at the edge** (`CallFilterApplication`, dialer service, test fakes). Core asks for ports through parameters. Reason: one place picks the implementations.
+15. **Do not write a pass-through function** whose body only calls another function with the same parameters. Inline it. Reason: the name adds no logic.
+16. **No exception may escape.** Do not write `throw` in main code. Do not write `try` outside the allow list (`core/.../Eithers.kt` and declared edge files). Wrap each call that can throw with `catching`. Do not use `error`, `require`, `check`, `TODO`, or `!!`. Reason: a failure is then a value.
+17. **Do side effects only at the edge.** Log, network, audio, contacts, dialer, files, and `var` are allowed only under `app/` edge packages and the allow list. Reason: pure code needs no files and no device to test.
+18. **Keep one last-resort guard, in `CallFilterApplication` only.** It logs the exception class name only (never a message that can hold a number), then defers to the previous handler. Reason: one place for an unexpected failure.
+19. **Do not hide a violation.** Do not widen detekt excludes to pass CI. Change the code. Reason: a long allow list removes the protection of the rules.
+20. **Privacy rules are coding rules.** Do not import `MediaRecorder`. Do not write call audio. Do not put real numbers or tokens in tests or logs. Reason: public repository and owner hard rule.
+
+## 3. Formatting (ktlint)
+
+- Tool: ktlint 1.8.0 (`ktlint_official` style).
+- Config: `.editorconfig`.
+- Check: `scripts/ci/format.sh`. Fix: `scripts/ci/format.sh --fix`.
+
+## 4. Static checks
+
+### 4.1 Kotlin compiler
+
+- JVM target 17.
+- `allWarningsAsErrors = true` in every module.
+
+### 4.2 detekt 1.23.8
+
+Config: `config/detekt.yml` with `--build-upon-default-config`.
+Active gates that mirror this file:
+
+- `ReturnCount` max 0 in main code (no bare `return`).
+- `ThrowsCount` max 0 in main code.
+- `ForbiddenMethodCall` for `error` / `require` / `check` / `TODO` / `println` / `exitProcess`.
+- `ForbiddenImport` for `android.media.MediaRecorder`.
+- `UnsafeCallOnNullableType`, `LateinitUsage`, complexity limits.
+
+Issue #2 adds custom detekt rules: `NoVar`, `NoNullLiteral`, `NoThrow`, `NoBareReturn`, `NoTryOutsideAllowList`, `SideEffectsAtEdge`.
+
+### 4.3 Android lint
+
+- `abortOnError = true`, `warningsAsErrors = true`.
+- Unstable version-noise checks are disabled only when they make the gate non-deterministic across tool releases.
+
+## 5. CI gate
+
+On each pull request and on `main`, GitHub Actions runs:
+
+1. `format` — ktlint check
+2. `lint` — detekt + Android lint
+3. `build` — `:app:assembleDebug`
+4. `test` — JUnit + script unit tests
+5. `crap` — JaCoCo on `:core`, then `scripts/crap_gate.py --threshold 4`
+
+No "skip if missing" steps. CI uses in-memory fakes only.

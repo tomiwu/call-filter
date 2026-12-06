@@ -11,9 +11,6 @@ concurrency:
 
 env:
   JAVA_VERSION: "21"
-  # Pinned. CI never skips these steps.
-  ANDROID_API: "37"
-  ANDROID_BUILD_TOOLS: "35.0.0"
 
 jobs:
   format:
@@ -38,8 +35,11 @@ jobs:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
       - uses: android-actions/setup-android@v3
-        with:
-          packages: platform-tools platforms;android-${{ env.ANDROID_API }} build-tools;${{ env.ANDROID_BUILD_TOOLS }}
+      - name: Install Android SDK packages
+        run: |
+          set -euo pipefail
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platform-tools" "platforms;android-36" "build-tools;35.0.0"
       - name: detekt and Android lint
         run: scripts/ci/lint.sh
 
@@ -53,8 +53,11 @@ jobs:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
       - uses: android-actions/setup-android@v3
-        with:
-          packages: platform-tools platforms;android-${{ env.ANDROID_API }} build-tools;${{ env.ANDROID_BUILD_TOOLS }}
+      - name: Install Android SDK packages
+        run: |
+          set -euo pipefail
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platform-tools" "platforms;android-36" "build-tools;35.0.0"
       - name: assembleDebug
         run: scripts/ci/build.sh
 
@@ -68,8 +71,11 @@ jobs:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
       - uses: android-actions/setup-android@v3
-        with:
-          packages: platform-tools platforms;android-${{ env.ANDROID_API }} build-tools;${{ env.ANDROID_BUILD_TOOLS }}
+      - name: Install Android SDK packages
+        run: |
+          set -euo pipefail
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platform-tools" "platforms;android-36" "build-tools;35.0.0"
       - name: unit tests and script tests
         run: scripts/ci/test.sh
 

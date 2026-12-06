@@ -11,4 +11,18 @@ sealed interface CallFilterError {
     ) : CallFilterError {
         override val message: String get() = "$operation failed: $reason"
     }
+
+    /** A dial string is not valid E.164 for this app. */
+    data class InvalidPhoneNumber(
+        val raw: String,
+    ) : CallFilterError {
+        override val message: String get() = "invalid phone number: $raw"
+    }
+
+    /** STT text is missing or not usable for classification. */
+    data class InvalidTranscript(
+        val reason: String,
+    ) : CallFilterError {
+        override val message: String get() = "invalid transcript: $reason"
+    }
 }

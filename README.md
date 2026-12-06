@@ -35,3 +35,14 @@ valid checksums.
 
 On a machine without the Android SDK, use `SKIP_ANDROID=1` for a local dry run.
 CI never sets that flag.
+
+## Default dialer on an API 29 emulator
+
+1. Install the debug APK (`./gradlew :app:assembleDebug`, then install from
+   `app/build/outputs/apk/debug/`).
+2. Open Call Filter. Tap **Set as default phone app**.
+3. In the system sheet, choose Call Filter as the phone app.
+4. The main screen must show that Call Filter is ready.
+
+If the role sheet does not appear, open **Settings → Apps → Default apps → Phone
+app** and select Call Filter.

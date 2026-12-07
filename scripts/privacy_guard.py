@@ -70,6 +70,7 @@ def _data_extraction_errors(data_rules_path: Path) -> list[str]:
                 errors.append(f"{data_rules_path}: <{section}> must exclude domain {domain!r}")
     return errors
 
+
 AUDIO_SINK_TOKENS = (
     "MediaRecorder",
     "FileOutputStream",

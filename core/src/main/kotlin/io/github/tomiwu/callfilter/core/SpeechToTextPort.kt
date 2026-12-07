@@ -22,12 +22,8 @@ fun sttEvent(
     text: String,
     listenedMs: Long,
 ): OfflineClassifierEvent =
-    when {
-        text.isBlank() && listenedMs >= CLASSIFIER_UNCLEAR_TIMEOUT_MS -> {
-            OfflineClassifierEvent.ListenTimeout(listenedMs)
-        }
-
-        else -> {
-            OfflineClassifierEvent.TranscriptHeard(text, listenedMs)
-        }
+    if (text.isBlank() && listenedMs >= CLASSIFIER_UNCLEAR_TIMEOUT_MS) {
+        OfflineClassifierEvent.ListenTimeout(listenedMs)
+    } else {
+        OfflineClassifierEvent.TranscriptHeard(text, listenedMs)
     }

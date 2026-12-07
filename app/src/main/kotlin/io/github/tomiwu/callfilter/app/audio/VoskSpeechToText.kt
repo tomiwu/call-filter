@@ -157,19 +157,18 @@ class VoskSpeechToText(
     }
 }
 
-/** Runs [block] and reports any failure, including a missing native library, as a value. Class name only. */
+/**
+ * Runs [block] and reports any failure as a value. Class name only.
+ * Arrow does not catch LinkageError, for example UnsatisfiedLinkError from a missing native library.
+ */
 private fun <A> sttCatching(
     stage: String,
     block: () -> A,
 ): Either<CallFilterError, A> =
-    catchingWithLinkage(block).mapLeft { cause ->
-        CallFilterError.SpeechToTextFailed(stage, cause.javaClass.simpleName)
-    }
-
-/** Arrow does not catch LinkageError, for example UnsatisfiedLinkError from a missing native library. */
-private fun <A> catchingWithLinkage(block: () -> A): Either<Throwable, A> =
-    try {
-        Either.catch(block)
-    } catch (cause: LinkageError) {
-        cause.left()
-    }
+    (
+        try {
+            Either.catch(block)
+        } catch (cause: LinkageError) {
+            cause.left()
+        }
+    ).mapLeft { cause -> CallFilterError.SpeechToTextFailed(stage, cause.javaClass.simpleName) }

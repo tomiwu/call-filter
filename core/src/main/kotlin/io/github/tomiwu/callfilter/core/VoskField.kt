@@ -12,6 +12,9 @@ enum class VoskField(
 
     /** Text of the running utterance (`partialResult`). */
     Partial("partial"),
+    ;
+
+    internal val pattern = Regex(""""$jsonName"\s*:\s*"((?:[^"\\]|\\.)*)"""")
 }
 
 private val UNESCAPE = Regex("""\\(u[0-9a-fA-F]{4}|.)""")
@@ -26,7 +29,7 @@ fun voskText(
     json: String,
     field: VoskField,
 ): Either<CallFilterError, String> =
-    Regex(""""${field.jsonName}"\s*:\s*"((?:[^"\\]|\\.)*)"""")
+    field.pattern
         .find(json)
         .toOption()
         .map { match -> unescapeJsonString(match.groupValues[1]) }

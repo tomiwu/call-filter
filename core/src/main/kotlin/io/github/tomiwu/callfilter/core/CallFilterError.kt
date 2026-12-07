@@ -39,4 +39,11 @@ sealed interface CallFilterError {
     ) : CallFilterError {
         override val message: String get() = "invalid classifier listen: $reason"
     }
+
+    /** A call policy event does not match the current state. */
+    data class InvalidCallPolicy(
+        val reason: String,
+    ) : CallFilterError {
+        override val message: String get() = "invalid call policy: $reason"
+    }
 }

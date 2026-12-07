@@ -33,5 +33,19 @@ class CallAudioStorageTest(unittest.TestCase):
             self.assertEqual([root / "capture.pcm"], found)
 
 
+LISTEN_EDGE = REPO_ROOT / "app/src/main/kotlin/io/github/tomiwu/callfilter/app/audio/VoskSpeechToText.kt"
+
+
+class ListenEdgeStorageTest(unittest.TestCase):
+    def test_vosk_listen_edge_has_no_audio_sink(self):
+        self.assertEqual([], privacy_guard.audio_sink_violations(LISTEN_EDGE))
+
+    def test_scanner_finds_an_audio_sink(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "Leaky.kt"
+            source.write_text("val out = FileOutputStream(path)\n", encoding="utf-8")
+            self.assertEqual([f"{source}: FileOutputStream"], privacy_guard.audio_sink_violations(source))
+
+
 if __name__ == "__main__":
     unittest.main()

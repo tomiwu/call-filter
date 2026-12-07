@@ -12,6 +12,7 @@ import arrow.core.flatMap
 import arrow.core.left
 import arrow.core.raise.either
 import arrow.core.raise.ensure
+import io.github.tomiwu.callfilter.app.logStep
 import io.github.tomiwu.callfilter.core.CallFilterError
 import io.github.tomiwu.callfilter.core.OfflineClassifierEvent
 import io.github.tomiwu.callfilter.core.SpeechToTextPort
@@ -66,6 +67,7 @@ class VoskSpeechToText(
                         recognizer.close()
                         model.close()
                     }.bind()
+            logStep("stt", "model loaded and microphone open")
             Session(model, recognizer, record, SystemClock.elapsedRealtime())
         }
 
@@ -92,7 +94,14 @@ class VoskSpeechToText(
 
     private fun listenOnce(active: Session): Either<CallFilterError, OfflineClassifierEvent> =
         sttCatching("read") { active.record.read(active.chunk, 0, active.chunk.size) }
-            .flatMap { count -> if (count > 0) recognize(active, count) else readFailed(count) }
+            .flatMap { count ->
+                if (count > 0) {
+                    active.stats.add(active.chunk, count)
+                    recognize(active, count)
+                } else {
+                    readFailed(count)
+                }
+            }
 
     private fun recognize(
         active: Session,
@@ -122,6 +131,7 @@ class VoskSpeechToText(
         val startedAtMs: Long,
     ) {
         val chunk = ShortArray(CHUNK_SAMPLES)
+        val stats = CaptureStats("stt")
         private var finished = ""
 
         /** Adds an ended utterance and returns all text heard so far. */
@@ -132,6 +142,7 @@ class VoskSpeechToText(
         fun listenedMs(): Long = SystemClock.elapsedRealtime() - startedAtMs
 
         fun close() {
+            logStep("stt", "closed after ${listenedMs()} ms, ${stats.summary()}")
             record.stop()
             record.release()
             recognizer.close()

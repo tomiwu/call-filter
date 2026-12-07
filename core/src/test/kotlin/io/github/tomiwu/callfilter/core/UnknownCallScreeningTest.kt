@@ -19,7 +19,7 @@ class UnknownCallScreeningTest {
         number: PhoneNumber,
         timing: List<Either<CallFilterError, PostAnswerTimingEvent>>,
         speech: List<Either<CallFilterError, OfflineClassifierEvent>> = emptyList(),
-        greetingStart: Either<CallFilterError, Unit> = Unit.right(),
+        greeting: GreetingPlayerPort = LoggingGreetingPlayer(log),
         notifier: TelegramNotifierPort = LoggingNotifier(log, telegram),
     ): Either<CallFilterError, CallDecision> =
         screenIncomingCall(
@@ -29,7 +29,7 @@ class UnknownCallScreeningTest {
             ScreeningPorts(
                 LoggingCallControl(log),
                 ScriptedTimingPort(log, timing),
-                LoggingGreetingPlayer(log, greetingStart),
+                greeting,
                 LoggingSpeechToText(log, ScriptedSpeechToTextPort(speech)),
                 notifier,
             ),
@@ -49,7 +49,7 @@ class UnknownCallScreeningTest {
         val robocall = PostAnswerTimingEvent.RemoteSpeech(RemoteSpeechPattern.ObviousAutoDialer).right()
 
         assertEquals(CallDecision.Drop(SalesCategory.AutoDialer).right(), screen(inventedUnknown, listOf(robocall)))
-        assertEquals(listOf("answer", "timing", "hangUp"), log.entries)
+        assertEquals(listOf("greeting-check", "answer", "speaker", "timing", "hangUp"), log.entries)
         assertEquals(emptyList<String>(), telegram.sent)
     }
 
@@ -59,7 +59,18 @@ class UnknownCallScreeningTest {
 
         assertEquals(CallDecision.Drop(SalesCategory.Finance).right(), result)
         assertEquals(
-            listOf("answer", "timing", "timing", "greeting-start", "greeting-done", "stt-start", "stt-stop", "hangUp"),
+            listOf(
+                "greeting-check",
+                "answer",
+                "speaker",
+                "timing",
+                "timing",
+                "greeting-start",
+                "greeting-done",
+                "stt-start",
+                "stt-stop",
+                "hangUp",
+            ),
             log.entries,
         )
         assertEquals(emptyList<String>(), telegram.sent)
@@ -72,7 +83,9 @@ class UnknownCallScreeningTest {
         assertEquals(CallDecision.Pass(PassReason.Courier).right(), result)
         assertEquals(
             listOf(
+                "greeting-check",
                 "answer",
+                "speaker",
                 "timing",
                 "timing",
                 "greeting-start",
@@ -98,30 +111,46 @@ class UnknownCallScreeningTest {
     }
 
     @Test
-    fun `a greeting failure stops the flow and keeps the call connected`() {
+    fun `a greeting failure mutes and ends the call instead of leaving an open line`() {
         val failure = CallFilterError.GreetingStartFailed("no asset")
 
-        val result = screen(inventedUnknown, enoughSilence, greetingStart = failure.left())
+        val result =
+            screen(inventedUnknown, enoughSilence, greeting = LoggingGreetingPlayer(log, startResult = failure.left()))
 
         assertEquals(failure.left(), result)
-        assertEquals(listOf("answer", "timing", "timing", "greeting-start"), log.entries)
+        assertEquals(
+            listOf("greeting-check", "answer", "speaker", "timing", "timing", "greeting-start", "abort"),
+            log.entries,
+        )
     }
 
     @Test
-    fun `a timing failure stops the flow and keeps the call connected`() {
+    fun `a timing failure mutes and ends the call`() {
         val failure = CallFilterError.InvalidSilenceWindow("mic lost")
 
         assertEquals(failure.left(), screen(inventedUnknown, listOf(failure.left())))
-        assertEquals(listOf("answer", "timing"), log.entries)
+        assertEquals(listOf("greeting-check", "answer", "speaker", "timing", "abort"), log.entries)
     }
 
     @Test
-    fun `a speech failure stops the flow and keeps the call connected`() {
+    fun `a speech failure mutes and ends the call without a Telegram notice`() {
         val failure = CallFilterError.SpeechToTextFailed("read", "mic lost")
 
         assertEquals(failure.left(), screen(inventedUnknown, enoughSilence, listOf(failure.left())))
+        assertEquals(true, log.entries.contains("abort"))
         assertEquals(false, log.entries.contains("hangUp"))
         assertEquals(emptyList<String>(), telegram.sent)
+    }
+
+    @Test
+    fun `an unknown call with no greeting is not answered and keeps ringing`() {
+        val missing = CallFilterError.InvalidGreetingAsset("no greeting imported")
+
+        val result =
+            screen(inventedUnknown, enoughSilence, greeting = LoggingGreetingPlayer(log, checkResult = missing.left()))
+
+        assertEquals(missing.left(), result)
+        assertEquals(listOf("greeting-check"), log.entries)
     }
 
     @Test

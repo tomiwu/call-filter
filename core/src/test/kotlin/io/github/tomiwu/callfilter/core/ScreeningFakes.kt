@@ -19,7 +19,11 @@ class LoggingCallControl(
 ) : CallControlPort {
     override fun answerAudioOnly() = log.add("answer")
 
+    override fun routeToSpeaker() = log.add("speaker")
+
     override fun hangUp() = log.add("hangUp")
+
+    override fun abortScreening() = log.add("abort")
 }
 
 class ScriptedTimingPort(
@@ -38,7 +42,13 @@ class ScriptedTimingPort(
 class LoggingGreetingPlayer(
     private val log: CallLog,
     private val startResult: Either<CallFilterError, Unit> = Unit.right(),
+    private val checkResult: Either<CallFilterError, Unit> = Unit.right(),
 ) : GreetingPlayerPort {
+    override fun check(): Either<CallFilterError, Unit> {
+        log.add("greeting-check")
+        return checkResult
+    }
+
     override fun start(): Either<CallFilterError, Unit> {
         log.add("greeting-start")
         return startResult

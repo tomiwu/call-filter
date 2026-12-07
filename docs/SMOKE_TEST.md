@@ -22,7 +22,7 @@ If a call does not connect or has no audio, **stop**. Do not install Call Filter
 
 Use the GitHub Release asset (debug APK, includes the offline Polish Vosk model, about 50 MB plus the app):
 
-`https://github.com/tomiwu/call-filter/releases/download/v0.1.0-smoke/call-filter-v0.1.0-smoke.apk`
+`https://github.com/tomiwu/call-filter/releases/download/v0.1.1-smoke/call-filter-v0.1.1-smoke.apk`
 
 On the S9 (Lineage browser):
 
@@ -34,10 +34,12 @@ On the S9 (Lineage browser):
 From a Mac with USB (`adb`):
 
 ```bash
-adb install -r call-filter-v0.1.0-smoke.apk
+adb install -r call-filter-v0.1.1-smoke.apk
 ```
 
 This is a **debug** build. It is not signed for Play.
+
+Each release APK is signed with a new debug key. If an older Call Filter build is on the phone, **uninstall it first** (Settings → Apps → Call Filter → Uninstall), or the install fails. Then repeat the steps below, because the settings go with the old app.
 
 ## 3. Grant permissions
 
@@ -47,6 +49,16 @@ In Call Filter, tap **Grant contacts and microphone**. Allow:
 - **Microphone** — without this, the app cannot listen after the greeting.
 
 The app also uses telephone and internet permissions at install time (default dialer, Telegram HTTPS).
+
+## 3a. Turn on call listening (accessibility)
+
+Android gives an ordinary app **silence** from the microphone while a call is active. The one documented exception is an enabled accessibility service. Call Filter ships one that does nothing else. It reads no screen.
+
+1. In Call Filter, tap **Open accessibility settings**.
+2. Open **Call Filter** and turn it **on**. If the switch is grey, open Settings → Apps → Call Filter → ⋮ → **Allow restricted settings**, then try again.
+3. Back in Call Filter, the screen must say that call listening is on.
+
+Without this step the greeting still plays, but the app cannot hear the caller. After 10 seconds it treats the call as unclear and **hangs up**.
 
 ## 4. Set Call Filter as the default Phone app
 
@@ -58,7 +70,9 @@ If the sheet does not appear: **Settings → Apps → Default apps → Phone app
 
 ## 5. Import your own Polish greeting
 
-The APK ships a short **placeholder tone**, not your voice. The app can import your own WAV (human voice, Polish). There is no in-app recorder in this version.
+The APK has **no built-in greeting**. You must import your own WAV (human voice, Polish). There is no in-app recorder in this version.
+
+**Until you import a greeting, Call Filter does not answer unknown calls.** They ring as normal. This is on purpose: an answered call with nothing to play is an open line to your room.
 
 1. Record a short greeting on another device (for example the iPhone). Save it as a **WAV**, under **300 KB**.
 2. Copy the file to the S9 (USB, SD card, or a local share). Do not put a real call recording in the public repo.
@@ -100,23 +114,43 @@ Use a second phone. Keep the S9 screen on so you can watch the first runs.
 | Test | What you do | Expected result |
 | --- | --- | --- |
 | Contact rings | Call the S9 from the test contact | The call rings as a normal incoming call. Call Filter does not auto-answer and does not play the greeting. |
-| Unknown + greeting | Call the S9 from a number that is **not** in contacts | After a short silence (about 2 s), the S9 answers and plays your greeting on the speaker. |
+| Unknown + greeting | Call the S9 from a number that is **not** in contacts | The S9 answers, switches to the speaker at full call volume, and after about 2 s plays your greeting. The caller hears the greeting. Hold the second phone away from the S9 so it does not feed back. |
 | Marketing drop | As an unknown caller, after the greeting, say a sales phrase in Polish (for example you sell insurance or a loan) | The S9 hangs up in silence. No Telegram message. |
 | Courier pass | As an unknown caller, after the greeting, say you are a courier with a parcel | The call stays up. A short Telegram message arrives on the **iPhone**. |
 | No recording | After the tests, search the S9 for new WAV/PCM files from the call | There must be no call-audio file. The greeting file in the app directory is not a call recording. |
 
-## 9. If something fails
+## 9. Read the log
+
+Every state change writes one line with the tag `CallFilter`. The log never holds a number, a transcript, or a token. Connect the S9 to the Mac with USB debugging on, then run:
+
+```bash
+adb logcat -s CallFilter:V
+```
+
+A good unknown call shows this order: `call-added`, `greeting` (ready), `screening: started`, `answer`, `call-state: ACTIVE`, `route-speaker` (confirmed=true), `mic-timing` (open), `greeting: playing`, `greeting: finished`, `stt` (open), then `screening: decision`, `hang-up` or a Telegram step, then `call-removed`.
+
+Warnings to look for:
+
+- `greeting: not ready` — no greeting imported. The call keeps ringing.
+- `route-speaker: NOT confirmed` — Telecom did not move the call to the speaker.
+- `microphone gives only zeros` — Android silences capture in this call. Turn on call listening (step 3a). If it stays silent with the service on, this phone blocks capture in calls and the app cannot hear the caller.
+- `abort` — a step failed after the answer. The app muted the microphone and hung up. It never leaves an open line.
+
+## 10. If something fails
 
 - **No incoming or outgoing voice before install:** a ROM or network problem, not this app. See step 1.
 - **Install blocked:** allow unknown sources for the browser or use `adb install`.
 - **Every call is screened, including a contact:** grant contacts permission and check the number format of the contact.
-- **Greeting is a beep, not your voice:** import the WAV (step 5).
+- **The unknown call only rings and is not answered:** you have not imported a greeting (step 5).
 - **No Telegram message on a pass:** check token, chat id, that you sent a first message to the bot, and that the S9 has internet (Wi-Fi is enough).
 - **Greeting plays but the app never classifies speech:** confirm microphone permission. On Android 17, microphone use during a call as the default dialer should be allowed; if it is still silent, note it as a platform issue.
 - **The screen says the speech model is missing:** you installed a CI APK without the model. Install the GitHub Release APK from step 2.
 
-## 10. Known limits of this build
+## 11. Known limits of this build
 
 - The robocall (auto-dialer) hang-up is a placeholder: it does **not** drop obvious robocalls yet. Sales drop still depends on the spoken words after the greeting.
 - The app targets Android API 36. The S9 runs Android 17 (API 37). Role, InCallService, and microphone APIs still exist. This combination was not tested before this smoke test.
 - The APK is a debug build.
+- **Acoustic path only.** A third-party app cannot put audio into the cellular uplink. Call Filter plays the greeting on the speaker and the microphone of the same phone carries it to the caller. The caller also hears the room during the whole screening. The microphone must stay open, because the greeting and the listening both need it. Muting would silence both. The app mutes only when it aborts.
+- **Listening needs the accessibility service.** Without it Android returns silence. Even with it, some phone makers block capture in calls. The log line `microphone gives only zeros` shows this.
+- **No call screen yet.** The app has no incoming-call or in-call screen. A contact call rings, but you have no button in Call Filter to answer it, and a passed call has no hang-up button. Use a headset button or switch the default Phone app back to the Lineage Phone app after the test.

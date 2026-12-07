@@ -39,7 +39,7 @@ jobs:
         id: apk
         run: |
           set -euo pipefail
-          TAG="${GITHUB_REF_NAME:-v0.1.0-smoke}"
+          TAG="${GITHUB_REF_NAME:-v0.1.1-smoke}"
           OUT="call-filter-${TAG}.apk"
           cp app/build/outputs/apk/debug/app-debug.apk "$OUT"
           echo "file=$OUT" >> "$GITHUB_OUTPUT"

@@ -81,6 +81,8 @@ class GreetingPlaybackTest {
         var startCalls = 0
         var finishCalls = 0
 
+        override fun check(): Either<CallFilterError, Unit> = Unit.right()
+
         override fun start(): Either<CallFilterError, Unit> {
             startCalls += 1
             return startResult

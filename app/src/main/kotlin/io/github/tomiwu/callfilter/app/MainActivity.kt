@@ -10,6 +10,7 @@ import android.widget.TextView
 import io.github.tomiwu.callfilter.R
 import io.github.tomiwu.callfilter.app.audio.clearCustomGreeting
 import io.github.tomiwu.callfilter.app.audio.replaceCustomGreeting
+import io.github.tomiwu.callfilter.app.dialer.accessibilitySettingsIntent
 import io.github.tomiwu.callfilter.app.dialer.defaultDialerRoleRequestIntent
 import io.github.tomiwu.callfilter.app.settings.TelegramDeviceSettings
 import io.github.tomiwu.callfilter.core.GREETING_ASSET_MAX_BYTES
@@ -23,6 +24,9 @@ class MainActivity : Activity() {
         }
         findViewById<Button>(R.id.request_permissions).setOnClickListener {
             requestPermissions(REQUIRED_PERMISSIONS, REQUEST_PERMISSIONS)
+        }
+        findViewById<Button>(R.id.open_accessibility).setOnClickListener {
+            startActivity(accessibilitySettingsIntent())
         }
         findViewById<Button>(R.id.import_greeting).setOnClickListener { openGreetingPicker() }
         findViewById<Button>(R.id.clear_greeting).setOnClickListener {

@@ -2,6 +2,8 @@ package io.github.tomiwu.callfilter.app
 
 import android.app.Application
 import android.util.Log
+import io.github.tomiwu.callfilter.core.ContactsPort
+import io.github.tomiwu.callfilter.core.EmptyContactsPort
 
 /**
  * Edge: the one last-resort guard of the app.
@@ -9,6 +11,8 @@ import android.util.Log
  * so the guard does not log it. Then the default handler stops the process.
  */
 class CallFilterApplication : Application() {
+    val contactsPort: ContactsPort = EmptyContactsPort()
+
     override fun onCreate() {
         super.onCreate()
         val previous = Thread.getDefaultUncaughtExceptionHandler()

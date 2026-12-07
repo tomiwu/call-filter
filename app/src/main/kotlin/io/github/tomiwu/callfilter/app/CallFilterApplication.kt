@@ -2,18 +2,17 @@ package io.github.tomiwu.callfilter.app
 
 import android.app.Application
 import android.util.Log
-import io.github.tomiwu.callfilter.BuildConfig
 import io.github.tomiwu.callfilter.app.audio.MicPostAnswerTiming
 import io.github.tomiwu.callfilter.app.audio.SpeakerGreetingPlayer
 import io.github.tomiwu.callfilter.app.audio.VoskSpeechToText
+import io.github.tomiwu.callfilter.app.contacts.DeviceContactsPort
+import io.github.tomiwu.callfilter.app.settings.TelegramDeviceSettings
 import io.github.tomiwu.callfilter.app.telegram.TelegramBotNotifier
 import io.github.tomiwu.callfilter.core.ContactsPort
-import io.github.tomiwu.callfilter.core.EmptyContactsPort
 import io.github.tomiwu.callfilter.core.GreetingPlayerPort
 import io.github.tomiwu.callfilter.core.RemoteSpeechPattern
 import io.github.tomiwu.callfilter.core.SpeechToTextPort
 import io.github.tomiwu.callfilter.core.TelegramNotifierPort
-import io.github.tomiwu.callfilter.core.telegramConfig
 
 /**
  * Edge: the one last-resort guard of the app.
@@ -21,7 +20,7 @@ import io.github.tomiwu.callfilter.core.telegramConfig
  * so the guard does not log it. Then the default handler stops the process.
  */
 class CallFilterApplication : Application() {
-    val contactsPort: ContactsPort = EmptyContactsPort()
+    val contactsPort: ContactsPort by lazy { DeviceContactsPort(this) }
 
     fun newGreetingPlayer(): GreetingPlayerPort = SpeakerGreetingPlayer(applicationContext)
 
@@ -34,9 +33,8 @@ class CallFilterApplication : Application() {
 
     fun newSpeechToText(): SpeechToTextPort = VoskSpeechToText(applicationContext)
 
-    /** The token and chat id come from the build config. A build without them returns a config error on send. */
-    fun newTelegramNotifier(): TelegramNotifierPort =
-        TelegramBotNotifier(telegramConfig(BuildConfig.TELEGRAM_BOT_TOKEN, BuildConfig.TELEGRAM_CHAT_ID))
+    /** Prefers token and chat id saved on the device. Build values are the fallback. */
+    fun newTelegramNotifier(): TelegramNotifierPort = TelegramBotNotifier(TelegramDeviceSettings(this).config())
 
     override fun onCreate() {
         super.onCreate()

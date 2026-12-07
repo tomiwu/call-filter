@@ -1,7 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Call Filter</string>
-    <string name="status_ready">Call Filter is ready. This app is the default phone app.</string>
-    <string name="status_not_ready">Call Filter is not ready. Set it as the default phone app.</string>
+    <string name="status_ready">Call Filter is the default phone app.</string>
+    <string name="status_not_ready">Call Filter is not the default phone app.</string>
     <string name="action_set_default_dialer">Set as default phone app</string>
+    <string name="action_grant_permissions">Grant contacts and microphone</string>
+    <string name="status_permissions_ok">Contacts and microphone permissions are granted.</string>
+    <string name="status_permissions_missing">Grant contacts and microphone permissions. Without contacts, every call is treated as unknown. Without the microphone, the app cannot listen.</string>
+    <string name="status_greeting_custom">A custom greeting file is on the device. This is the file the app will play.</string>
+    <string name="status_greeting_placeholder">No custom greeting yet. The app will play the bundled placeholder tone. Import a short WAV of your own voice (under 300 KB).</string>
+    <string name="status_greeting_import_failed">The greeting file was not saved. Use a small WAV (under 300 KB).</string>
+    <string name="action_import_greeting">Import my greeting (WAV)</string>
+    <string name="action_clear_greeting">Use the placeholder greeting</string>
+    <string name="status_telegram_ready">Telegram settings are saved on the device. The token is not shown.</string>
+    <string name="status_telegram_missing">Enter the Telegram bot token and chat id, then save. Messages go to that chat (for example an iPhone Telegram app). The token is not logged.</string>
+    <string name="hint_telegram_token">Bot token (hidden)</string>
+    <string name="hint_telegram_chat_id">Chat id</string>
+    <string name="action_save_telegram">Save Telegram settings</string>
+    <string name="status_model_present">The offline Polish speech model is in this APK.</string>
+    <string name="status_model_missing">The offline Polish speech model is not in this APK. Install the smoke-test APK from the GitHub Release, or build with scripts/fetch_vosk_model.sh first.</string>
 </resources>

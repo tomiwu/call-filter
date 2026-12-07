@@ -33,6 +33,18 @@ fun telegramConfig(
         else -> TelegramConfig(botToken, chatId).right()
     }
 
+/** Prefers values stored on the device. Blank stored values fall back to the build values. */
+fun resolvedTelegramConfig(
+    storedBotToken: String,
+    storedChatId: String,
+    buildBotToken: String,
+    buildChatId: String,
+): Either<CallFilterError, TelegramConfig> =
+    telegramConfig(
+        storedBotToken.ifBlank { buildBotToken },
+        storedChatId.ifBlank { buildChatId },
+    )
+
 /** The one short text for a passed call. */
 fun passMessageText(
     number: PhoneNumber,

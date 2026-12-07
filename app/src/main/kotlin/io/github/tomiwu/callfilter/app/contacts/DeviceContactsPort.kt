@@ -28,15 +28,17 @@ class DeviceContactsPort(
     private fun lookup(
         resolver: ContentResolver,
         e164: String,
-    ): Boolean {
-        val uri =
-            Uri.withAppendedPath(
-                ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
-                Uri.encode(e164),
-            )
+    ): Boolean =
         resolver
-            .query(uri, arrayOf(ContactsContract.PhoneLookup._ID), null, null, null)
-            ?.use { cursor -> cursor.count > 0 }
+            .query(
+                Uri.withAppendedPath(
+                    ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
+                    Uri.encode(e164),
+                ),
+                arrayOf(ContactsContract.PhoneLookup._ID),
+                null,
+                null,
+                null,
+            )?.use { cursor -> cursor.count > 0 }
             ?: false
-    }
 }

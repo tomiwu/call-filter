@@ -8,8 +8,8 @@ fun interface CallControlPort {
 fun performCallAction(
     action: CallAction,
     control: CallControlPort,
-): Unit =
-    when (action) {
-        CallAction.Answer -> control.answerAudioOnly()
-        else -> Unit
+) {
+    if (action == CallAction.Answer) {
+        control.answerAudioOnly()
     }
+}

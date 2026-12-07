@@ -16,7 +16,6 @@ class CallNumberEdgeTest {
     }
 
     data class DialHandleCase(
-        val name: String,
         val handlePart: String?,
         val expected: arrow.core.Either<CallFilterError, PhoneNumber>,
     )
@@ -26,17 +25,14 @@ class CallNumberEdgeTest {
         fun dialHandleCases(): List<DialHandleCase> =
             listOf(
                 DialHandleCase(
-                    name = "e164 handle",
                     handlePart = "+48111000003",
                     expected = PhoneNumber("+48111000003").right(),
                 ),
                 DialHandleCase(
-                    name = "national digits prefixed",
                     handlePart = "48111000003",
                     expected = PhoneNumber("+48111000003").right(),
                 ),
                 DialHandleCase(
-                    name = "missing handle",
                     handlePart = null,
                     expected = CallFilterError.InvalidPhoneNumber("missing").left(),
                 ),

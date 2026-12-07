@@ -8,10 +8,5 @@ import io.github.tomiwu.callfilter.core.phoneNumber
 
 fun dialHandleToPhoneNumber(handlePart: String?): Either<CallFilterError, PhoneNumber> =
     handlePart?.let { raw ->
-        val candidate =
-            when {
-                raw.startsWith("+") -> raw
-                else -> "+$raw"
-            }
-        phoneNumber(candidate)
+        phoneNumber(if (raw.startsWith("+")) raw else "+$raw")
     } ?: CallFilterError.InvalidPhoneNumber("missing").left()

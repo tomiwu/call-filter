@@ -75,4 +75,18 @@ sealed interface CallFilterError {
     ) : CallFilterError {
         override val message: String get() = "speech-to-text $stage failed: $reason"
     }
+
+    /** The Telegram bot token or chat id is not set. [setting] names the missing item. */
+    data class TelegramNotConfigured(
+        val setting: String,
+    ) : CallFilterError {
+        override val message: String get() = "telegram not configured: $setting"
+    }
+
+    /** The Telegram send failed. [reason] never holds the token or the request URL. */
+    data class TelegramSendFailed(
+        val reason: String,
+    ) : CallFilterError {
+        override val message: String get() = "telegram send failed: $reason"
+    }
 }

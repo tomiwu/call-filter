@@ -3,12 +3,14 @@ package io.github.tomiwu.callfilter.app
 import android.app.Application
 import android.util.Log
 import io.github.tomiwu.callfilter.BuildConfig
+import io.github.tomiwu.callfilter.app.audio.MicPostAnswerTiming
 import io.github.tomiwu.callfilter.app.audio.SpeakerGreetingPlayer
 import io.github.tomiwu.callfilter.app.audio.VoskSpeechToText
 import io.github.tomiwu.callfilter.app.telegram.TelegramBotNotifier
 import io.github.tomiwu.callfilter.core.ContactsPort
 import io.github.tomiwu.callfilter.core.EmptyContactsPort
 import io.github.tomiwu.callfilter.core.GreetingPlayerPort
+import io.github.tomiwu.callfilter.core.RemoteSpeechPattern
 import io.github.tomiwu.callfilter.core.SpeechToTextPort
 import io.github.tomiwu.callfilter.core.TelegramNotifierPort
 import io.github.tomiwu.callfilter.core.telegramConfig
@@ -22,6 +24,13 @@ class CallFilterApplication : Application() {
     val contactsPort: ContactsPort = EmptyContactsPort()
 
     fun newGreetingPlayer(): GreetingPlayerPort = SpeakerGreetingPlayer(applicationContext)
+
+    /**
+     * The remote speech detector is a conservative placeholder: it never reports an obvious auto-dialer,
+     * so no call is dropped as a robocall until a real detector replaces it.
+     */
+    fun newPostAnswerTiming(): MicPostAnswerTiming =
+        MicPostAnswerTiming(applicationContext) { RemoteSpeechPattern.Other }
 
     fun newSpeechToText(): SpeechToTextPort = VoskSpeechToText(applicationContext)
 

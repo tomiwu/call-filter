@@ -10,4 +10,8 @@ class TelecomCallControl(
     override fun answerAudioOnly() {
         call.answer(VideoProfile.STATE_AUDIO_ONLY)
     }
+
+    override fun hangUp() {
+        call.disconnect()
+    }
 }

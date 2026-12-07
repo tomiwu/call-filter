@@ -28,26 +28,16 @@ private fun screenUnknown(
     state: CallPolicyState,
     ports: ScreeningPorts,
 ): Either<CallFilterError, CallDecision> =
-    awaitSilenceOutcome(state, ports.timing).flatMap { resolved ->
-        resolved.action.fold(
-            { greetListenAct(number, ports) },
-            { action -> afterSilenceAction(number, action, ports) },
-        )
-    }
+    awaitSilenceAction(state, ports.timing).flatMap { action ->
+        when (action) {
+            is CallAction.Drop -> {
+                performCallAction(action, ports.control)
+                CallDecision.Drop(action.category).right()
+            }
 
-private fun afterSilenceAction(
-    number: PhoneNumber,
-    action: CallAction,
-    ports: ScreeningPorts,
-): Either<CallFilterError, CallDecision> =
-    when (action) {
-        is CallAction.Drop -> {
-            performCallAction(action, ports.control)
-            CallDecision.Drop(action.category).right()
-        }
-
-        else -> {
-            greetListenAct(number, ports)
+            else -> {
+                greetListenAct(number, ports)
+            }
         }
     }
 
@@ -59,16 +49,15 @@ private fun greetListenAct(
         .flatMap { listenForDecision(ports.stt) }
         .flatMap { decision -> actOnDecision(number, decision, ports) }
 
-private fun awaitSilenceOutcome(
+/** Reads timing events until the silence window resolves to an action: a robocall drop or the greeting. */
+private fun awaitSilenceAction(
     state: CallPolicyState,
     timing: PostAnswerTimingPort,
-): Either<CallFilterError, CallPolicyStepResult> =
+): Either<CallFilterError, CallAction> =
     timing
         .nextEvent()
         .flatMap { event -> callPolicyStep(state, CallPolicyEvent.Silence(event)) }
-        .flatMap { step ->
-            step.action.fold({ awaitSilenceOutcome(step.state, timing) }, { step.right() })
-        }
+        .flatMap { step -> step.action.fold({ awaitSilenceAction(step.state, timing) }, { it.right() }) }
 
 private fun actOnDecision(
     number: PhoneNumber,

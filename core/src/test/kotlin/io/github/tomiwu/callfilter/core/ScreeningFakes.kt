@@ -1,0 +1,69 @@
+package io.github.tomiwu.callfilter.core
+
+import arrow.core.Either
+import arrow.core.left
+import arrow.core.right
+
+/** Shared in-memory log so a test can assert the order of edge calls. */
+class CallLog {
+    private val lines = mutableListOf<String>()
+    val entries: List<String> get() = lines.toList()
+
+    fun add(line: String) {
+        lines.add(line)
+    }
+}
+
+class LoggingCallControl(
+    private val log: CallLog,
+) : CallControlPort {
+    override fun answerAudioOnly() = log.add("answer")
+
+    override fun hangUp() = log.add("hangUp")
+}
+
+class ScriptedTimingPort(
+    private val log: CallLog,
+    script: List<Either<CallFilterError, PostAnswerTimingEvent>>,
+) : PostAnswerTimingPort {
+    private val remaining = ArrayDeque(script)
+
+    override fun nextEvent(): Either<CallFilterError, PostAnswerTimingEvent> {
+        log.add("timing")
+        return remaining.removeFirstOrNull()
+            ?: CallFilterError.InvalidSilenceWindow("timing script exhausted").left()
+    }
+}
+
+class LoggingGreetingPlayer(
+    private val log: CallLog,
+    private val startResult: Either<CallFilterError, Unit> = Unit.right(),
+) : GreetingPlayerPort {
+    override fun start(): Either<CallFilterError, Unit> {
+        log.add("greeting-start")
+        return startResult
+    }
+
+    override fun awaitFinished(): Either<CallFilterError, Unit> {
+        log.add("greeting-done")
+        return Unit.right()
+    }
+}
+
+class LoggingSpeechToText(
+    private val log: CallLog,
+    private val inner: ScriptedSpeechToTextPort,
+) : SpeechToTextPort {
+    override fun start(): Either<CallFilterError, Unit> = inner.start().also { log.add("stt-start") }
+
+    override fun nextEvent(): Either<CallFilterError, OfflineClassifierEvent> = inner.nextEvent()
+
+    override fun stop(): Either<CallFilterError, Unit> = inner.stop().also { log.add("stt-stop") }
+}
+
+class LoggingNotifier(
+    private val log: CallLog,
+    private val inner: RecordingTelegramNotifier,
+) : TelegramNotifierPort {
+    override fun send(text: String): Either<CallFilterError, Unit> = inner.send(text).also { log.add("telegram") }
+}

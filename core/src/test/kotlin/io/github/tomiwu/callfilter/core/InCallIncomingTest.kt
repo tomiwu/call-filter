@@ -28,6 +28,18 @@ class InCallIncomingTest {
         assertFalse(control.answered)
         performCallAction(CallAction.Answer, control)
         assertTrue(control.answered)
+        assertFalse(control.hungUp)
+    }
+
+    @Test
+    fun `performCallAction hangs up only for Drop`() {
+        val control = RecordingCallControl()
+        performCallAction(CallAction.Pass(PassReason.Courier), control)
+        performCallAction(CallAction.PlayGreeting, control)
+        assertFalse(control.hungUp)
+        performCallAction(CallAction.Drop(SalesCategory.Sales), control)
+        assertTrue(control.hungUp)
+        assertFalse(control.answered)
     }
 
     @Test
@@ -46,9 +58,14 @@ class InCallIncomingTest {
 
     private class RecordingCallControl : CallControlPort {
         var answered: Boolean = false
+        var hungUp: Boolean = false
 
         override fun answerAudioOnly() {
             answered = true
+        }
+
+        override fun hangUp() {
+            hungUp = true
         }
     }
 }

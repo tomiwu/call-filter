@@ -1,8 +1,20 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
 }
+
+// Telegram settings come from the environment or from the gitignored local.properties.
+// The secret name is telegramBotToken-callfilter. Never commit a value. CI sets none.
+fun localSetting(name: String): String {
+    val local = Properties()
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use { local.load(it) }
+    return providers.environmentVariable(name).orNull ?: local.getProperty(name, "")
+}
+
+fun quoted(value: String): String = "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 
 android {
     namespace = "io.github.tomiwu.callfilter"
@@ -14,6 +26,12 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"
+        buildConfigField("String", "TELEGRAM_BOT_TOKEN", quoted(localSetting("telegramBotToken-callfilter")))
+        buildConfigField("String", "TELEGRAM_CHAT_ID", quoted(localSetting("telegramChatId-callfilter")))
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     compileOptions {

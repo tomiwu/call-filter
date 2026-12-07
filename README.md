@@ -59,3 +59,14 @@ The script checks a pinned SHA-256 and unpacks the model into `app/src/main/asse
 (git-ignored). CI and unit tests never download it. They use a scripted fake STT.
 The app listens through the microphone and keeps text only. It writes no call audio to disk.
 The microphone needs the `RECORD_AUDIO` runtime permission.
+
+## Telegram notice (pass only)
+
+A passed call sends one short Telegram message. Set two values before a local build that must send:
+
+- `telegramBotToken-callfilter`: the bot token from BotFather.
+- `telegramChatId-callfilter`: the chat id of the owner.
+
+Set each as an environment variable or as a key in the git-ignored `local.properties`. The build copies them
+into `BuildConfig`. CI sets none, and unit tests use an in-memory fake. Never commit a value and never log it.
+A build without them makes the send return a `TelegramNotConfigured` error and makes no request.

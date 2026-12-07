@@ -1,0 +1,29 @@
+package io.github.tomiwu.callfilter.core
+
+import arrow.core.Either
+import arrow.core.left
+import arrow.core.right
+
+/** Upper bound from docs/PRD.md: greeting WAV under a few hundred kilobytes. */
+const val GREETING_ASSET_MAX_BYTES: Long = 300_000
+
+fun playGreeting(player: GreetingPlayerPort): Either<CallFilterError, Unit> =
+    player.start().fold(
+        { error -> error.left() },
+        { player.awaitFinished() },
+    )
+
+fun greetingAssetSizeOk(byteCount: Long): Either<CallFilterError, Unit> =
+    when {
+        byteCount <= 0 -> {
+            CallFilterError.InvalidGreetingAsset("byte count must be positive").left()
+        }
+
+        byteCount > GREETING_ASSET_MAX_BYTES -> {
+            CallFilterError.InvalidGreetingAsset("byte count above budget").left()
+        }
+
+        else -> {
+            Unit.right()
+        }
+    }

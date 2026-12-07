@@ -10,6 +10,7 @@ import kotlin.math.abs
  */
 class CaptureStats(
     private val label: String,
+    private val warn: (String, String) -> Unit = ::logWarn,
 ) {
     private var reads = 0
     private var zeroReads = 0
@@ -24,7 +25,7 @@ class CaptureStats(
         if (level == 0) zeroReads += 1
         peak = maxOf(peak, level)
         if (reads == SILENCE_CHECK_READS && silencedByPlatform()) {
-            logWarn(label, "microphone gives only zeros, so Android silences capture in this call. ${summary()}")
+            warn(label, "microphone gives only zeros, so Android silences capture in this call. ${summary()}")
         }
     }
 

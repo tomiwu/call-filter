@@ -67,4 +67,12 @@ sealed interface CallFilterError {
     ) : CallFilterError {
         override val message: String get() = "invalid greeting asset: $reason"
     }
+
+    /** The speech-to-text edge failed at [stage] (for example start, read, or stop). */
+    data class SpeechToTextFailed(
+        val stage: String,
+        val reason: String,
+    ) : CallFilterError {
+        override val message: String get() = "speech-to-text $stage failed: $reason"
+    }
 }

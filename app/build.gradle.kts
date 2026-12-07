@@ -40,6 +40,7 @@ kotlin {
 dependencies {
     implementation(project(":core"))
     implementation(libs.arrow.core)
+    implementation(libs.vosk.android)
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.platform.launcher)

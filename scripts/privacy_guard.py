@@ -69,3 +69,20 @@ def _data_extraction_errors(data_rules_path: Path) -> list[str]:
             if domain not in excluded:
                 errors.append(f"{data_rules_path}: <{section}> must exclude domain {domain!r}")
     return errors
+
+AUDIO_SINK_TOKENS = (
+    "MediaRecorder",
+    "FileOutputStream",
+    "FileWriter",
+    "RandomAccessFile",
+    "openFileOutput",
+    "Files.write",
+    ".wav",
+    ".pcm",
+)
+
+
+def audio_sink_violations(source_path: Path) -> list[str]:
+    """Lists tokens in a live-listen edge source that could write call audio to storage."""
+    source = source_path.read_text(encoding="utf-8")
+    return [f"{source_path}: {token}" for token in AUDIO_SINK_TOKENS if token in source]

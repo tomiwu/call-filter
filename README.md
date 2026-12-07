@@ -46,3 +46,16 @@ CI never sets that flag.
 
 If the role sheet does not appear, open **Settings → Apps → Default apps → Phone
 app** and select Call Filter.
+
+## Offline speech model (Vosk)
+
+The Polish model is not in git (about 50 MB). Download it once before a local build that must listen:
+
+```bash
+./scripts/fetch_vosk_model.sh
+```
+
+The script checks a pinned SHA-256 and unpacks the model into `app/src/main/assets/vosk-model-small-pl-0.22/`
+(git-ignored). CI and unit tests never download it. They use a scripted fake STT.
+The app listens through the microphone and keeps text only. It writes no call audio to disk.
+The microphone needs the `RECORD_AUDIO` runtime permission.

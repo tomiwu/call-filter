@@ -13,6 +13,12 @@ fun playGreeting(player: GreetingPlayerPort): Either<CallFilterError, Unit> =
         { player.awaitFinished() },
     )
 
+/** Runs [block] and reports any exception as [CallFilterError.GreetingStartFailed]. */
+fun <A> catchingGreetingStart(block: () -> A): Either<CallFilterError, A> =
+    Either.catch(block).mapLeft { cause ->
+        CallFilterError.GreetingStartFailed(cause.message ?: cause.javaClass.simpleName)
+    }
+
 fun greetingAssetSizeOk(byteCount: Long): Either<CallFilterError, Unit> =
     when {
         byteCount <= 0 -> {

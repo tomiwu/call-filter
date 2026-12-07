@@ -12,7 +12,7 @@ import arrow.core.right
 import io.github.tomiwu.callfilter.R
 import io.github.tomiwu.callfilter.core.CallFilterError
 import io.github.tomiwu.callfilter.core.GreetingPlayerPort
-import io.github.tomiwu.callfilter.core.catching
+import io.github.tomiwu.callfilter.core.catchingGreetingStart
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
@@ -24,36 +24,29 @@ class SpeakerGreetingPlayer(
     private var finishLatch: CountDownLatch? = null
     private var finishError: CallFilterError? = null
     private var communicationDeviceActive: Boolean = false
+    private var legacySpeakerphoneActive: Boolean = false
 
     override fun start(): Either<CallFilterError, Unit> =
-        catching("greeting start") {
+        catchingGreetingStart {
             releasePlayer()
             enableSpeakerphone()
-            val mediaPlayer = preparedGreetingPlayer()
+            val mediaPlayer = MediaPlayer()
+            player = mediaPlayer
+            prepare(mediaPlayer)
             val latch = CountDownLatch(1)
             wireFinishHandlers(mediaPlayer, latch)
-            player = mediaPlayer
             finishLatch = latch
-            finishError = null
             mediaPlayer.start()
-        }
+        }.onLeft { releasePlayer() }
 
     override fun awaitFinished(): Either<CallFilterError, Unit> =
-        when (val latch = finishLatch) {
-            null -> {
-                CallFilterError.GreetingFinishFailed("playback not started").left()
-            }
-
-            else -> {
-                when (player) {
-                    null -> CallFilterError.GreetingFinishFailed("playback not started").left()
-                    else -> resolvePlaybackFinish(latch)
-                }
-            }
-        }
+        finishLatch
+            ?.takeIf { player != null }
+            ?.let(::resolvePlaybackFinish)
+            ?: CallFilterError.GreetingFinishFailed("playback not started").left()
 
     private fun enableSpeakerphone() {
-        val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        val audioManager = audioManager()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val speaker =
                 audioManager.availableCommunicationDevices.firstOrNull {
@@ -63,27 +56,32 @@ class SpeakerGreetingPlayer(
                 communicationDeviceActive = audioManager.setCommunicationDevice(speaker)
             }
         } else {
-            setSpeakerphoneLegacy(audioManager)
+            setSpeakerphoneLegacy(audioManager, on = true)
+            legacySpeakerphoneActive = true
         }
     }
 
     @Suppress("DEPRECATION")
-    private fun setSpeakerphoneLegacy(audioManager: AudioManager) {
-        audioManager.isSpeakerphoneOn = true
+    private fun setSpeakerphoneLegacy(
+        audioManager: AudioManager,
+        on: Boolean,
+    ) {
+        audioManager.isSpeakerphoneOn = on
     }
 
-    private fun preparedGreetingPlayer(): MediaPlayer =
-        MediaPlayer().also { mediaPlayer ->
-            mediaPlayer.setAudioAttributes(voiceSpeechAttributes())
-            context.resources.openRawResourceFd(rawResId).use { descriptor ->
-                mediaPlayer.setDataSource(
-                    descriptor.fileDescriptor,
-                    descriptor.startOffset,
-                    descriptor.length,
-                )
-            }
-            mediaPlayer.prepare()
+    private fun audioManager(): AudioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+
+    private fun prepare(mediaPlayer: MediaPlayer) {
+        mediaPlayer.setAudioAttributes(voiceSpeechAttributes())
+        context.resources.openRawResourceFd(rawResId).use { descriptor ->
+            mediaPlayer.setDataSource(
+                descriptor.fileDescriptor,
+                descriptor.startOffset,
+                descriptor.length,
+            )
         }
+        mediaPlayer.prepare()
+    }
 
     private fun wireFinishHandlers(
         mediaPlayer: MediaPlayer,
@@ -102,14 +100,11 @@ class SpeakerGreetingPlayer(
         latch.await(FINISH_TIMEOUT_MS, TimeUnit.MILLISECONDS).let { completed ->
             val error = finishError
             releasePlayer()
-            error?.left() ?: finishEither(completed)
-        }
-
-    private fun finishEither(completed: Boolean): Either<CallFilterError, Unit> =
-        if (completed) {
-            Unit.right()
-        } else {
-            CallFilterError.GreetingFinishFailed("timed out after ${FINISH_TIMEOUT_MS}ms").left()
+            when {
+                error != null -> error.left()
+                completed -> Unit.right()
+                else -> CallFilterError.GreetingFinishFailed("timed out after ${FINISH_TIMEOUT_MS}ms").left()
+            }
         }
 
     private fun releasePlayer() {
@@ -125,10 +120,13 @@ class SpeakerGreetingPlayer(
 
     private fun clearSpeakerRoute() {
         if (communicationDeviceActive && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-            audioManager.clearCommunicationDevice()
+            audioManager().clearCommunicationDevice()
+        }
+        if (legacySpeakerphoneActive) {
+            setSpeakerphoneLegacy(audioManager(), on = false)
         }
         communicationDeviceActive = false
+        legacySpeakerphoneActive = false
     }
 
     private companion object {

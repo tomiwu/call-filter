@@ -1,5 +1,6 @@
 package io.github.tomiwu.callfilter.core
 
+import arrow.core.Either
 import arrow.core.left
 import arrow.core.right
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -43,6 +44,19 @@ class GreetingPlaybackTest {
     }
 
     @Test
+    fun `catchingGreetingStart returns the value when the block succeeds`() {
+        assertEquals(7.right(), catchingGreetingStart { 7 })
+    }
+
+    @Test
+    fun `catchingGreetingStart maps an exception to GreetingStartFailed`() {
+        assertEquals(
+            CallFilterError.GreetingStartFailed("no codec").left(),
+            catchingGreetingStart { error("no codec") },
+        )
+    }
+
+    @Test
     fun `greeting asset size rejects empty and oversized files`() {
         assertEquals(
             CallFilterError.InvalidGreetingAsset("byte count must be positive").left(),
@@ -61,18 +75,18 @@ class GreetingPlaybackTest {
     }
 
     private class FakeGreetingPlayer(
-        private val startResult: arrow.core.Either<CallFilterError, Unit>,
-        private val finishResult: arrow.core.Either<CallFilterError, Unit>,
+        private val startResult: Either<CallFilterError, Unit>,
+        private val finishResult: Either<CallFilterError, Unit>,
     ) : GreetingPlayerPort {
         var startCalls = 0
         var finishCalls = 0
 
-        override fun start(): arrow.core.Either<CallFilterError, Unit> {
+        override fun start(): Either<CallFilterError, Unit> {
             startCalls += 1
             return startResult
         }
 
-        override fun awaitFinished(): arrow.core.Either<CallFilterError, Unit> {
+        override fun awaitFinished(): Either<CallFilterError, Unit> {
             finishCalls += 1
             return finishResult
         }

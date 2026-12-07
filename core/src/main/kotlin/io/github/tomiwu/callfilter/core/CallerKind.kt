@@ -9,3 +9,12 @@ sealed interface CallerKind {
         val number: PhoneNumber,
     ) : CallerKind
 }
+
+fun callerKind(
+    number: PhoneNumber,
+    contacts: ContactsPort,
+): CallerKind =
+    when {
+        contacts.isContact(number) -> CallerKind.Contact
+        else -> CallerKind.Unknown(number)
+    }

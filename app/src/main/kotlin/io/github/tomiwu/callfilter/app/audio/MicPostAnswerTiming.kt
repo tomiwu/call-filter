@@ -10,6 +10,7 @@ import android.os.SystemClock
 import arrow.core.Either
 import arrow.core.raise.either
 import arrow.core.raise.ensure
+import io.github.tomiwu.callfilter.app.logStep
 import io.github.tomiwu.callfilter.core.CallFilterError
 import io.github.tomiwu.callfilter.core.EarlySpeechCues
 import io.github.tomiwu.callfilter.core.ObviousAutoDialerPort
@@ -32,12 +33,14 @@ class MicPostAnswerTiming(
     private var record: AudioRecord? = null
     private var openedAtMs = 0L
     private val chunk = ShortArray(CHUNK_SAMPLES)
+    private val stats = CaptureStats("mic-timing")
 
     override fun nextEvent(): Either<CallFilterError, PostAnswerTimingEvent> =
         either {
             val active = record ?: open().bind()
             val count = timingCatching("read") { active.read(chunk, 0, chunk.size) }.bind()
             ensure(count > 0) { CallFilterError.Unexpected("microphone read", "audio read returned $count") }
+            stats.add(chunk, count)
             timingEventFor(count)
         }
 
@@ -45,6 +48,7 @@ class MicPostAnswerTiming(
         record?.let { active ->
             active.stop()
             active.release()
+            logStep("mic-timing", "closed, ${stats.summary()}")
         }
         record = null
     }
@@ -57,6 +61,7 @@ class MicPostAnswerTiming(
             val opened = timingCatching("open") { startedRecord() }.bind()
             record = opened
             openedAtMs = SystemClock.elapsedRealtime()
+            logStep("mic-timing", "microphone open for the silence window")
             opened
         }
 

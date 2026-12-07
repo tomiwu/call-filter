@@ -1,11 +1,14 @@
 package io.github.tomiwu.callfilter.app.dialer
 
+import android.content.Context
+import android.media.AudioManager
 import android.telecom.Call
 import android.telecom.InCallService
-import android.util.Log
 import arrow.core.Either
 import arrow.core.flatMap
 import io.github.tomiwu.callfilter.app.CallFilterApplication
+import io.github.tomiwu.callfilter.app.logStep
+import io.github.tomiwu.callfilter.app.logWarn
 import io.github.tomiwu.callfilter.core.CallDecision
 import io.github.tomiwu.callfilter.core.CallFilterError
 import io.github.tomiwu.callfilter.core.DEFAULT_REQUIRED_SILENCE_MS
@@ -19,21 +22,45 @@ import java.util.concurrent.Executors
 /**
  * Edge: wires an incoming call to the screening flow.
  * The flow blocks on the microphone and the speaker, so it runs on one background thread.
- * Logs hold class names only: never a number, a transcript, or a token.
+ * Logs hold state names, counts and class names only: never a number, a transcript, or a token.
  */
 class CallFilterInCallService : InCallService() {
     private val screeningThread: ExecutorService = Executors.newSingleThreadExecutor()
+    private var control: TelecomCallControl? = null
+
+    private val stateLogger =
+        object : Call.Callback() {
+            override fun onStateChanged(
+                call: Call,
+                state: Int,
+            ) {
+                logStep("call-state", callStateName(state))
+            }
+        }
 
     override fun onCallAdded(call: Call) {
         super.onCallAdded(call)
-        if (call.details?.callDirection == Call.Details.DIRECTION_INCOMING) {
+        val incoming = call.details?.callDirection == Call.Details.DIRECTION_INCOMING
+        logStep("call-added", "incoming=$incoming")
+        call.registerCallback(stateLogger)
+        if (incoming) {
             startScreening(call)
         }
     }
 
+    override fun onCallRemoved(call: Call) {
+        call.unregisterCallback(stateLogger)
+        logStep("call-removed", "calls left=${calls.size}")
+        if (calls.isEmpty()) {
+            control?.restore()
+            control = null
+        }
+        super.onCallRemoved(call)
+    }
+
     private fun startScreening(call: Call) {
         when (val parsed = dialHandleToPhoneNumber(call.details?.handle?.schemeSpecificPart)) {
-            is Either.Left -> Log.w(TAG, "Incoming call ignored: invalid dial handle")
+            is Either.Left -> logWarn("screening", "ignored: invalid dial handle, the call keeps ringing")
             is Either.Right -> screeningThread.execute { screen(parsed.value, call) }
         }
     }
@@ -48,6 +75,9 @@ class CallFilterInCallService : InCallService() {
         call: Call,
     ) {
         val app = application as CallFilterApplication
+        val callControl = TelecomCallControl(this, call, getSystemService(Context.AUDIO_SERVICE) as AudioManager)
+        control = callControl
+        logStep("screening", "started")
         app.newPostAnswerTiming().use { timing ->
             val result =
                 catching("call screening") {
@@ -56,7 +86,7 @@ class CallFilterInCallService : InCallService() {
                         app.contactsPort,
                         DEFAULT_REQUIRED_SILENCE_MS,
                         ScreeningPorts(
-                            TelecomCallControl(call),
+                            callControl,
                             timing,
                             app.newGreetingPlayer(),
                             app.newSpeechToText(),
@@ -70,12 +100,8 @@ class CallFilterInCallService : InCallService() {
 
     private fun logResult(result: Either<CallFilterError, CallDecision>) {
         when (result) {
-            is Either.Left -> Log.w(TAG, "Call screening stopped: ${result.value.javaClass.simpleName}")
-            is Either.Right -> Log.i(TAG, "Call screening finished: ${result.value.javaClass.simpleName}")
+            is Either.Left -> logWarn("screening", "stopped: ${result.value.message}")
+            is Either.Right -> logStep("screening", "decision ${result.value.javaClass.simpleName}")
         }
-    }
-
-    private companion object {
-        const val TAG = "CallFilterInCall"
     }
 }

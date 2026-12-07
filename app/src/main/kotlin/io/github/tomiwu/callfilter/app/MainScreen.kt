@@ -9,6 +9,7 @@ import android.widget.TextView
 import io.github.tomiwu.callfilter.R
 import io.github.tomiwu.callfilter.app.audio.hasCustomGreeting
 import io.github.tomiwu.callfilter.app.dialer.defaultDialerRoleRequestIntent
+import io.github.tomiwu.callfilter.app.dialer.isCallAudioServiceEnabled
 import io.github.tomiwu.callfilter.app.dialer.isDefaultDialerRoleHeld
 import io.github.tomiwu.callfilter.app.settings.TelegramDeviceSettings
 import io.github.tomiwu.callfilter.core.DialerReadiness
@@ -17,6 +18,7 @@ import io.github.tomiwu.callfilter.core.dialerReadiness
 internal fun Activity.renderCallFilterScreen(requiredPermissions: Array<String>) {
     renderDialerStatus()
     renderPermissions(requiredPermissions)
+    renderListening()
     renderGreeting()
     renderTelegram()
     renderModel()
@@ -45,10 +47,18 @@ private fun Activity.renderPermissions(requiredPermissions: Array<String>) {
     findViewById<Button>(R.id.request_permissions).visibility = if (granted) View.GONE else View.VISIBLE
 }
 
+private fun Activity.renderListening() {
+    val on = isCallAudioServiceEnabled()
+    findViewById<TextView>(
+        R.id.listen_status,
+    ).setText(if (on) R.string.status_listen_on else R.string.status_listen_off)
+    findViewById<Button>(R.id.open_accessibility).visibility = if (on) View.GONE else View.VISIBLE
+}
+
 private fun Activity.renderGreeting() {
     val custom = hasCustomGreeting(this)
     findViewById<TextView>(R.id.greeting_status).setText(
-        if (custom) R.string.status_greeting_custom else R.string.status_greeting_placeholder,
+        if (custom) R.string.status_greeting_custom else R.string.status_greeting_missing,
     )
     findViewById<Button>(R.id.clear_greeting).visibility = if (custom) View.VISIBLE else View.GONE
 }

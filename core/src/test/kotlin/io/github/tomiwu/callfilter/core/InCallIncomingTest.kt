@@ -64,7 +64,13 @@ class InCallIncomingTest {
             answered = true
         }
 
+        override fun routeToSpeaker() = Unit
+
         override fun hangUp() {
+            hungUp = true
+        }
+
+        override fun abortScreening() {
             hungUp = true
         }
     }

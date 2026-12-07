@@ -25,6 +25,7 @@ local.properties
 # Runtime data that must never enter the repo (privacy rule)
 app/src/main/assets/vosk-model-*/
 *.wav
+!app/src/main/res/raw/greeting_placeholder.wav
 *.pcm
 *.ogg
 *.m4a

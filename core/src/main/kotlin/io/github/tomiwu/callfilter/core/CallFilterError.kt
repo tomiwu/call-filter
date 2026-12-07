@@ -46,4 +46,25 @@ sealed interface CallFilterError {
     ) : CallFilterError {
         override val message: String get() = "invalid call policy: $reason"
     }
+
+    /** The greeting player could not start speaker playback. */
+    data class GreetingStartFailed(
+        val reason: String,
+    ) : CallFilterError {
+        override val message: String get() = "greeting start failed: $reason"
+    }
+
+    /** The greeting player did not finish playback cleanly. */
+    data class GreetingFinishFailed(
+        val reason: String,
+    ) : CallFilterError {
+        override val message: String get() = "greeting finish failed: $reason"
+    }
+
+    /** A bundled greeting asset is missing or too large for the device budget. */
+    data class InvalidGreetingAsset(
+        val reason: String,
+    ) : CallFilterError {
+        override val message: String get() = "invalid greeting asset: $reason"
+    }
 }

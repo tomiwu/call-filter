@@ -2,8 +2,10 @@ package io.github.tomiwu.callfilter.app
 
 import android.app.Application
 import android.util.Log
+import io.github.tomiwu.callfilter.app.audio.SpeakerGreetingPlayer
 import io.github.tomiwu.callfilter.core.ContactsPort
 import io.github.tomiwu.callfilter.core.EmptyContactsPort
+import io.github.tomiwu.callfilter.core.GreetingPlayerPort
 
 /**
  * Edge: the one last-resort guard of the app.
@@ -12,6 +14,8 @@ import io.github.tomiwu.callfilter.core.EmptyContactsPort
  */
 class CallFilterApplication : Application() {
     val contactsPort: ContactsPort = EmptyContactsPort()
+
+    fun newGreetingPlayer(): GreetingPlayerPort = SpeakerGreetingPlayer(applicationContext)
 
     override fun onCreate() {
         super.onCreate()

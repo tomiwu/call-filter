@@ -73,12 +73,17 @@ class SpeakerGreetingPlayer(
 
     private fun prepare(mediaPlayer: MediaPlayer) {
         mediaPlayer.setAudioAttributes(voiceSpeechAttributes())
-        context.resources.openRawResourceFd(rawResId).use { descriptor ->
-            mediaPlayer.setDataSource(
-                descriptor.fileDescriptor,
-                descriptor.startOffset,
-                descriptor.length,
-            )
+        val custom = customGreetingFile(context)
+        if (custom.isFile && custom.length() > 0L) {
+            mediaPlayer.setDataSource(custom.absolutePath)
+        } else {
+            context.resources.openRawResourceFd(rawResId).use { descriptor ->
+                mediaPlayer.setDataSource(
+                    descriptor.fileDescriptor,
+                    descriptor.startOffset,
+                    descriptor.length,
+                )
+            }
         }
         mediaPlayer.prepare()
     }

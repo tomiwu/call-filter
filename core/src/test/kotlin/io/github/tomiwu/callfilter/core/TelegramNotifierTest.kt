@@ -93,4 +93,28 @@ class TelegramNotifierTest {
                 .contains(fakeToken),
         )
     }
+
+    @Test
+    fun `stored settings win over blank build values`() {
+        assertEquals(
+            TelegramConfig(fakeToken, fakeChat).right(),
+            resolvedTelegramConfig(fakeToken, fakeChat, "", ""),
+        )
+    }
+
+    @Test
+    fun `blank stored settings fall back to the build values`() {
+        assertEquals(
+            TelegramConfig(fakeToken, fakeChat).right(),
+            resolvedTelegramConfig(" ", "", fakeToken, fakeChat),
+        )
+    }
+
+    @Test
+    fun `blank stored and build values stay unconfigured`() {
+        assertEquals(
+            CallFilterError.TelegramNotConfigured("bot token").left(),
+            resolvedTelegramConfig("", "", "", fakeChat),
+        )
+    }
 }

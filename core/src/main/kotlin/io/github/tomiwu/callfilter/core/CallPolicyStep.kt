@@ -42,9 +42,17 @@ fun callPolicyStep(
     event: CallPolicyEvent,
 ): Either<CallFilterError, CallPolicyStepResult> =
     when {
-        state is CallPolicyState.UnknownSilence -> unknownSilenceStep(state, event)
-        state is CallPolicyState.Classifying -> classifyingStep(state, event)
-        else -> localPolicyStep(state, event)
+        state is CallPolicyState.UnknownSilence -> {
+            unknownSilenceStep(state, event)
+        }
+
+        state is CallPolicyState.Classifying -> {
+            classifyingStep(state, event)
+        }
+
+        else -> {
+            localPolicyStep(state, event)
+        }
     }
 
 private fun localPolicyStep(
@@ -53,7 +61,7 @@ private fun localPolicyStep(
 ): Either<CallFilterError, CallPolicyStepResult> =
     when {
         state == CallPolicyState.ContactRing -> {
-            contactRingStep(event)
+            CallPolicyStepResult(CallPolicyState.ContactRing, none()).right()
         }
 
         state == CallPolicyState.Finished -> {

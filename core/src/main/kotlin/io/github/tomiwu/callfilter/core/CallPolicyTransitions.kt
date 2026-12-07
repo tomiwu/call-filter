@@ -6,9 +6,6 @@ import arrow.core.none
 import arrow.core.right
 import arrow.core.some
 
-internal fun contactRingStep(event: CallPolicyEvent): Either<CallFilterError, CallPolicyStepResult> =
-    event.let { CallPolicyStepResult(CallPolicyState.ContactRing, none()).right() }
-
 internal fun greetingDoneStep(event: CallPolicyEvent): Either<CallFilterError, CallPolicyStepResult> =
     when (event) {
         CallPolicyEvent.GreetingFinished -> {
@@ -52,8 +49,10 @@ private fun afterSilenceTimingEvent(
     state: CallPolicyState.UnknownSilence,
     timingEvent: PostAnswerTimingEvent,
 ): Either<CallFilterError, CallPolicyStepResult> =
-    silenceWindowAfterEvents(state.requiredSilenceMs, state.timingEvents + timingEvent).map { progress ->
-        silenceProgressToResult(state.requiredSilenceMs, state.timingEvents + timingEvent, progress)
+    (state.timingEvents + timingEvent).let { events ->
+        silenceWindowAfterEvents(state.requiredSilenceMs, events).map { progress ->
+            silenceProgressToResult(state.requiredSilenceMs, events, progress)
+        }
     }
 
 private fun silenceProgressToResult(

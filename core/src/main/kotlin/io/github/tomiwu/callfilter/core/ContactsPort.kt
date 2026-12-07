@@ -4,21 +4,10 @@ fun interface ContactsPort {
     fun isContact(number: PhoneNumber): Boolean
 }
 
-/** In-memory contact set for unit tests and CI. Edge code uses the device provider later. */
 class InMemoryContactsPort(
     contactNumbers: Set<PhoneNumber>,
 ) : ContactsPort {
-    private val contacts: Set<String> = contactNumbers.map { it.e164 }.toSet()
+    private val contacts = contactNumbers.toSet()
 
-    override fun isContact(number: PhoneNumber): Boolean = contacts.contains(number.e164)
+    override fun isContact(number: PhoneNumber): Boolean = contacts.contains(number)
 }
-
-fun callerKind(
-    number: PhoneNumber,
-    contacts: ContactsPort,
-): CallerKind =
-    if (contacts.isContact(number)) {
-        CallerKind.Contact
-    } else {
-        CallerKind.Unknown(number)
-    }

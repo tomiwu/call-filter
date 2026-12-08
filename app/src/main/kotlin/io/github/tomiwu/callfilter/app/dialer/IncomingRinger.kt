@@ -16,12 +16,7 @@ import io.github.tomiwu.callfilter.core.RingerMode
 import io.github.tomiwu.callfilter.core.catching
 import io.github.tomiwu.callfilter.core.ringOutput
 
-/**
- * Edge: plays the ringtone and the vibration for one incoming call.
- * The service sets `android.telecom.IN_CALL_SERVICE_RINGING`, so Telecom does not ring: this class does.
- * The core decides what rings ([io.github.tomiwu.callfilter.core.ringOutput]). This class only plays it.
- * It follows the system ringer switch. It keeps no call number and logs none.
- */
+/** Plays ringtone and vibration when [io.github.tomiwu.callfilter.core.ringOutput] says so (Telecom does not). */
 @Suppress("DEPRECATION")
 class IncomingRinger(
     private val context: Context,
@@ -57,8 +52,12 @@ class IncomingRinger(
             catching("ringer start") {
                 if (output.sound) playRingtone()
                 if (output.vibration) vibrate()
-            }.onLeft { logWarn("ringer", "start failed") }
-            logStep("ringer", "started sound=${output.sound} vibration=${output.vibration}")
+            }.fold(
+                ifLeft = { logWarn("ringer", "start failed") },
+                ifRight = {
+                    logStep("ringer", "started sound=${output.sound} vibration=${output.vibration}")
+                },
+            )
         }
     }
 

@@ -10,7 +10,7 @@ The harness simulates incoming calls on an Android emulator and checks what Call
 - Contacts: a saved contact rings and is not answered.
 - Greeting: no greeting → the call is not answered. With a greeting → the app answers, routes to the speaker, plays it.
 - Speech: the offline Vosk model hears invented Polish caller lines and the classifier drops or passes the call.
-- Ringtone: a contact call starts the app ringer. A screened call starts no ringer and has no active ringtone player after the filter answers (`dumpsys audio`).
+- Ringtone: a contact call starts the app ringer. Scenario `screened_silent` checks that a screened call starts no ringer and has no active ringtone player after the filter answers (`dumpsys audio`). That is the harness substitute for gRPC output capture, which this host cannot use (see below).
 - Telecom actions: hang-up for a drop, the call stays up for a pass.
 
 ## What it does not test

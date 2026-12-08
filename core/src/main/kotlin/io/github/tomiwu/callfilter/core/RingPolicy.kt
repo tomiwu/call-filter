@@ -36,8 +36,16 @@ fun ringDecision(
     greeting: GreetingPlayerPort,
 ): RingDecision =
     when (callerKind(number, contacts)) {
-        CallerKind.Contact -> RingDecision.Ring
-        is CallerKind.Unknown -> greeting.check().fold({ RingDecision.Ring }, { RingDecision.Silent })
+        CallerKind.Contact -> {
+            RingDecision.Ring
+        }
+
+        is CallerKind.Unknown -> {
+            greeting.check().fold(
+                ifLeft = { RingDecision.Ring },
+                ifRight = { RingDecision.Silent },
+            )
+        }
     }
 
 /** A silent call gives nothing. A ringing call follows the ringer mode: Normal gives both, Vibrate gives vibration. */

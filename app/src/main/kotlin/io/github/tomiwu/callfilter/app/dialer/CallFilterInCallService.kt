@@ -140,7 +140,8 @@ class CallFilterInCallService : InCallService() {
         call: Call,
     ) {
         val app = application as CallFilterApplication
-        ringer?.ring(call, ringDecision(number, app.contactsPort, app.newGreetingPlayer()))
+        val greeting = app.newGreetingPlayer()
+        ringer?.ring(call, ringDecision(number, app.contactsPort, greeting))
         val callControl = TelecomCallControl(this, call, getSystemService(Context.AUDIO_SERVICE) as AudioManager)
         control = callControl
         logStep("screening", "started")
@@ -155,7 +156,7 @@ class CallFilterInCallService : InCallService() {
                             ScreeningPorts(
                                 callControl,
                                 timing,
-                                app.newGreetingPlayer(),
+                                greeting,
                                 app.newSpeechToText(microphone),
                                 app.newTelegramNotifier(),
                                 ElapsedClockPort { SystemClock.elapsedRealtime() },

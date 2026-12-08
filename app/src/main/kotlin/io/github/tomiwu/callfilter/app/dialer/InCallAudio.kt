@@ -3,6 +3,7 @@ package io.github.tomiwu.callfilter.app.dialer
 import android.telecom.CallAudioState
 import android.telecom.InCallService
 import io.github.tomiwu.callfilter.app.logStep
+import java.lang.ref.WeakReference
 import java.util.concurrent.atomic.AtomicReference
 
 /** Mute and speaker state as the user sees it. */
@@ -19,17 +20,17 @@ data class AudioToggles(
 object InCallAudio {
     private val toggles = AtomicReference(AudioToggles(muted = false, speaker = false))
 
-    @Volatile
-    private var service: InCallService? = null
+    private val service = AtomicReference<WeakReference<InCallService>?>(null)
 
     fun state(): AudioToggles = toggles.get()
 
     fun attach(service: InCallService) {
-        this.service = service
+        this.service.set(WeakReference(service))
     }
 
     fun detach(service: InCallService) {
-        if (this.service === service) this.service = null
+        val current = this.service.get()
+        if (current?.get() === service) this.service.compareAndSet(current, null)
     }
 
     fun onAudioState(state: CallAudioState) {
@@ -39,12 +40,12 @@ object InCallAudio {
     }
 
     fun toggleMute() {
-        service?.setMuted(!toggles.get().muted)
+        service.get()?.get()?.setMuted(!toggles.get().muted)
     }
 
     fun toggleSpeaker() {
         val route = if (toggles.get().speaker) CallAudioState.ROUTE_WIRED_OR_EARPIECE else CallAudioState.ROUTE_SPEAKER
-        service?.setAudioRoute(route)
+        service.get()?.get()?.setAudioRoute(route)
     }
 }
 

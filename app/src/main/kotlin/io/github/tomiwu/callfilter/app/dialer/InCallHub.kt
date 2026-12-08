@@ -88,13 +88,7 @@ object InCallHub {
 /** A call that rings is Ringing. Every other live state is Ongoing. A call that ends leaves the registry. */
 @Suppress("DEPRECATION")
 private fun phaseOf(call: Call): CallPhase =
-    if (call.state ==
-        Call.STATE_RINGING
-    ) {
-        CallPhase.Ringing
-    } else {
-        CallPhase.Ongoing
-    }
+    if (call.state == Call.STATE_RINGING) CallPhase.Ringing else CallPhase.Ongoing
 
 private fun connectTime(call: Call): Long = call.details?.connectTimeMillis ?: 0L
 

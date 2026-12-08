@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.ContactsContract
+import arrow.core.getOrElse
 import io.github.tomiwu.callfilter.core.ContactsPort
 import io.github.tomiwu.callfilter.core.PhoneNumber
 import io.github.tomiwu.callfilter.core.catching
@@ -48,8 +49,8 @@ class ContactNameLookup(
     private val context: Context,
 ) {
     fun displayName(number: String): String =
-        if (hasPermission()) {
-            catching("contact name lookup") { query(context.contentResolver, number) }.fold({ "" }, { name -> name })
+        if (number.isNotBlank() && hasPermission()) {
+            catching("contact name lookup") { query(context.contentResolver, number) }.getOrElse { "" }
         } else {
             ""
         }

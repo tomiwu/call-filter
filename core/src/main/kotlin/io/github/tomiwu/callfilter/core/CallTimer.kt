@@ -10,11 +10,7 @@ private const val SECONDS_PER_HOUR = 3_600L
 fun callTimerText(
     connectedAtMs: Long,
     nowMs: Long,
-): String =
-    when {
-        connectedAtMs <= 0 -> formatSeconds(0)
-        else -> formatSeconds(maxOf(0L, nowMs - connectedAtMs) / MS_PER_SECOND)
-    }
+): String = formatSeconds(if (connectedAtMs <= 0) 0 else maxOf(0L, nowMs - connectedAtMs) / MS_PER_SECOND)
 
 private fun formatSeconds(total: Long): String =
     when {

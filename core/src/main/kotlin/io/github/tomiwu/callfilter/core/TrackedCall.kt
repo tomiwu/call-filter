@@ -1,8 +1,6 @@
 package io.github.tomiwu.callfilter.core
 
-import arrow.core.None
 import arrow.core.Option
-import arrow.core.Some
 
 /**
  * One call as the user interface sees it.
@@ -20,7 +18,4 @@ data class TrackedCall(
 
 /** The contact name, else the number. None when both are blank: the edge shows a text for an unknown caller. */
 fun TrackedCall.title(): Option<String> =
-    listOf(name, number)
-        .firstOrNull { text -> text.isNotBlank() }
-        ?.let { text -> Some(text) }
-        ?: None
+    Option.fromNullable(listOf(name, number).firstOrNull { text -> text.isNotBlank() })

@@ -6,14 +6,26 @@ import arrow.core.right
 
 /**
  * Streams live text from [stt] into the offline classifier until it decides.
- * The listener is always stopped after a successful start. The first error wins.
- * The edge ends the loop: after the listen budget it must send a timeout event, so the classifier decides.
+ * When [releaseAfter] is true, the listener stops after a successful start.
+ * When [releaseAfter] is false, the caller must call [SpeechToTextPort.stop].
+ * The first error wins. The edge ends the loop with a timeout event when the listen budget ends.
  */
-fun listenForDecision(stt: SpeechToTextPort): Either<CallFilterError, CallDecision> =
+fun listenForDecision(
+    stt: SpeechToTextPort,
+    releaseAfter: Boolean = true,
+): Either<CallFilterError, CallDecision> =
     stt.start().flatMap {
         val outcome = listenUntilDecided(stt, OfflineClassifierState.Listening)
-        val stopped = stt.stop()
-        outcome.flatMap { decision -> stopped.map { decision } }
+        when {
+            releaseAfter -> {
+                val stopped = stt.stop()
+                outcome.flatMap { decision -> stopped.map { decision } }
+            }
+
+            else -> {
+                outcome
+            }
+        }
     }
 
 private fun listenUntilDecided(

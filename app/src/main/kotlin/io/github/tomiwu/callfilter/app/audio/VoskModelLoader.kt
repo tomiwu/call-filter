@@ -24,15 +24,13 @@ class VoskModelLoader(
     fun begin(): Either<CallFilterError, Unit> =
         Unit.right().also {
             discard()
-            modelFuture =
-                CompletableFuture.supplyAsync({ loadModelSync() }, loadExecutor).also {
-                    logStep("stt", "model load started with the greeting")
-                }
+            logStep("stt", "model load started with the greeting")
+            modelFuture = CompletableFuture.supplyAsync({ loadModelSync() }, loadExecutor)
         }
 
     fun takeModel(): Either<CallFilterError, Model> =
         modelFuture.also { modelFuture = null }?.let { pending ->
-            sttCatching("model") { pending.get() }.flatMap { loaded -> loaded }
+            sttCatching("model") { pending.get() }.flatMap { it }
         } ?: loadModelSync()
 
     fun discard() {
@@ -49,7 +47,7 @@ class VoskModelLoader(
 
             else -> {
                 sttCatching("model") { future.get() }
-                    .flatMap { loaded -> loaded }
+                    .flatMap { it }
                     .fold({ _ -> Unit }, { model -> model.close() })
             }
         }

@@ -29,7 +29,11 @@ fun screenIncomingCall(
                 }
 
                 else -> {
-                    ports.stt.preloadModel().flatMap { screenUnknown(number, started, ports) }
+                    ports.stt.preloadModel().flatMap {
+                        val outcome = screenUnknown(number, started, ports)
+                        val stopped = ports.stt.stop()
+                        outcome.flatMap { decision -> stopped.map { decision } }
+                    }
                 }
             }
         }
@@ -63,7 +67,7 @@ private fun decideUnknown(
             }
 
             else -> {
-                playGreeting(ports.greeting).flatMap { listenForDecision(ports.stt) }
+                playGreeting(ports.greeting).flatMap { listenForDecision(ports.stt, releaseAfter = false) }
             }
         }
     }

@@ -35,3 +35,7 @@ The APK must be a **debug** build with the Vosk model (`python3 scripts/vosk_mod
 ## Scenarios
 
 `scripts/e2e/scenarios.tsv`: name, invented number, contact yes/no, greeting yes/no, caller line before and after the greeting, expected result (`ring`, `not-answered`, `drop`, `pass`). Add a row to add a scenario.
+
+## Target safety
+
+The scripts talk to one emulator only. `ANDROID_SERIAL` must start with `emulator-`. If it is not set, exactly one emulator must be online. The scripts refuse a real phone, even when it is the only device on USB.

@@ -79,35 +79,46 @@ private tailrec fun awaitSilenceActionBefore(
     ports: ScreeningPorts,
     deadlineMs: Long,
 ): Either<CallFilterError, CallAction> =
-    when (val next = nextSilenceState(state, ports, deadlineMs)) {
-        is Either.Left -> next.value
-        is Either.Right -> awaitSilenceActionBefore(next.value, ports, deadlineMs)
+    when (val next = silenceLoopStep(state, ports, deadlineMs)) {
+        is SilenceLoopStep.Done -> next.result
+        is SilenceLoopStep.Continue -> awaitSilenceActionBefore(next.state, ports, deadlineMs)
     }
 
-/** One read. Left ends the loop with a result. Right is the state for the next read. */
-private fun nextSilenceState(
+private val timedOut = CallFilterError.SilenceWindowTimedOut(SILENCE_WINDOW_LIMIT_MS)
+
+private sealed interface SilenceLoopStep {
+    data class Done(
+        val result: Either<CallFilterError, CallAction>,
+    ) : SilenceLoopStep
+
+    data class Continue(
+        val state: CallPolicyState,
+    ) : SilenceLoopStep
+}
+
+private fun silenceLoopStep(
     state: CallPolicyState,
     ports: ScreeningPorts,
     deadlineMs: Long,
-): Either<Either<CallFilterError, CallAction>, CallPolicyState> =
+): SilenceLoopStep =
     readSilenceStep(state, ports.timing).fold(
-        { error -> Either.Left(error.left()) },
+        { error -> SilenceLoopStep.Done(error.left()) },
         { step ->
             step.action.fold(
-                { stateBefore(step.state, ports.clock, deadlineMs) },
-                { action -> Either.Left(action.right()) },
+                { continueBefore(step.state, ports.clock, deadlineMs) },
+                { action -> SilenceLoopStep.Done(action.right()) },
             )
         },
     )
 
-private fun stateBefore(
+private fun continueBefore(
     state: CallPolicyState,
     clock: ElapsedClockPort,
     deadlineMs: Long,
-): Either<Either<CallFilterError, CallAction>, CallPolicyState> =
+): SilenceLoopStep =
     when {
-        clock.nowMs() > deadlineMs -> Either.Left(CallFilterError.SilenceWindowTimedOut(SILENCE_WINDOW_LIMIT_MS).left())
-        else -> Either.Right(state)
+        clock.nowMs() > deadlineMs -> SilenceLoopStep.Done(timedOut.left())
+        else -> SilenceLoopStep.Continue(state)
     }
 
 private fun readSilenceStep(

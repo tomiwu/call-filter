@@ -12,6 +12,16 @@ fun interface TelegramNotifierPort {
     fun send(text: String): Either<CallFilterError, Unit>
 }
 
+/**
+ * Picks the notifier from the device setting. The real notifier is built only when [enabled] is true,
+ * so a disabled setting never reads the token. [off] is a no-op notifier.
+ */
+fun selectTelegramNotifier(
+    enabled: Boolean,
+    off: TelegramNotifierPort,
+    enabledNotifier: () -> TelegramNotifierPort,
+): TelegramNotifierPort = if (enabled) enabledNotifier() else off
+
 /** Bot API settings. [toString] hides the token so a log line cannot leak it. */
 data class TelegramConfig(
     val botToken: String,

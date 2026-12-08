@@ -68,38 +68,54 @@
             android:layout_marginTop="8dp"
             android:text="@string/action_clear_greeting" />
 
-        <TextView
-            android:id="@+id/telegram_status"
+        <Switch
+            android:id="@+id/telegram_enabled"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp" />
+            android:layout_marginTop="16dp"
+            android:text="@string/label_telegram_enabled" />
 
-        <EditText
-            android:id="@+id/telegram_token"
+        <LinearLayout
+            android:id="@+id/telegram_fields"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:hint="@string/hint_telegram_token"
-            android:importantForAutofill="no"
-            android:inputType="textPassword"
-            android:maxLines="1" />
+            android:orientation="vertical"
+            android:visibility="gone">
 
-        <EditText
-            android:id="@+id/telegram_chat_id"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:hint="@string/hint_telegram_chat_id"
-            android:importantForAutofill="no"
-            android:inputType="text"
-            android:maxLines="1" />
+            <TextView
+                android:id="@+id/telegram_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp" />
 
-        <Button
-            android:id="@+id/save_telegram"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/action_save_telegram" />
+            <EditText
+                android:id="@+id/telegram_token"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:hint="@string/hint_telegram_token"
+                android:importantForAutofill="no"
+                android:inputType="textPassword"
+                android:maxLines="1" />
+
+            <EditText
+                android:id="@+id/telegram_chat_id"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:hint="@string/hint_telegram_chat_id"
+                android:importantForAutofill="no"
+                android:inputType="text"
+                android:maxLines="1" />
+
+            <Button
+                android:id="@+id/save_telegram"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/action_save_telegram" />
+
+        </LinearLayout>
 
         <TextView
             android:id="@+id/model_status"

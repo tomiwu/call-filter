@@ -6,6 +6,7 @@ import android.os.Build
 import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText
+import android.widget.Switch
 import android.widget.TextView
 import io.github.tomiwu.callfilter.R
 import io.github.tomiwu.callfilter.app.audio.clearCustomGreeting
@@ -32,6 +33,10 @@ class MainActivity : Activity() {
         findViewById<Button>(R.id.import_greeting).setOnClickListener { openGreetingPicker() }
         findViewById<Button>(R.id.clear_greeting).setOnClickListener {
             clearCustomGreeting(this)
+            renderCallFilterScreen(REQUIRED_PERMISSIONS)
+        }
+        findViewById<Switch>(R.id.telegram_enabled).setOnCheckedChangeListener { _, checked ->
+            TelegramDeviceSettings(this).setEnabled(checked)
             renderCallFilterScreen(REQUIRED_PERMISSIONS)
         }
         findViewById<Button>(R.id.save_telegram).setOnClickListener { saveTelegram() }

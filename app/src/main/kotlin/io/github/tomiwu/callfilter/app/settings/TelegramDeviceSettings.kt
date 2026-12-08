@@ -20,6 +20,13 @@ class TelegramDeviceSettings(
 
     fun chatId(): String = prefs.getString(KEY_CHAT, "").orEmpty()
 
+    /** Off by default. A passed call sends no Telegram request until the owner turns this on. */
+    fun enabled(): Boolean = prefs.getBoolean(KEY_ENABLED, false)
+
+    fun setEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_ENABLED, enabled).apply()
+    }
+
     fun hasToken(): Boolean = botToken().isNotBlank()
 
     fun hasChatId(): Boolean = chatId().isNotBlank()
@@ -42,5 +49,6 @@ class TelegramDeviceSettings(
         const val PREFS = "telegram"
         const val KEY_TOKEN = "bot_token"
         const val KEY_CHAT = "chat_id"
+        const val KEY_ENABLED = "telegram_enabled"
     }
 }

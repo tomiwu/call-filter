@@ -118,3 +118,31 @@ class TelegramNotifierTest {
         )
     }
 }
+
+class TelegramNotifierSelectionTest {
+    @Test
+    fun `off setting returns the off notifier and never builds the real one`() {
+        val real = RecordingTelegramNotifier()
+        val off = RecordingTelegramNotifier()
+        var built = false
+        val chosen =
+            selectTelegramNotifier(enabled = false, off = off) {
+                built = true
+                real
+            }
+        assertEquals(Unit.right(), chosen.send("text"))
+        assertFalse(built)
+        assertEquals(listOf("text"), off.sent)
+        assertEquals(emptyList<String>(), real.sent)
+    }
+
+    @Test
+    fun `on setting returns the real notifier`() {
+        val real = RecordingTelegramNotifier()
+        val off = RecordingTelegramNotifier()
+        val chosen = selectTelegramNotifier(enabled = true, off = off) { real }
+        assertEquals(Unit.right(), chosen.send("text"))
+        assertEquals(listOf("text"), real.sent)
+        assertEquals(emptyList<String>(), off.sent)
+    }
+}

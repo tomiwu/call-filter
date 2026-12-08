@@ -14,6 +14,7 @@
     <string name="action_clear_greeting">Remove my greeting</string>
     <string name="status_telegram_ready">Telegram settings are saved on the device. The token is not shown.</string>
     <string name="status_telegram_missing">Enter the Telegram bot token and chat id, then save. Messages go to that chat (for example an iPhone Telegram app). The token is not logged.</string>
+    <string name="label_telegram_enabled">Send a Telegram message for a passed call</string>
     <string name="hint_telegram_token">Bot token (hidden)</string>
     <string name="hint_telegram_chat_id">Chat id</string>
     <string name="action_save_telegram">Save Telegram settings</string>

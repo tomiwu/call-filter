@@ -63,7 +63,9 @@ The microphone needs the `RECORD_AUDIO` runtime permission.
 
 ## Telegram notice (pass only)
 
-A passed call sends one short Telegram message. Set two values before a local build that must send:
+Telegram is **off by default**. Turn on the switch "Send a Telegram message for a passed call" on the main screen to enable it. While it is off, a passed call sends no request and logcat shows `telegram: off`.
+
+When it is on, a passed call sends one short Telegram message. Set two values before a local build that must send:
 
 - `telegramBotToken-callfilter`: the bot token from BotFather.
 - `telegramChatId-callfilter`: the chat id of the owner.

@@ -19,3 +19,7 @@
 | Sandcastle | The agent loop that implements GitHub issues. Code issues carry the `Sandcastle` label. |
 | GATE | Merge gate. This public repo uses `GATE=github` (GitHub Actions + branch protection). |
 | CERT Polska | Polish CERT. Future feature: report fraud calls to `incydent.cert.pl` (no public API). |
+| Fork | Our copy of the Fossify Phone repository. The code is in `phone/`. See ADR 0006. |
+| Upstream | The original Fossify Phone repository (`FossifyOrg/Phone`). We merge its changes into `phone/`. |
+| Patch | A small change to an upstream file in `phone/`. Each patch calls into `:screening` and is listed in `phone/PATCHES.md`. |
+| Fossify Phone | An open-source Kotlin phone app (GPL-3.0). It is the base of our app. |

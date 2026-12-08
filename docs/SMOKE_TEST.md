@@ -43,10 +43,11 @@ Each release APK is signed with a new debug key. If an older Call Filter build i
 
 ## 3. Grant permissions
 
-In Call Filter, tap **Grant contacts and microphone**. Allow:
+In Call Filter, tap **Grant contacts, microphone and notifications**. Allow:
 
 - **Contacts** — without this, every call is treated as unknown.
 - **Microphone** — without this, the app cannot listen after the greeting.
+- **Notifications** (Android 13 and later) — without this, the app cannot show a call notification on the lock screen.
 
 The app also uses telephone and internet permissions at install time (default dialer, Telegram HTTPS).
 
@@ -113,8 +114,10 @@ Use a second phone. Keep the S9 screen on so you can watch the first runs.
 
 | Test | What you do | Expected result |
 | --- | --- | --- |
-| Contact rings | Call the S9 from the test contact | The call rings as a normal incoming call. Call Filter does not auto-answer and does not play the greeting. |
-| Unknown + greeting | Call the S9 from a number that is **not** in contacts | The S9 answers, switches to the speaker at full call volume, and after about 2 s plays your greeting. The caller hears the greeting. Hold the second phone away from the S9 so it does not feed back. |
+| Contact rings | Call the S9 from the test contact | The call rings as a normal incoming call. Call Filter does not auto-answer and does not play the greeting. The ringing screen shows the contact name, **Answer** and **Decline**. A call notification shows the same buttons. |
+| Answer, mute, speaker, hang up | Tap **Answer**, then **Mute**, **Speaker**, and **Hang up** | The call becomes active. The screen shows the call timer. The log shows `ui: answer`, `audio: muted=true ...`, `audio: ... route=SPEAKER`, and `ui: hangup`. |
+| Decline | Call from the test contact, then tap **Decline** | The call ends. The log shows `ui: decline` and `call-state: DISCONNECTED`. |
+| Unknown + greeting | Call the S9 from a number that is **not** in contacts | The S9 answers, switches to the speaker at full call volume, and after about 2 s plays your greeting. The caller hears the greeting. Hold the second phone away from the S9 so it does not feed back. The ongoing screen shows the call. To take over, turn **Mute** off and **Speaker** off, then talk. |
 | Marketing drop | As an unknown caller, after the greeting, say a sales phrase in Polish (for example you sell insurance or a loan) | The S9 hangs up in silence. No Telegram message. |
 | Courier pass | As an unknown caller, after the greeting, say you are a courier with a parcel | The call stays up. A short Telegram message arrives on the **iPhone**. |
 | No recording | After the tests, search the S9 for new WAV/PCM files from the call | There must be no call-audio file. The greeting file in the app directory is not a call recording. |

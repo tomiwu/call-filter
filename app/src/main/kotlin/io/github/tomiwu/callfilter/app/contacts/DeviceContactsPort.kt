@@ -42,3 +42,32 @@ class DeviceContactsPort(
             )?.use { cursor -> cursor.count > 0 }
             ?: false
 }
+
+/** Edge: looks up the display name of a contact. Returns an empty text when there is none. */
+class ContactNameLookup(
+    private val context: Context,
+) {
+    fun displayName(number: String): String =
+        if (hasPermission()) {
+            catching("contact name lookup") { query(context.contentResolver, number) }.fold({ "" }, { name -> name })
+        } else {
+            ""
+        }
+
+    private fun hasPermission(): Boolean =
+        context.checkSelfPermission(Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED
+
+    private fun query(
+        resolver: ContentResolver,
+        number: String,
+    ): String =
+        resolver
+            .query(
+                Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(number)),
+                arrayOf(ContactsContract.PhoneLookup.DISPLAY_NAME),
+                null,
+                null,
+                null,
+            )?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0).orEmpty() else "" }
+            .orEmpty()
+}

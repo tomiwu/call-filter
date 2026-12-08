@@ -4,9 +4,9 @@
     <string name="status_ready">Call Filter is the default phone app.</string>
     <string name="status_not_ready">Call Filter is not the default phone app.</string>
     <string name="action_set_default_dialer">Set as default phone app</string>
-    <string name="action_grant_permissions">Grant contacts and microphone</string>
-    <string name="status_permissions_ok">Contacts and microphone permissions are granted.</string>
-    <string name="status_permissions_missing">Grant contacts and microphone permissions. Without contacts, every call is treated as unknown. Without the microphone, the app cannot listen.</string>
+    <string name="action_grant_permissions">Grant contacts, microphone and notifications</string>
+    <string name="status_permissions_ok">Contacts, microphone and notification permissions are granted.</string>
+    <string name="status_permissions_missing">Grant contacts, microphone and notification permissions. Without contacts, every call is treated as unknown. Without the microphone, the app cannot listen. Without notifications, the app cannot show a call on the lock screen.</string>
     <string name="status_greeting_custom">A custom greeting file is on the device. This is the file the app will play.</string>
     <string name="status_greeting_missing">No greeting imported. Call Filter does not answer unknown calls, so they ring as normal. Import a short WAV of your own voice (under 300 KB).</string>
     <string name="status_greeting_import_failed">The greeting file was not saved. Use a small WAV (under 300 KB).</string>
@@ -23,4 +23,15 @@
     <string name="status_listen_on">Call listening is on. Call Filter can hear the caller after the greeting.</string>
     <string name="status_listen_off">Call listening is off. Android gives an ordinary app silence during a call. Open accessibility settings and turn on Call Filter. Without it, the app cannot hear the caller.</string>
     <string name="action_open_accessibility">Open accessibility settings</string>
+    <string name="channel_calls">Calls</string>
+    <string name="in_call_state_ringing">Incoming call</string>
+    <string name="in_call_state_ongoing">Call in progress</string>
+    <string name="in_call_unknown_caller">Unknown caller</string>
+    <string name="action_answer">Answer</string>
+    <string name="action_decline">Decline</string>
+    <string name="action_hang_up">Hang up</string>
+    <string name="action_mute_off">Mute: off</string>
+    <string name="action_mute_on">Mute: on</string>
+    <string name="action_speaker_off">Speaker: off</string>
+    <string name="action_speaker_on">Speaker: on</string>
 </resources>

@@ -1,8 +1,8 @@
 package io.github.tomiwu.callfilter.app
 
-import android.Manifest
 import android.app.Activity
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText
@@ -14,6 +14,7 @@ import io.github.tomiwu.callfilter.app.dialer.accessibilitySettingsIntent
 import io.github.tomiwu.callfilter.app.dialer.defaultDialerRoleRequestIntent
 import io.github.tomiwu.callfilter.app.settings.TelegramDeviceSettings
 import io.github.tomiwu.callfilter.core.GREETING_ASSET_MAX_BYTES
+import io.github.tomiwu.callfilter.core.requiredPermissions
 
 class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -97,7 +98,6 @@ class MainActivity : Activity() {
     private companion object {
         const val REQUEST_PERMISSIONS = 1
         const val REQUEST_GREETING = 2
-        val REQUIRED_PERMISSIONS =
-            arrayOf(Manifest.permission.READ_CONTACTS, Manifest.permission.RECORD_AUDIO)
+        val REQUIRED_PERMISSIONS: Array<String> = requiredPermissions(Build.VERSION.SDK_INT).toTypedArray()
     }
 }

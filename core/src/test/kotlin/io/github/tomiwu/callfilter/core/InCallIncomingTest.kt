@@ -73,5 +73,7 @@ class InCallIncomingTest {
         override fun abortScreening() {
             hungUp = true
         }
+
+        override fun handOverToOwner() = Unit
     }
 }

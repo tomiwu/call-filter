@@ -37,8 +37,11 @@ class MicPostAnswerTiming(
     override fun nextEvent(): Either<CallFilterError, PostAnswerTimingEvent> =
         either {
             val active = record ?: open().bind()
-            val count = timingCatching("read") { active.read(chunk) }.bind()
-            ensure(count > 0) { CallFilterError.Unexpected("microphone read", "audio read returned $count") }
+            val count =
+                timingCatching("read") {
+                    readWithRetry(READ_ATTEMPTS, READ_PAUSE_MS, Thread::sleep) { active.read(chunk) }
+                }.bind()
+            ensure(count > 0) { CallFilterError.MicrophoneUnavailable("audio read returned $count") }
             stats.add(chunk, count)
             timingEventFor(count)
         }
@@ -90,6 +93,8 @@ class MicPostAnswerTiming(
         const val CHUNK_SAMPLES = 1_600
         const val CHUNK_MS = 100L
         const val SUBFRAME_SAMPLES = 160
+        const val READ_ATTEMPTS = 5
+        const val READ_PAUSE_MS = 200L
 
         /** RMS level of one 10 ms subframe above which the chunk counts as speech. */
         const val SPEECH_LEVEL = 800.0

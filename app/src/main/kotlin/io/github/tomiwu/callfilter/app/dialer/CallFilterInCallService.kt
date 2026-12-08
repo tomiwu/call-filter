@@ -11,6 +11,8 @@ import arrow.core.Either
 import arrow.core.flatMap
 import io.github.tomiwu.callfilter.app.CallFilterApplication
 import io.github.tomiwu.callfilter.app.InCallActivity
+import io.github.tomiwu.callfilter.app.audio.MicrophoneReady
+import io.github.tomiwu.callfilter.app.audio.SharedMicrophone
 import io.github.tomiwu.callfilter.app.contacts.ContactNameLookup
 import io.github.tomiwu.callfilter.app.logStep
 import io.github.tomiwu.callfilter.app.logWarn
@@ -18,7 +20,9 @@ import io.github.tomiwu.callfilter.core.CallDecision
 import io.github.tomiwu.callfilter.core.CallFilterError
 import io.github.tomiwu.callfilter.core.DEFAULT_REQUIRED_SILENCE_MS
 import io.github.tomiwu.callfilter.core.ElapsedClockPort
+import io.github.tomiwu.callfilter.core.GreetingPlayerPort
 import io.github.tomiwu.callfilter.core.PhoneNumber
+import io.github.tomiwu.callfilter.core.PostAnswerTimingPort
 import io.github.tomiwu.callfilter.core.RingDecision
 import io.github.tomiwu.callfilter.core.ScreeningPorts
 import io.github.tomiwu.callfilter.core.catching
@@ -153,14 +157,7 @@ class CallFilterInCallService : InCallService() {
                             number,
                             app.contactsPort,
                             DEFAULT_REQUIRED_SILENCE_MS,
-                            ScreeningPorts(
-                                callControl,
-                                timing,
-                                greeting,
-                                app.newSpeechToText(microphone),
-                                app.newTelegramNotifier(),
-                                ElapsedClockPort { SystemClock.elapsedRealtime() },
-                            ),
+                            screeningPorts(app, callControl, greeting, microphone, timing),
                         )
                     }
                 logResult(result.flatMap { inner -> inner })
@@ -175,3 +172,19 @@ class CallFilterInCallService : InCallService() {
         }
     }
 }
+
+private fun screeningPorts(
+    app: CallFilterApplication,
+    callControl: TelecomCallControl,
+    greeting: GreetingPlayerPort,
+    microphone: SharedMicrophone,
+    timing: PostAnswerTimingPort,
+) = ScreeningPorts(
+    callControl,
+    timing,
+    greeting,
+    MicrophoneReady(app, microphone),
+    app.newSpeechToText(microphone),
+    app.newTelegramNotifier(),
+    ElapsedClockPort { SystemClock.elapsedRealtime() },
+)

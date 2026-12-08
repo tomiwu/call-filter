@@ -29,5 +29,13 @@ fun startedMicrophone(): MicDevice =
                 .setAudioFormat(format)
                 .setBufferSizeInBytes(maxOf(minBytes, CHUNK_SAMPLES * BYTES_PER_SAMPLE * BUFFER_CHUNKS))
                 .build()
-        }.also { record -> record.startRecording() }
+        }.also(::startOrRelease)
         .let(::AudioRecordDevice)
+
+/** A start can fail without an exception: the record then stays stopped and every read returns 0. */
+private fun startOrRelease(record: AudioRecord) {
+    record.startRecording()
+    val started = record.recordingState == AudioRecord.RECORDSTATE_RECORDING
+    if (!started) record.release()
+    check(started) { "AudioRecord did not start" }
+}

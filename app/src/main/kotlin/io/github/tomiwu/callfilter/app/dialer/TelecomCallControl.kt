@@ -49,6 +49,11 @@ class TelecomCallControl(
         call.disconnect()
     }
 
+    override fun handOverToOwner() {
+        logWarn("hand-over", "microphone failed after the answer: unmute and keep the call for the owner")
+        service.setMuted(false)
+    }
+
     /** Puts the call volume and the microphone back after the call ends. */
     fun restore() {
         volumeBefore?.let { before -> audio.setStreamVolume(AudioManager.STREAM_VOICE_CALL, before, 0) }
@@ -59,12 +64,17 @@ class TelecomCallControl(
 
     private fun raiseCallVolume() {
         volumeBefore = volumeBefore ?: audio.getStreamVolume(AudioManager.STREAM_VOICE_CALL)
-        audio.setStreamVolume(AudioManager.STREAM_VOICE_CALL, maxCallVolume(), 0)
+        audio.setStreamVolume(
+            AudioManager.STREAM_VOICE_CALL,
+            audio.getStreamMaxVolume(AudioManager.STREAM_VOICE_CALL),
+            0,
+        )
     }
 
-    private fun maxCallVolume(): Int = audio.getStreamMaxVolume(AudioManager.STREAM_VOICE_CALL)
-
-    private fun callVolume(): String = "${audio.getStreamVolume(AudioManager.STREAM_VOICE_CALL)}/${maxCallVolume()}"
+    private fun callVolume(): String =
+        "${audio.getStreamVolume(
+            AudioManager.STREAM_VOICE_CALL,
+        )}/${audio.getStreamMaxVolume(AudioManager.STREAM_VOICE_CALL)}"
 
     private fun waitUntil(
         limitMs: Long,

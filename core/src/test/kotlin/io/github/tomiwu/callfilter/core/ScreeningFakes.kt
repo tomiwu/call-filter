@@ -24,6 +24,18 @@ class LoggingCallControl(
     override fun hangUp() = log.add("hangUp")
 
     override fun abortScreening() = log.add("abort")
+
+    override fun handOverToOwner() = log.add("hand-over")
+}
+
+class LoggingMicrophone(
+    private val log: CallLog,
+    private val result: Either<CallFilterError, Unit> = Unit.right(),
+) : MicrophoneReadyPort {
+    override fun check(): Either<CallFilterError, Unit> {
+        log.add("mic-check")
+        return result
+    }
 }
 
 class ScriptedTimingPort(

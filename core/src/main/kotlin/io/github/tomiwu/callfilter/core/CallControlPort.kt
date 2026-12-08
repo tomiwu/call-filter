@@ -19,6 +19,12 @@ interface CallControlPort {
      * so the caller never hears the room on an open line.
      */
     fun abortScreening()
+
+    /**
+     * Stops the screening on an answered call and leaves the call connected for the owner.
+     * The edge unmutes the microphone and does not disconnect. Used when the microphone fails after the answer.
+     */
+    fun handOverToOwner()
 }
 
 fun performCallAction(
@@ -30,4 +36,13 @@ fun performCallAction(
         is CallAction.Drop -> control.hangUp()
         else -> Unit
     }
+}
+
+/** Ends a failed screening. A microphone failure keeps the call for the owner. Every other failure ends the call. */
+fun endFailedScreening(
+    error: CallFilterError,
+    control: CallControlPort,
+) = when (error) {
+    is CallFilterError.MicrophoneUnavailable -> control.handOverToOwner()
+    else -> control.abortScreening()
 }

@@ -5,6 +5,7 @@ data class ScreeningPorts(
     val control: CallControlPort,
     val timing: PostAnswerTimingPort,
     val greeting: GreetingPlayerPort,
+    val microphone: MicrophoneReadyPort,
     val stt: SpeechToTextPort,
     val notifier: TelegramNotifierPort,
     val clock: ElapsedClockPort,

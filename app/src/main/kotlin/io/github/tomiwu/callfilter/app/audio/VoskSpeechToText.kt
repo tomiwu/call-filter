@@ -76,7 +76,7 @@ class VoskSpeechToText(
                         recognizer.close()
                         model.close()
                     }.bind()
-            microphone.restart()
+            microphone.discardBuffered()
             logStep("stt", "model loaded and microphone open")
             Session(model, recognizer, record, SystemClock.elapsedRealtime())
         }
@@ -108,7 +108,7 @@ class VoskSpeechToText(
         }.flatMap { heard -> heard.map { text -> sttEvent(text, active.listenedMs()) } }
 
     private fun readFailed(count: Int): Either<CallFilterError, OfflineClassifierEvent> =
-        CallFilterError.SpeechToTextFailed("read", "audio read returned $count").left()
+        CallFilterError.MicrophoneUnavailable("audio read returned $count").left()
 
     private fun closeSession() {
         session?.close()

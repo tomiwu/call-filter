@@ -6,13 +6,13 @@ import org.junit.jupiter.api.Test
 class SharedMicrophoneTest {
     private class FakeDevice : MicDevice {
         var reads = 0
-        var restarts = 0
+        var discards = 0
         var closes = 0
 
         override fun read(into: ShortArray): Int = into.size.also { reads += 1 }
 
-        override fun restart() {
-            restarts += 1
+        override fun discardBuffered() {
+            discards += 1
         }
 
         override fun close() {
@@ -60,13 +60,22 @@ class SharedMicrophoneTest {
     }
 
     @Test
-    fun `restart drops old samples on an open device and does nothing before the first read`() {
-        microphone.restart()
+    fun `discard drops old samples on an open device and does nothing before the first read`() {
+        microphone.discardBuffered()
         assertEquals(0, devices.size)
 
         microphone.lease().read(ShortArray(4))
-        microphone.restart()
-        assertEquals(1, devices.single().restarts)
+        microphone.discardBuffered()
+        assertEquals(1, devices.single().discards)
+    }
+
+    @Test
+    fun `open starts the device before the first read and the reads then use the same device`() {
+        microphone.open()
+        microphone.open()
+        microphone.lease().read(ShortArray(4))
+
+        assertEquals(1, devices.size)
     }
 
     @Test

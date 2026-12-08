@@ -54,6 +54,13 @@ sealed interface CallFilterError {
         override val message: String get() = "invalid call policy: $reason"
     }
 
+    /** The call microphone does not record: it did not start, or it returns no samples. */
+    data class MicrophoneUnavailable(
+        val reason: String,
+    ) : CallFilterError {
+        override val message: String get() = "microphone unavailable: $reason"
+    }
+
     /** The greeting player could not start speaker playback. */
     data class GreetingStartFailed(
         val reason: String,

@@ -30,12 +30,24 @@ class TelecomCallControl(
 
     override fun routeToSpeaker() {
         val active = waitUntil(ACTIVE_WAIT_MS) { call.state == Call.STATE_ACTIVE }
-        service.setAudioRoute(CallAudioState.ROUTE_SPEAKER)
         raiseCallVolume()
-        val confirmed = waitUntil(ROUTE_WAIT_MS) { service.callAudioState?.route == CallAudioState.ROUTE_SPEAKER }
+        val confirmed =
+            (1..ROUTE_TRIES).any {
+                service.setAudioRoute(CallAudioState.ROUTE_SPEAKER)
+                waitUntil(ROUTE_WAIT_MS) { service.callAudioState?.route == CallAudioState.ROUTE_SPEAKER }
+            }
         val route = service.callAudioState?.route
-        val detail = "active=$active confirmed=$confirmed route=$route volume=${callVolume()} mode=${audio.mode}"
+        val detail = "active=$active confirmed=$confirmed route=$route volume=${audio.getStreamVolume(
+            AudioManager.STREAM_VOICE_CALL,
+        )}/${audio.getStreamMaxVolume(AudioManager.STREAM_VOICE_CALL)} mode=${audio.mode}"
         if (confirmed) logStep("route-speaker", detail) else logWarn("route-speaker", "NOT confirmed, $detail")
+    }
+
+    override fun noteRoute(stage: String) {
+        logStep(
+            "route",
+            "$stage route=${service.callAudioState?.route} state=${callStateName(call.state)} mode=${audio.mode}",
+        )
     }
 
     override fun hangUp() {
@@ -71,11 +83,6 @@ class TelecomCallControl(
         )
     }
 
-    private fun callVolume(): String =
-        "${audio.getStreamVolume(
-            AudioManager.STREAM_VOICE_CALL,
-        )}/${audio.getStreamMaxVolume(AudioManager.STREAM_VOICE_CALL)}"
-
     private fun waitUntil(
         limitMs: Long,
         condition: () -> Boolean,
@@ -104,6 +111,7 @@ class TelecomCallControl(
         const val POLL_MS = 50L
         const val ACTIVE_WAIT_MS = 4_000L
         const val ROUTE_WAIT_MS = 1_500L
+        const val ROUTE_TRIES = 2
     }
 }
 

@@ -33,3 +33,17 @@ fun greetingAssetSizeOk(byteCount: Long): Either<CallFilterError, Unit> =
             Unit.right()
         }
     }
+
+/**
+ * The greeting reaches the caller only through the speaker and the microphone. So the speaker route is
+ * confirmed again right before the greeting starts, and the route is logged at the start and at the end.
+ */
+fun playGreetingOnSpeaker(
+    control: CallControlPort,
+    player: GreetingPlayerPort,
+): Either<CallFilterError, Unit> =
+    control
+        .also { it.routeToSpeaker() }
+        .also { it.noteRoute("greeting-start") }
+        .let { playGreeting(player) }
+        .also { control.noteRoute("greeting-end") }

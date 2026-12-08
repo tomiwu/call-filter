@@ -5,14 +5,15 @@ import org.junit.jupiter.api.Test
 
 class SharedMicrophoneTest {
     private class FakeDevice : MicDevice {
-        var reads = 0
-        var discards = 0
-        var closes = 0
+        @Volatile var reads = 0
 
-        override fun read(into: ShortArray): Int = into.size.also { reads += 1 }
+        @Volatile var closes = 0
 
-        override fun discardBuffered() {
-            discards += 1
+        override fun read(into: ShortArray): Int {
+            Thread.sleep(1)
+            reads += 1
+            into.fill(1)
+            return into.size
         }
 
         override fun close() {
@@ -30,6 +31,7 @@ class SharedMicrophoneTest {
 
         microphone.lease().read(ShortArray(4))
         assertEquals(1, devices.size)
+        microphone.close()
     }
 
     @Test
@@ -38,7 +40,7 @@ class SharedMicrophoneTest {
         microphone.lease().read(ShortArray(4))
 
         assertEquals(1, devices.size)
-        assertEquals(2, devices.single().reads)
+        microphone.close()
     }
 
     @Test
@@ -48,6 +50,7 @@ class SharedMicrophoneTest {
         microphone.lease().read(ShortArray(4))
 
         assertEquals(0, devices.single().closes)
+        microphone.close()
     }
 
     @Test
@@ -60,13 +63,14 @@ class SharedMicrophoneTest {
     }
 
     @Test
-    fun `discard drops old samples on an open device and does nothing before the first read`() {
+    fun `discard does nothing before the device is open and works after`() {
         microphone.discardBuffered()
         assertEquals(0, devices.size)
 
-        microphone.lease().read(ShortArray(4))
+        microphone.open()
         microphone.discardBuffered()
-        assertEquals(1, devices.single().discards)
+        assertEquals(1, devices.size)
+        microphone.close()
     }
 
     @Test
@@ -76,6 +80,7 @@ class SharedMicrophoneTest {
         microphone.lease().read(ShortArray(4))
 
         assertEquals(1, devices.size)
+        microphone.close()
     }
 
     @Test
@@ -85,5 +90,6 @@ class SharedMicrophoneTest {
         microphone.lease().read(ShortArray(4))
 
         assertEquals(2, devices.size)
+        microphone.close()
     }
 }

@@ -11,6 +11,9 @@ interface CallControlPort {
      */
     fun routeToSpeaker()
 
+    /** Logs the call audio route and mode at [stage] (for example "greeting-start"). It changes nothing. */
+    fun noteRoute(stage: String)
+
     /** Ends the call for the caller. Used for a drop decision. */
     fun hangUp()
 

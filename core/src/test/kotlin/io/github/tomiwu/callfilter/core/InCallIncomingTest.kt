@@ -75,5 +75,7 @@ class InCallIncomingTest {
         }
 
         override fun handOverToOwner() = Unit
+
+        override fun noteRoute(stage: String) = Unit
     }
 }

@@ -26,6 +26,8 @@ class LoggingCallControl(
     override fun abortScreening() = log.add("abort")
 
     override fun handOverToOwner() = log.add("hand-over")
+
+    override fun noteRoute(stage: String) = log.add("route:$stage")
 }
 
 class LoggingMicrophone(

@@ -70,7 +70,10 @@ private fun decideUnknown(
             }
 
             else -> {
-                playGreeting(ports.greeting).flatMap { listenForDecision(ports.stt, releaseAfter = false) }
+                playGreetingOnSpeaker(
+                    ports.control,
+                    ports.greeting,
+                ).flatMap { listenForDecision(ports.stt, releaseAfter = false) }
             }
         }
     }

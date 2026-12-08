@@ -30,7 +30,7 @@ class MicPostAnswerTiming(
     private val autoDialer: ObviousAutoDialerPort,
 ) : PostAnswerTimingPort,
     AutoCloseable {
-    private var record: AudioRecord? = null
+    private var record: PcmSource? = null
     private var openedAtMs = 0L
     private val chunk = ShortArray(CHUNK_SAMPLES)
     private val stats = CaptureStats("mic-timing")
@@ -38,7 +38,7 @@ class MicPostAnswerTiming(
     override fun nextEvent(): Either<CallFilterError, PostAnswerTimingEvent> =
         either {
             val active = record ?: open().bind()
-            val count = timingCatching("read") { active.read(chunk, 0, chunk.size) }.bind()
+            val count = timingCatching("read") { active.read(chunk) }.bind()
             ensure(count > 0) { CallFilterError.Unexpected("microphone read", "audio read returned $count") }
             stats.add(chunk, count)
             timingEventFor(count)
@@ -46,19 +46,18 @@ class MicPostAnswerTiming(
 
     override fun close() {
         record?.let { active ->
-            active.stop()
-            active.release()
+            active.close()
             logStep("mic-timing", "closed, ${stats.summary()}")
         }
         record = null
     }
 
-    private fun open(): Either<CallFilterError, AudioRecord> =
+    private fun open(): Either<CallFilterError, PcmSource> =
         either {
             ensure(hasMicrophonePermission()) {
                 CallFilterError.Unexpected("microphone", "permission missing")
             }
-            val opened = timingCatching("open") { startedRecord() }.bind()
+            val opened = timingCatching("open") { openPcmSource(context, "before", ::startedRecord) }.bind()
             record = opened
             openedAtMs = SystemClock.elapsedRealtime()
             logStep("mic-timing", "microphone open for the silence window")

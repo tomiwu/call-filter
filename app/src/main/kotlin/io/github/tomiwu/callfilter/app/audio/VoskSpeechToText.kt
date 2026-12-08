@@ -62,7 +62,7 @@ class VoskSpeechToText(
                     .onLeft { model.close() }
                     .bind()
             val record =
-                sttCatching("microphone") { startedRecord() }
+                sttCatching("microphone") { openPcmSource(context, "after", ::startedRecord) }
                     .onLeft {
                         recognizer.close()
                         model.close()
@@ -93,7 +93,7 @@ class VoskSpeechToText(
             }.also { record -> record.startRecording() }
 
     private fun listenOnce(active: Session): Either<CallFilterError, OfflineClassifierEvent> =
-        sttCatching("read") { active.record.read(active.chunk, 0, active.chunk.size) }
+        sttCatching("read") { active.record.read(active.chunk) }
             .flatMap { count ->
                 if (count > 0) {
                     active.stats.add(active.chunk, count)
@@ -127,7 +127,7 @@ class VoskSpeechToText(
     private class Session(
         val model: Model,
         val recognizer: Recognizer,
-        val record: AudioRecord,
+        val record: PcmSource,
         val startedAtMs: Long,
     ) {
         val chunk = ShortArray(CHUNK_SAMPLES)
@@ -143,8 +143,7 @@ class VoskSpeechToText(
 
         fun close() {
             logStep("stt", "closed after ${listenedMs()} ms, ${stats.summary()}")
-            record.stop()
-            record.release()
+            record.close()
             recognizer.close()
             model.close()
         }

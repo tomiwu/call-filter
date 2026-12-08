@@ -1,0 +1,21 @@
+#!/bin/bash
+# Cold-boot a headless emulator for the E2E harness (see docs/E2E.md).
+# Usage: scripts/e2e/emu-start.sh [AVD_NAME]   (default: callfilter36)
+# Needs ANDROID_HOME (default ~/Android/sdk) with emulator, platform-tools, and
+# system-images;android-36;default;x86_64. Host audio is off: the app gets the caller audio from the debug PCM seam.
+set -u
+AVD="${1:-callfilter36}"
+SDK="${ANDROID_HOME:-$HOME/Android/sdk}"; ADB="$SDK/platform-tools/adb"
+OUT="$(cd "$(dirname "$0")" && pwd)/out"; mkdir -p "$OUT"
+"$ADB" emu kill >/dev/null 2>&1
+for _ in $(seq 1 15); do pgrep -f "qemu-system.*-avd $AVD" >/dev/null || break; sleep 1; done
+pkill -9 -f "qemu-system.*-avd $AVD" 2>/dev/null; sleep 1
+rm -f "$HOME/.android/avd/$AVD.avd/"*.lock
+"$ADB" kill-server >/dev/null 2>&1; "$ADB" start-server >/dev/null 2>&1
+QEMU_AUDIO_DRV=none nohup "$SDK/emulator/emulator" -avd "$AVD" -no-window -no-snapshot -no-boot-anim -no-metrics \
+  -gpu swiftshader_indirect > "$OUT/emulator.log" 2>&1 &
+for i in $(seq 1 75); do
+  [ "$("$ADB" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && { echo "booted after ~$((i * 4)) s"; exit 0; }
+  sleep 4
+done
+echo "emulator did not boot; see $OUT/emulator.log" >&2; exit 1

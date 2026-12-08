@@ -1,0 +1,94 @@
+package io.github.tomiwu.callfilter.app.audio
+
+import android.content.Context
+import android.media.AudioRecord
+import android.os.SystemClock
+import io.github.tomiwu.callfilter.BuildConfig
+import io.github.tomiwu.callfilter.app.logStep
+import java.io.File
+import java.io.InputStream
+
+/**
+ * Edge: a source of 16 kHz mono 16-bit PCM that the app reads into memory only.
+ * It never writes audio. [read] fills [into] and returns the sample count.
+ */
+interface PcmSource : AutoCloseable {
+    fun read(into: ShortArray): Int
+}
+
+/** The real microphone. */
+class MicPcmSource(
+    private val record: AudioRecord,
+) : PcmSource {
+    override fun read(into: ShortArray): Int = record.read(into, 0, into.size)
+
+    override fun close() {
+        record.stop()
+        record.release()
+    }
+}
+
+/**
+ * Debug builds only: the end-to-end test harness puts invented caller audio (raw 16 kHz mono 16-bit PCM)
+ * at `files/e2e/<part>.pcm` with `adb shell run-as`, because the emulator gives an app no microphone audio
+ * during a simulated call. Part `before` plays from the answer (the silence window). Part `after` plays from
+ * the start of listening (after the greeting). A release build never reads these files.
+ */
+fun openPcmSource(
+    context: Context,
+    part: String,
+    openMic: () -> AudioRecord,
+): PcmSource =
+    e2eCallerFile(context, part)
+        ?.let { file ->
+            logStep("e2e", "caller audio '$part' from the test file (debug build), ${file.length()} bytes")
+            FilePcmSource(file.inputStream())
+        } ?: MicPcmSource(openMic())
+
+private fun e2eCallerFile(
+    context: Context,
+    part: String,
+): File? = File(context.filesDir, "e2e/$part.pcm").takeIf { file -> BuildConfig.DEBUG && file.isFile }
+
+/** Plays a PCM stream at real-time speed, then silence. */
+class FilePcmSource(
+    private val input: InputStream,
+) : PcmSource {
+    private val startedAtMs = SystemClock.elapsedRealtime()
+    private var served = 0L
+
+    override fun read(into: ShortArray): Int =
+        into.size.also {
+            fill(into)
+            served += into.size
+            pace()
+        }
+
+    private fun fill(into: ShortArray) {
+        val bytes = ByteArray(into.size * BYTES_PER_SAMPLE)
+        val count = input.read(bytes).coerceAtLeast(0)
+        into.fill(0)
+        for (index in 0 until count / BYTES_PER_SAMPLE) {
+            val low = bytes[index * BYTES_PER_SAMPLE].toInt() and BYTE_MASK
+            val high = bytes[index * BYTES_PER_SAMPLE + 1].toInt()
+            into[index] = ((high shl BITS_PER_BYTE) or low).toShort()
+        }
+    }
+
+    private fun pace() {
+        val waitMs = startedAtMs + served * MS_PER_SECOND / SAMPLE_RATE_HZ - SystemClock.elapsedRealtime()
+        if (waitMs > 0) Thread.sleep(waitMs)
+    }
+
+    override fun close() {
+        input.close()
+    }
+
+    private companion object {
+        const val SAMPLE_RATE_HZ = 16_000L
+        const val MS_PER_SECOND = 1_000L
+        const val BYTES_PER_SAMPLE = 2
+        const val BYTE_MASK = 0xFF
+        const val BITS_PER_BYTE = 8
+    }
+}

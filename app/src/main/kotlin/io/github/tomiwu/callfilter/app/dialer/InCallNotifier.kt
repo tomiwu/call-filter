@@ -1,6 +1,5 @@
 package io.github.tomiwu.callfilter.app.dialer
 
-import android.annotation.TargetApi
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -13,6 +12,7 @@ import android.content.pm.ServiceInfo
 import android.graphics.drawable.Icon
 import android.os.Build
 import android.telecom.InCallService
+import androidx.annotation.RequiresApi
 import arrow.core.Option
 import arrow.core.getOrElse
 import io.github.tomiwu.callfilter.R
@@ -102,7 +102,7 @@ class InCallNotifier(
                 if (call.connectedAtMs > 0) builder.setWhen(call.connectedAtMs).setUsesChronometer(true)
             }
 
-    @TargetApi(Build.VERSION_CODES.S)
+    @RequiresApi(Build.VERSION_CODES.S)
     private fun callStyle(
         builder: Notification.Builder,
         phase: CallPhase,

@@ -58,6 +58,7 @@ kotlin {
 dependencies {
     implementation(project(":core"))
     implementation(libs.arrow.core)
+    implementation(libs.androidx.annotation)
     implementation(libs.vosk.android)
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter)

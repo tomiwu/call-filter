@@ -3,10 +3,12 @@ package io.github.tomiwu.callfilter.app.dialer
 import android.content.Context
 import android.media.AudioManager
 import android.telecom.Call
+import android.telecom.CallAudioState
 import android.telecom.InCallService
 import arrow.core.Either
 import arrow.core.flatMap
 import io.github.tomiwu.callfilter.app.CallFilterApplication
+import io.github.tomiwu.callfilter.app.contacts.ContactNameLookup
 import io.github.tomiwu.callfilter.app.logStep
 import io.github.tomiwu.callfilter.app.logWarn
 import io.github.tomiwu.callfilter.core.CallDecision
@@ -24,9 +26,13 @@ import java.util.concurrent.Executors
  * The flow blocks on the microphone and the speaker, so it runs on one background thread.
  * Logs hold state names, counts and class names only: never a number, a transcript, or a token.
  */
+@Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
 class CallFilterInCallService : InCallService() {
     private val screeningThread: ExecutorService = Executors.newSingleThreadExecutor()
+    private val lookupThread: ExecutorService = Executors.newSingleThreadExecutor()
     private var control: TelecomCallControl? = null
+    private var notifier: InCallNotifier? = null
+    private val onHubChange: () -> Unit = { notifier?.update(InCallHub.snapshot().current()) }
 
     private val stateLogger =
         object : Call.Callback() {
@@ -35,21 +41,48 @@ class CallFilterInCallService : InCallService() {
                 state: Int,
             ) {
                 logStep("call-state", callStateName(state))
+                InCallHub.refresh(call)
             }
         }
+
+    override fun onCreate() {
+        super.onCreate()
+        notifier = InCallNotifier(this)
+        InCallAudio.attach(this)
+        InCallHub.changes.subscribe(onHubChange)
+    }
+
+    override fun onCallAudioStateChanged(audioState: CallAudioState) {
+        super.onCallAudioStateChanged(audioState)
+        InCallAudio.onAudioState(audioState)
+    }
 
     override fun onCallAdded(call: Call) {
         super.onCallAdded(call)
         val incoming = call.details?.callDirection == Call.Details.DIRECTION_INCOMING
         logStep("call-added", "incoming=$incoming")
         call.registerCallback(stateLogger)
+        trackForScreen(call)
         if (incoming) {
             startScreening(call)
         }
     }
 
+    /** Puts the call in the registry at once. The contact name follows from a background lookup. */
+    private fun trackForScreen(call: Call) {
+        val number =
+            call.details
+                ?.handle
+                ?.schemeSpecificPart
+                .orEmpty()
+        val id = InCallHub.add(call, number)
+        val lookup = ContactNameLookup(applicationContext)
+        lookupThread.execute { InCallHub.setName(id, lookup.displayName(number)) }
+    }
+
     override fun onCallRemoved(call: Call) {
         call.unregisterCallback(stateLogger)
+        InCallHub.remove(call)
         logStep("call-removed", "calls left=${calls.size}")
         if (calls.isEmpty()) {
             control?.restore()
@@ -66,7 +99,12 @@ class CallFilterInCallService : InCallService() {
     }
 
     override fun onDestroy() {
+        InCallHub.changes.unsubscribe(onHubChange)
+        InCallAudio.detach(this)
+        notifier?.clear()
+        notifier = null
         screeningThread.shutdown()
+        lookupThread.shutdown()
         super.onDestroy()
     }
 

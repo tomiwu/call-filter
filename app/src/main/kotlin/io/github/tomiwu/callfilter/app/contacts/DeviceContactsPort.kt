@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.ContactsContract
+import arrow.core.getOrElse
 import io.github.tomiwu.callfilter.core.ContactsPort
 import io.github.tomiwu.callfilter.core.PhoneNumber
 import io.github.tomiwu.callfilter.core.catching
@@ -41,4 +42,33 @@ class DeviceContactsPort(
                 null,
             )?.use { cursor -> cursor.count > 0 }
             ?: false
+}
+
+/** Edge: looks up the display name of a contact. Returns an empty text when there is none. */
+class ContactNameLookup(
+    private val context: Context,
+) {
+    fun displayName(number: String): String =
+        if (number.isNotBlank() && hasPermission()) {
+            catching("contact name lookup") { query(context.contentResolver, number) }.getOrElse { "" }
+        } else {
+            ""
+        }
+
+    private fun hasPermission(): Boolean =
+        context.checkSelfPermission(Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED
+
+    private fun query(
+        resolver: ContentResolver,
+        number: String,
+    ): String =
+        resolver
+            .query(
+                Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(number)),
+                arrayOf(ContactsContract.PhoneLookup.DISPLAY_NAME),
+                null,
+                null,
+                null,
+            )?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0).orEmpty() else "" }
+            .orEmpty()
 }

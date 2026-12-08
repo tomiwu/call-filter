@@ -25,7 +25,13 @@ incoming call
 | Module | Role |
 | --- | --- |
 | `:core` | Pure Kotlin + Arrow. Classifier, state machine, typed errors. No Android APIs. |
-| `:app` | Android edges: `InCallService`, default dialer, audio play/listen, Telegram send, Application guard. |
+| `:app` | Android edges: `InCallService`, default dialer, audio play/listen, Telegram send, Application guard. Stays until the cut-over issue removes it. |
+| `:screening` | Planned. Android library (MIT). Our screening engine: greeting player, Vosk, mic capture, Telegram edge, contacts port, call decision, note store. |
+| `:phone` | Planned. Android application (GPL-3.0). The Fossify Phone fork in `phone/`. Small patches call into `:screening`. |
+
+The app base is a fork of Fossify Phone. See [ADR 0006](adr/0006-fork-fossify-phone.md).
+The fork gives us the dial pad, the in-call screen and the call list. Our own files are MIT.
+The `phone/` directory is GPL-3.0. The ktlint, detekt and CRAP gates do not apply to `phone/`.
 
 ## Data rules
 

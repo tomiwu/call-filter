@@ -8,7 +8,20 @@ calls pass, and a short Telegram message goes to the owner.
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE). This repository is public. It contains no real phone
+The repository has two licences. See [ADR 0006](docs/adr/0006-fork-fossify-phone.md).
+
+| Part | Licence |
+| --- | --- |
+| Our own files: `core/`, `screening/`, `scripts/`, `docs/`, and the root files | MIT. See [LICENSE](LICENSE). |
+| `phone/` (the Fossify Phone fork) | GPL-3.0. See `phone/LICENSE`. |
+
+- Each new file in `phone/` has `SPDX-License-Identifier: GPL-3.0-only`.
+  Each file in our modules has `SPDX-License-Identifier: MIT`.
+- The APK that combines `phone/` and our modules is GPL-3.0. The source is public, so GPL-3.0 is met.
+- MIT, Apache-2.0 (Vosk, Arrow) and GPL-3.0 are compatible.
+- The app label and the launcher icon are our own. The Fossify name and logo are not ours to ship.
+
+This repository is public. It contains no real phone
 numbers, call logs, contacts, tokens, or personal data. Real settings and secrets
 go in a local `.env` file or in masked fields only. Tests use invented data with
 valid checksums.
@@ -19,6 +32,7 @@ valid checksums.
 - Overview: [docs/overview.md](docs/overview.md)
 - Terms: [GLOSSARY.md](GLOSSARY.md)
 - Coding standards: [docs/CODING_STANDARDS.md](docs/CODING_STANDARDS.md)
+- Decision to fork Fossify Phone: [docs/adr/0006-fork-fossify-phone.md](docs/adr/0006-fork-fossify-phone.md)
 - Real-device smoke test: [docs/SMOKE_TEST.md](docs/SMOKE_TEST.md)
 
 ## Stack

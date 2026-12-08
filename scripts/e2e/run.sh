@@ -1,10 +1,13 @@
 #!/bin/bash
 # End-to-end scenarios on a running emulator (see docs/E2E.md).
 # Usage: scripts/e2e/run.sh [APK] [SCENARIO_NAME...]
+# Target: one emulator only (ANDROID_SERIAL=emulator-NNNN, or exactly one online emulator); real devices are refused.
 # Needs: adb (ADB env or on PATH), a booted emulator from an AOSP userdebug image, python3.
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ADB="${ADB:-adb}"
+# shellcheck source=target.sh
+. "$HERE/target.sh"
 PKG=io.github.tomiwu.callfilter
 APK="${1:-}"; shift || true
 ONLY=" $* "

@@ -11,7 +11,7 @@ run_detekt() {
     --config config/detekt.yml \
     --build-upon-default-config \
     --input "$1" \
-    --excludes "**/build/**"
+    --excludes "**/build/**,phone/**"
 }
 run_detekt "core/src,app/src"
 echo "Checking detekt fails on intentional violation fixture..."

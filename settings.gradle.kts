@@ -11,8 +11,10 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // Fossify Phone needs it for IndicatorFastScroll.
+        maven("https://www.jitpack.io")
     }
 }
 
 rootProject.name = "call-filter"
-include(":core", ":app", ":detekt-rules")
+include(":core", ":app", ":detekt-rules", ":phone")

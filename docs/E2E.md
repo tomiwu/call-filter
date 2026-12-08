@@ -10,6 +10,7 @@ The harness simulates incoming calls on an Android emulator and checks what Call
 - Contacts: a saved contact rings and is not answered.
 - Greeting: no greeting → the call is not answered. With a greeting → the app answers, routes to the speaker, plays it.
 - Speech: the offline Vosk model hears invented Polish caller lines and the classifier drops or passes the call.
+- Ringtone: a contact call starts the app ringer. A screened call starts no ringer and has no active ringtone player after the filter answers (`dumpsys audio`).
 - Telecom actions: hang-up for a drop, the call stays up for a pass.
 
 ## What it does not test
@@ -34,7 +35,7 @@ The APK must be a **debug** build with the Vosk model (`python3 scripts/vosk_mod
 
 ## Scenarios
 
-`scripts/e2e/scenarios.tsv`: name, invented number, contact yes/no, greeting yes/no, caller line before and after the greeting, expected result (`ring`, `not-answered`, `drop`, `pass`). Add a row to add a scenario.
+`scripts/e2e/scenarios.tsv`: name, invented number, contact yes/no, greeting yes/no, caller line before and after the greeting, expected result (`ring`, `not-answered`, `drop`, `pass`, `silent`). Add a row to add a scenario.
 
 ## Target safety
 

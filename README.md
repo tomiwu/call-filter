@@ -33,6 +33,7 @@ valid checksums.
 - Terms: [GLOSSARY.md](GLOSSARY.md)
 - Coding standards: [docs/CODING_STANDARDS.md](docs/CODING_STANDARDS.md)
 - Decision to fork Fossify Phone: [docs/adr/0006-fork-fossify-phone.md](docs/adr/0006-fork-fossify-phone.md)
+- Ringtone handling: [docs/adr/0007-ringtone-handling.md](docs/adr/0007-ringtone-handling.md)
 - Real-device smoke test: [docs/SMOKE_TEST.md](docs/SMOKE_TEST.md)
 
 ## Stack

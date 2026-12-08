@@ -47,6 +47,9 @@ rm_file() { adbs "run-as $PKG rm -f $1"; }
 # Telephony call state: 0 idle, 1 ringing, 2 off hook (answered).
 call_state() { adbs dumpsys telephony.registry | sed -n 's/.*mCallState=\([0-9]\).*/\1/p' | head -1; }
 
+# Ringtone players that are started now. Telecom or the app would show one here (usage NOTIFICATION_RINGTONE).
+ringtone_players() { adbs dumpsys audio | grep -c 'state:started.*USAGE_NOTIFICATION_RINGTONE'; }
+
 wait_log() { # pattern seconds
   local end=$((SECONDS + $2))
   while [ $SECONDS -lt $end ]; do
@@ -61,7 +64,16 @@ check() { # name expect number
   "$ADB" logcat -d -s CallFilter:V </dev/null > "$L"
   case "$2" in
     ring)
-      if grep -q "answer:" "$L"; then got="answered"; elif [ "$(call_state)" = 1 ]; then got="ring"; else got="no-ring(state $(call_state))"; fi ;;
+      if grep -q "answer:" "$L"; then got="answered"
+      elif [ "$(call_state)" = 1 ] && grep -q "ringer: started" "$L"; then got="ring"
+      else got="no-ring(state $(call_state))"; fi ;;
+    silent)
+      # A screened call: the filter answers, the app plays no ringtone, and no ringtone player is active.
+      if ! grep -q "answer:" "$L"; then got="not-answered"
+      elif grep -q "ringer: started" "$L"; then got="app-rang"
+      elif [ "$(ringtone_players)" != 0 ]; then got="ringtone-playing"
+      elif grep -q "ring: decision Silent" "$L"; then got="silent"
+      else got="no-decision"; fi ;;
     not-answered)
       grep -q "greeting: not ready" "$L" && ! grep -q "answer:" "$L" && got="not-answered" || got="answered" ;;
     drop)

@@ -8,3 +8,4 @@ sales_insurance	+48111000005	no	yes	-	Dzień dobry, chciałbym przedstawić ofer
 courier	+48111000006	no	yes	-	Dzień dobry, jestem kurierem, mam dla pana paczkę.	pass
 new_number	+48111000007	no	yes	-	Cześć, zmieniłem numer telefonu, to ja Marek.	pass
 robocall_first	+48111000008	no	yes	Halo, halo, mamy dla pana wyjątkową promocję.	Mamy dla pana wyjątkową promocję na abonament.	drop
+screened_silent	+48111000009	no	yes	-	Dzień dobry, jestem kurierem, mam dla pana paczkę.	silent

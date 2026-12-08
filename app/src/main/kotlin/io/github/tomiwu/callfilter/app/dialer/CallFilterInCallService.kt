@@ -19,8 +19,10 @@ import io.github.tomiwu.callfilter.core.CallFilterError
 import io.github.tomiwu.callfilter.core.DEFAULT_REQUIRED_SILENCE_MS
 import io.github.tomiwu.callfilter.core.ElapsedClockPort
 import io.github.tomiwu.callfilter.core.PhoneNumber
+import io.github.tomiwu.callfilter.core.RingDecision
 import io.github.tomiwu.callfilter.core.ScreeningPorts
 import io.github.tomiwu.callfilter.core.catching
+import io.github.tomiwu.callfilter.core.ringDecision
 import io.github.tomiwu.callfilter.core.screenIncomingCall
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
@@ -36,6 +38,7 @@ class CallFilterInCallService : InCallService() {
     private val lookupThread: ExecutorService = Executors.newSingleThreadExecutor()
     private var control: TelecomCallControl? = null
     private var notifier: InCallNotifier? = null
+    private var ringer: IncomingRinger? = null
     private val onHubChange: () -> Unit = { notifier?.update(InCallHub.snapshot().current()) }
 
     private val stateLogger =
@@ -45,6 +48,7 @@ class CallFilterInCallService : InCallService() {
                 state: Int,
             ) {
                 logStep("call-state", callStateName(state))
+                if (state != Call.STATE_RINGING) ringer?.stop(call)
                 InCallHub.refresh(call)
             }
         }
@@ -52,6 +56,7 @@ class CallFilterInCallService : InCallService() {
     override fun onCreate() {
         super.onCreate()
         notifier = InCallNotifier(this)
+        ringer = IncomingRinger(this)
         InCallAudio.attach(this)
         InCallHub.changes.subscribe(onHubChange)
     }
@@ -95,6 +100,7 @@ class CallFilterInCallService : InCallService() {
 
     override fun onCallRemoved(call: Call) {
         call.unregisterCallback(stateLogger)
+        ringer?.stop(call)
         InCallHub.remove(call)
         logStep("call-removed", "calls left=${calls.size}")
         if (calls.isEmpty()) {
@@ -106,8 +112,14 @@ class CallFilterInCallService : InCallService() {
 
     private fun startScreening(call: Call) {
         when (val parsed = dialHandleToPhoneNumber(call.details?.handle?.schemeSpecificPart)) {
-            is Either.Left -> logWarn("screening", "ignored: invalid dial handle, the call keeps ringing")
-            is Either.Right -> screeningThread.execute { screen(parsed.value, call) }
+            is Either.Left -> {
+                logWarn("screening", "ignored: invalid dial handle, the call keeps ringing")
+                ringer?.ring(call, RingDecision.Ring)
+            }
+
+            is Either.Right -> {
+                screeningThread.execute { screen(parsed.value, call) }
+            }
         }
     }
 
@@ -116,6 +128,8 @@ class CallFilterInCallService : InCallService() {
         InCallAudio.detach(this)
         notifier?.clear()
         notifier = null
+        ringer?.stopAll()
+        ringer = null
         screeningThread.shutdown()
         lookupThread.shutdown()
         super.onDestroy()
@@ -126,6 +140,8 @@ class CallFilterInCallService : InCallService() {
         call: Call,
     ) {
         val app = application as CallFilterApplication
+        val greeting = app.newGreetingPlayer()
+        ringer?.ring(call, ringDecision(number, app.contactsPort, greeting))
         val callControl = TelecomCallControl(this, call, getSystemService(Context.AUDIO_SERVICE) as AudioManager)
         control = callControl
         logStep("screening", "started")
@@ -140,7 +156,7 @@ class CallFilterInCallService : InCallService() {
                             ScreeningPorts(
                                 callControl,
                                 timing,
-                                app.newGreetingPlayer(),
+                                greeting,
                                 app.newSpeechToText(microphone),
                                 app.newTelegramNotifier(),
                                 ElapsedClockPort { SystemClock.elapsedRealtime() },

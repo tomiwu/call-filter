@@ -46,7 +46,7 @@ class InCallNotifier(
                 service.getString(R.string.channel_calls),
                 NotificationManager.IMPORTANCE_HIGH,
             )
-        // Telecom plays the ringtone. The channel stays silent.
+        // The service plays the ringtone (IncomingRinger). The channel stays silent.
         channel.setSound(null, null)
         channel.enableVibration(false)
         manager.createNotificationChannel(channel)

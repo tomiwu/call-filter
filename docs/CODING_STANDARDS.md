@@ -62,21 +62,35 @@ Custom detekt plugin (`:detekt-rules`, wired in `scripts/ci/lint.sh`):
 - `NoTryOutsideAllowList` — `try` only on paths in `config/detekt.yml` → `call-filter>NoTryOutsideAllowList>tryAllowList` (`**/core/**/Eithers.kt`, `**/app/src/main/**`).
 - `SideEffectsAtEdge` — no `android.*`, `java.io.*`, `java.net.*` imports and no `print`/`println` outside `app/src/main`.
 
+detekt scans `core/src`, `screening/src` (when the module exists) and `app/src`. It does not scan `phone/`.
+
 CI also runs detekt on `lint-gate-fixture/` (intentional `var` in core) and fails the `lint` job if that scan passes.
 
 ### 4.3 Android lint
 
 - `abortOnError = true`, `warningsAsErrors = true`.
 - Unstable version-noise checks are disabled only when they make the gate non-deterministic across tool releases.
+- `:phone:lintDebug` uses the upstream baseline `phone/lint-baseline.xml`. A new finding fails the gate.
+  Do not edit the baseline by hand. Delete it and run `:phone:lintDebug` once to regenerate it.
 
 ## 5. CI gate
 
 On each pull request and on `main`, GitHub Actions runs:
 
 1. `format` — ktlint check
-2. `lint` — detekt + Android lint
+2. `lint` — detekt + Android lint (`:app`, `:phone`), `scripts/ci/gates-scope-test.sh`, `scripts/ci/patches-check.sh`
 3. `build` — `:app:assembleDebug`
 4. `test` — JUnit + script unit tests
-5. `crap` — JaCoCo on `:core`, then `scripts/crap_gate.py --threshold 4`
+5. `crap` — JaCoCo on `:core` (and `:screening` when it exists), then `scripts/crap_gate.py --threshold 4`
 
 No "skip if missing" steps. CI uses in-memory fakes only.
+
+## 6. Fork scope
+
+`phone/` is a copy of Fossify Phone (GPL-3.0). The gates apply to our code only.
+
+1. **ktlint, detekt and the CRAP gate skip `phone/`.** Do not reformat upstream files. Reason: a reformat makes each merge of upstream hard.
+2. **Android lint runs on `phone/` with the upstream baseline.** A new finding fails the gate.
+3. **`scripts/ci/gates-scope-test.sh` proves the scope.** A violation in `phone/` must not fail the gates. The same violation in `core/` must fail them.
+4. **Each change to an upstream file needs a row in `phone/PATCHES.md`.** A patch has at most 40 changed lines. `scripts/ci/patches-check.sh` compares each file with `phone/upstream.sha256` and fails on an unlisted change or on a patch that is too large.
+5. **Put new logic in `:core` or `:screening`**, where all gates apply. A patch in `phone/` only calls it.

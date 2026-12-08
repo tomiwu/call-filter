@@ -31,3 +31,10 @@ These changes are part of the import. They are not patches.
 - Build: `build.gradle.kts` is ours. The `namespace` stays `org.fossify.phone`.
   The `applicationId` is `io.github.tomiwu.callfilter` (`.debug` suffix for debug).
   The root `gradle.properties` has `android.enableJetifier=true` and `android.nonTransitiveRClass=false`, as upstream.
+
+## Gates
+
+- `upstream.sha256` has the SHA-256 of each upstream file as imported. `scripts/ci/patches-check.sh` uses it.
+  Our own files are not in the list: `build.gradle.kts`, `lint-baseline.xml`, `PATCHES.md`, `UPSTREAM.md`, `upstream.sha256`.
+- After you merge a new upstream version, make `upstream.sha256` again from the new upstream copy.
+- `lint-baseline.xml` is made by Android lint. Do not edit it by hand. See `docs/CODING_STANDARDS.md`, "Fork scope".

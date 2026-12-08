@@ -57,11 +57,14 @@ android {
     }
 
     lint {
-        // The next issue sets the lint gate for phone/.
+        // Upstream findings are in lint-baseline.xml. A new finding fails the gate.
+        // Do not edit the baseline by hand. Delete it and run :phone:lintDebug once to regenerate it.
         checkReleaseBuilds = false
         abortOnError = true
-        warningsAsErrors = false
+        warningsAsErrors = true
         baseline = file("lint-baseline.xml")
+        // These checks change when a new tool version comes out. They make the gate unstable.
+        disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion", "OldTargetApi")
     }
 }
 

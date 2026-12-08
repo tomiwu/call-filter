@@ -24,8 +24,17 @@ fun screenIncomingCall(
         .flatMap { incomingCallStart(number, contacts, requiredSilenceMs, ports.control) }
         .flatMap { started ->
             when (started) {
-                CallPolicyState.ContactRing -> CallDecision.Ring.right()
-                else -> screenUnknown(number, started, ports)
+                CallPolicyState.ContactRing -> {
+                    CallDecision.Ring.right()
+                }
+
+                else -> {
+                    ports.stt.preloadModel().flatMap {
+                        val outcome = screenUnknown(number, started, ports)
+                        val stopped = ports.stt.stop()
+                        outcome.flatMap { decision -> stopped.map { decision } }
+                    }
+                }
             }
         }
 
@@ -58,7 +67,7 @@ private fun decideUnknown(
             }
 
             else -> {
-                playGreeting(ports.greeting).flatMap { listenForDecision(ports.stt) }
+                playGreeting(ports.greeting).flatMap { listenForDecision(ports.stt, releaseAfter = false) }
             }
         }
     }

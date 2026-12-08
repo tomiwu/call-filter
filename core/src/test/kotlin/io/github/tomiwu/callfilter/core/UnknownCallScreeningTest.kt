@@ -69,7 +69,10 @@ class UnknownCallScreeningTest {
         val result = screen(inventedUnknown, chatter)
 
         assertEquals(CallFilterError.SilenceWindowTimedOut(SILENCE_WINDOW_LIMIT_MS).left(), result)
-        assertEquals(listOf("greeting-check", "answer", "speaker", "timing", "timing", "abort"), log.entries)
+        assertEquals(
+            listOf("greeting-check", "answer", "stt-preload", "speaker", "timing", "timing", "abort", "stt-stop"),
+            log.entries,
+        )
     }
 
     @Test
@@ -81,9 +84,30 @@ class UnknownCallScreeningTest {
     @Test
     fun `obvious robocall is dropped before the greeting`() {
         val robocall = PostAnswerTimingEvent.RemoteSpeech(RemoteSpeechPattern.ObviousAutoDialer).right()
+        val stt = ScriptedSpeechToTextPort(emptyList())
 
-        assertEquals(CallDecision.Drop(SalesCategory.AutoDialer).right(), screen(inventedUnknown, listOf(robocall)))
-        assertEquals(listOf("greeting-check", "answer", "speaker", "timing", "hangUp"), log.entries)
+        val result =
+            screenIncomingCall(
+                inventedUnknown,
+                contacts,
+                DEFAULT_REQUIRED_SILENCE_MS,
+                ScreeningPorts(
+                    LoggingCallControl(log),
+                    ScriptedTimingPort(log, listOf(robocall)),
+                    LoggingGreetingPlayer(log),
+                    LoggingSpeechToText(log, stt),
+                    LoggingNotifier(log, telegram),
+                    { clock.nowMs() },
+                ),
+            )
+
+        assertEquals(CallDecision.Drop(SalesCategory.AutoDialer).right(), result)
+        assertEquals(
+            listOf("greeting-check", "answer", "stt-preload", "speaker", "timing", "hangUp", "stt-stop"),
+            log.entries,
+        )
+        assertEquals(1, stt.stopCalls)
+        assertEquals(0, stt.startCalls)
         assertEquals(emptyList<String>(), telegram.sent)
     }
 
@@ -96,14 +120,15 @@ class UnknownCallScreeningTest {
             listOf(
                 "greeting-check",
                 "answer",
+                "stt-preload",
                 "speaker",
                 "timing",
                 "timing",
                 "greeting-start",
                 "greeting-done",
                 "stt-start",
-                "stt-stop",
                 "hangUp",
+                "stt-stop",
             ),
             log.entries,
         )
@@ -119,14 +144,15 @@ class UnknownCallScreeningTest {
             listOf(
                 "greeting-check",
                 "answer",
+                "stt-preload",
                 "speaker",
                 "timing",
                 "timing",
                 "greeting-start",
                 "greeting-done",
                 "stt-start",
-                "stt-stop",
                 "telegram",
+                "stt-stop",
             ),
             log.entries,
         )
@@ -153,7 +179,17 @@ class UnknownCallScreeningTest {
 
         assertEquals(failure.left(), result)
         assertEquals(
-            listOf("greeting-check", "answer", "speaker", "timing", "timing", "greeting-start", "abort"),
+            listOf(
+                "greeting-check",
+                "answer",
+                "stt-preload",
+                "speaker",
+                "timing",
+                "timing",
+                "greeting-start",
+                "abort",
+                "stt-stop",
+            ),
             log.entries,
         )
     }
@@ -163,7 +199,10 @@ class UnknownCallScreeningTest {
         val failure = CallFilterError.InvalidSilenceWindow("mic lost")
 
         assertEquals(failure.left(), screen(inventedUnknown, listOf(failure.left())))
-        assertEquals(listOf("greeting-check", "answer", "speaker", "timing", "abort"), log.entries)
+        assertEquals(
+            listOf("greeting-check", "answer", "stt-preload", "speaker", "timing", "abort", "stt-stop"),
+            log.entries,
+        )
     }
 
     @Test

@@ -17,6 +17,13 @@ class ScriptedSpeechToTextPort(
         private set
     var eventsRead = 0
         private set
+    var preloadCalls = 0
+        private set
+
+    override fun preloadModel(): Either<CallFilterError, Unit> {
+        preloadCalls += 1
+        return Unit.right()
+    }
 
     override fun start(): Either<CallFilterError, Unit> {
         startCalls += 1

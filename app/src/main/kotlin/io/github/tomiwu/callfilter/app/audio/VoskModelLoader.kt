@@ -37,15 +37,11 @@ class VoskModelLoader(
         val future = modelFuture
         modelFuture = null
         when {
-            future == null -> {
-                Unit
-            }
-
-            !future.isDone -> {
+            future != null && !future.isDone -> {
                 future.cancel(true)
             }
 
-            else -> {
+            future != null -> {
                 sttCatching("model") { future.get() }
                     .flatMap { it }
                     .fold({ _ -> Unit }, { model -> model.close() })

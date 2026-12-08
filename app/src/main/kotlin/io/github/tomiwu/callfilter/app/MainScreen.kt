@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
+import android.widget.Switch
 import android.widget.TextView
 import io.github.tomiwu.callfilter.R
 import io.github.tomiwu.callfilter.app.audio.hasCustomGreeting
@@ -65,6 +66,9 @@ private fun Activity.renderGreeting() {
 
 private fun Activity.renderTelegram() {
     val settings = TelegramDeviceSettings(this)
+    val enabled = settings.enabled()
+    findViewById<Switch>(R.id.telegram_enabled).isChecked = enabled
+    findViewById<View>(R.id.telegram_fields).visibility = if (enabled) View.VISIBLE else View.GONE
     findViewById<TextView>(R.id.telegram_status).setText(
         if (settings.config().fold({ false }, { true })) {
             R.string.status_telegram_ready

@@ -99,7 +99,7 @@ On the S9, in Call Filter:
 
 1. Paste the bot token (the field hides it).
 2. Enter the chat id.
-3. Tap **Save Telegram settings**.
+3. Turn on **Send a Telegram message for a passed call** first. The token and chat id fields show only when the switch is on. Tap **Save Telegram settings**.
 4. The token field clears. The screen must say that Telegram settings are saved. The app does not log the token.
 
 The token lives in private app preferences on the S9 only. It is not in the public APK. A build-time `local.properties` value is only a fallback for developers.

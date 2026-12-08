@@ -8,11 +8,13 @@ import io.github.tomiwu.callfilter.app.audio.VoskSpeechToText
 import io.github.tomiwu.callfilter.app.contacts.DeviceContactsPort
 import io.github.tomiwu.callfilter.app.settings.TelegramDeviceSettings
 import io.github.tomiwu.callfilter.app.telegram.TelegramBotNotifier
+import io.github.tomiwu.callfilter.app.telegram.TelegramOffNotifier
 import io.github.tomiwu.callfilter.core.ContactsPort
 import io.github.tomiwu.callfilter.core.GreetingPlayerPort
 import io.github.tomiwu.callfilter.core.RemoteSpeechPattern
 import io.github.tomiwu.callfilter.core.SpeechToTextPort
 import io.github.tomiwu.callfilter.core.TelegramNotifierPort
+import io.github.tomiwu.callfilter.core.selectTelegramNotifier
 
 /**
  * Edge: the one last-resort guard of the app.
@@ -33,8 +35,16 @@ class CallFilterApplication : Application() {
 
     fun newSpeechToText(): SpeechToTextPort = VoskSpeechToText(applicationContext)
 
-    /** Prefers token and chat id saved on the device. Build values are the fallback. */
-    fun newTelegramNotifier(): TelegramNotifierPort = TelegramBotNotifier(TelegramDeviceSettings(this).config())
+    /**
+     * Off by default. Only when the owner turns the setting on, the notifier uses the token and chat id
+     * saved on the device. Build values are the fallback.
+     */
+    fun newTelegramNotifier(): TelegramNotifierPort =
+        TelegramDeviceSettings(this).let { settings ->
+            selectTelegramNotifier(settings.enabled(), TelegramOffNotifier()) {
+                TelegramBotNotifier(settings.config())
+            }
+        }
 
     override fun onCreate() {
         super.onCreate()

@@ -35,4 +35,15 @@
     <string name="action_mute_on">Mute: on</string>
     <string name="action_speaker_off">Speaker: off</string>
     <string name="action_speaker_on">Speaker: on</string>
+    <string name="dialer_label">Phone</string>
+    <string name="hint_dial_number">Phone number</string>
+    <string name="dial_status_empty"></string>
+    <string name="action_dial_call">Call</string>
+    <string name="action_dial_delete">Delete</string>
+    <string name="action_dial_contact">Contacts</string>
+    <string name="action_dial_settings">Settings</string>
+    <string name="dial_invalid_number">Enter a valid phone number.</string>
+    <string name="dial_permission_denied">Allow phone calls for Call Filter to place a call.</string>
+    <string name="dial_failed">The call was not placed.</string>
+    <string name="dial_contact_failed">No contacts app is available.</string>
 </resources>

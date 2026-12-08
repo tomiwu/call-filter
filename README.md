@@ -41,12 +41,20 @@ CI never sets that flag.
 
 1. Install the debug APK (`./gradlew :app:assembleDebug`, then install from
    `app/build/outputs/apk/debug/`).
-2. Open Call Filter. Tap **Set as default phone app**.
+2. Open the **Phone** app (the dial pad). Tap **Settings**, then **Set as default phone app**.
 3. In the system sheet, choose Call Filter as the phone app.
 4. The main screen must show that Call Filter is ready.
 
 If the role sheet does not appear, open **Settings → Apps → Default apps → Phone
 app** and select Call Filter.
+
+## Dial pad (outgoing calls)
+
+The launcher entry **Phone** opens the dial pad. Type a number and tap **Call**. A 9-digit number gets the
+country code +48. The first call asks for the `CALL_PHONE` permission. Outgoing calls are never screened, and the
+in-call screen from the incoming flow shows them. **Contacts** picks a number, and **Settings** opens the
+settings screen. `adb shell am start -a android.intent.action.DIAL -d tel:+48111000009` opens the dial pad with
+that number. Logcat shows `dial: placed` (tag `CallFilter`) and never a number.
 
 ## Offline speech model (Vosk)
 

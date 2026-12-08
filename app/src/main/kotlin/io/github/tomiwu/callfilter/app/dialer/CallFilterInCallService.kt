@@ -1,6 +1,7 @@
 package io.github.tomiwu.callfilter.app.dialer
 
 import android.content.Context
+import android.content.Intent
 import android.media.AudioManager
 import android.telecom.Call
 import android.telecom.CallAudioState
@@ -8,6 +9,7 @@ import android.telecom.InCallService
 import arrow.core.Either
 import arrow.core.flatMap
 import io.github.tomiwu.callfilter.app.CallFilterApplication
+import io.github.tomiwu.callfilter.app.InCallActivity
 import io.github.tomiwu.callfilter.app.contacts.ContactNameLookup
 import io.github.tomiwu.callfilter.app.logStep
 import io.github.tomiwu.callfilter.app.logWarn
@@ -65,7 +67,16 @@ class CallFilterInCallService : InCallService() {
         trackForScreen(call)
         if (incoming) {
             startScreening(call)
+        } else {
+            openInCallScreen()
         }
+    }
+
+    /** An outgoing call is never screened. Nothing rings, so the service opens the in-call screen itself. */
+    private fun openInCallScreen() {
+        catching("open in-call screen") {
+            startActivity(Intent(this, InCallActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }.onLeft { logWarn("in-call", "screen not opened for an outgoing call") }
     }
 
     /** Puts the call in the registry at once. The contact name follows from a background lookup. */

@@ -7,4 +7,5 @@ data class ScreeningPorts(
     val greeting: GreetingPlayerPort,
     val stt: SpeechToTextPort,
     val notifier: TelegramNotifierPort,
+    val clock: ElapsedClockPort,
 )

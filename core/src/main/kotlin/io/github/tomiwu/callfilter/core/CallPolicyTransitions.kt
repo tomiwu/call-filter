@@ -51,9 +51,25 @@ private fun afterSilenceTimingEvent(
 ): Either<CallFilterError, CallPolicyStepResult> =
     (state.timingEvents + timingEvent).let { events ->
         silenceWindowAfterEvents(state.requiredSilenceMs, events).map { progress ->
-            silenceProgressToResult(state.requiredSilenceMs, events, progress)
+            silenceProgressToResult(state.requiredSilenceMs, compactSilenceEvents(events), progress)
         }
     }
+
+/**
+ * Keeps the waiting state small: a speech reset drops all earlier events,
+ * and the silence chunks since the last reset become one chunk.
+ * The window result is the same, and the state does not grow with the number of reads.
+ */
+private fun compactSilenceEvents(events: List<PostAnswerTimingEvent>): List<PostAnswerTimingEvent> =
+    events
+        .takeLastWhile { it is PostAnswerTimingEvent.Silence }
+        .filterIsInstance<PostAnswerTimingEvent.Silence>()
+        .let { chunks ->
+            when {
+                chunks.isEmpty() -> emptyList()
+                else -> listOf(PostAnswerTimingEvent.Silence(chunks.sumOf { it.durationMs }))
+            }
+        }
 
 private fun silenceProgressToResult(
     requiredSilenceMs: Long,

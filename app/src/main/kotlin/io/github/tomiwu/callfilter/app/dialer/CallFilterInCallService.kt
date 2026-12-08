@@ -3,6 +3,7 @@ package io.github.tomiwu.callfilter.app.dialer
 import android.content.Context
 import android.content.Intent
 import android.media.AudioManager
+import android.os.SystemClock
 import android.telecom.Call
 import android.telecom.CallAudioState
 import android.telecom.InCallService
@@ -16,6 +17,7 @@ import io.github.tomiwu.callfilter.app.logWarn
 import io.github.tomiwu.callfilter.core.CallDecision
 import io.github.tomiwu.callfilter.core.CallFilterError
 import io.github.tomiwu.callfilter.core.DEFAULT_REQUIRED_SILENCE_MS
+import io.github.tomiwu.callfilter.core.ElapsedClockPort
 import io.github.tomiwu.callfilter.core.PhoneNumber
 import io.github.tomiwu.callfilter.core.ScreeningPorts
 import io.github.tomiwu.callfilter.core.catching
@@ -141,6 +143,7 @@ class CallFilterInCallService : InCallService() {
                                 app.newGreetingPlayer(),
                                 app.newSpeechToText(microphone),
                                 app.newTelegramNotifier(),
+                                ElapsedClockPort { SystemClock.elapsedRealtime() },
                             ),
                         )
                     }

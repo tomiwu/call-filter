@@ -20,8 +20,11 @@ interface PcmSource : AutoCloseable {
 interface MicDevice : AutoCloseable {
     fun read(into: ShortArray): Int
 
-    /** Drops the samples in the capture buffer, so the next read starts at the present. */
-    fun restart()
+    /**
+     * Drops the samples in the capture buffer, so the next read starts at the present.
+     * It must not stop and start the capture: during an active call Android refuses a new start.
+     */
+    fun discardBuffered()
 }
 
 /** The real microphone: one [AudioRecord]. */
@@ -30,9 +33,12 @@ class AudioRecordDevice(
 ) : MicDevice {
     override fun read(into: ShortArray): Int = record.read(into, 0, into.size)
 
-    override fun restart() {
-        record.stop()
-        record.startRecording()
+    override fun discardBuffered() {
+        val scratch = ShortArray(DISCARD_CHUNK_SAMPLES)
+        generateSequence { record.read(scratch, 0, scratch.size, AudioRecord.READ_NON_BLOCKING) }
+            .take(MAX_DISCARD_READS)
+            .takeWhile { count -> count > 0 }
+            .forEach { _ -> }
     }
 
     override fun close() {
@@ -41,10 +47,14 @@ class AudioRecordDevice(
     }
 }
 
+private const val DISCARD_CHUNK_SAMPLES = 1_600
+private const val MAX_DISCARD_READS = 20
+
 /**
  * One microphone for one call. The silence window and the listener both read from it through a [lease].
  * Two [AudioRecord] objects in one call is not allowed: Android gives the second one only zeros.
- * The device opens on the first read. The owner of the call must call [close] when the call ends.
+ * The device opens on the first [open] or read. The flow opens it before the answer, because Android refuses
+ * a new capture start once the call is active. The owner of the call must call [close] when the call ends.
  */
 class SharedMicrophone(
     private val openDevice: () -> MicDevice,
@@ -53,8 +63,13 @@ class SharedMicrophone(
 
     fun lease(): PcmSource = Lease()
 
-    fun restart() {
-        device?.restart()
+    /** Opens the device when it is not open yet. A failure throws, and the next call tries again. */
+    fun open() {
+        active()
+    }
+
+    fun discardBuffered() {
+        device?.discardBuffered()
     }
 
     override fun close() {

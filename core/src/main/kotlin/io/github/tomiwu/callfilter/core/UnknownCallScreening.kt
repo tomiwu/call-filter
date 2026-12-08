@@ -9,8 +9,11 @@ import arrow.core.right
  * Runs one incoming call to its end: silence, then a robocall drop or the greeting,
  * then listen and classify, then a drop or a pass with a Telegram notice.
  * A contact only rings. An unknown call is answered only when a greeting can play.
+ * An unknown call is also answered only when the microphone is open: the check runs before the answer,
+ * because Android refuses a new capture start once the call is active.
  * An error before the answer leaves the call ringing. An error after the answer and before a decision
  * mutes the microphone and ends the call: the app never leaves an open line to the room.
+ * The one exception is a microphone failure after the answer: the call stays connected for the owner, unmuted.
  * An error after a decision (for example a failed Telegram send) keeps the call as the decision says.
  * The function blocks, so the caller must run it off the main thread.
  */
@@ -20,7 +23,7 @@ fun screenIncomingCall(
     requiredSilenceMs: Long,
     ports: ScreeningPorts,
 ): Either<CallFilterError, CallDecision> =
-    greetingReadyFor(callerKind(number, contacts), ports.greeting)
+    readyToAnswer(callerKind(number, contacts), ports)
         .flatMap { incomingCallStart(number, contacts, requiredSilenceMs, ports.control) }
         .flatMap { started ->
             when (started) {
@@ -38,13 +41,13 @@ fun screenIncomingCall(
             }
         }
 
-private fun greetingReadyFor(
+private fun readyToAnswer(
     kind: CallerKind,
-    greeting: GreetingPlayerPort,
+    ports: ScreeningPorts,
 ): Either<CallFilterError, Unit> =
     when (kind) {
         CallerKind.Contact -> Unit.right()
-        is CallerKind.Unknown -> greeting.check()
+        is CallerKind.Unknown -> ports.greeting.check().flatMap { ports.microphone.check() }
     }
 
 private fun screenUnknown(
@@ -53,7 +56,7 @@ private fun screenUnknown(
     ports: ScreeningPorts,
 ): Either<CallFilterError, CallDecision> =
     decideUnknown(state, ports)
-        .onLeft { ports.control.abortScreening() }
+        .onLeft { error -> endFailedScreening(error, ports.control) }
         .flatMap { decision -> actOnDecision(number, decision, ports) }
 
 private fun decideUnknown(

@@ -12,6 +12,7 @@ class UnknownCallScreeningTest {
     private val contacts = InMemoryContactsPort(setOf(inventedContact))
     private val log = CallLog()
     private val telegram = RecordingTelegramNotifier()
+    private var microphone: MicrophoneReadyPort = LoggingMicrophone(log)
     private var clock = ElapsedClockPort { 0L }
     private val enoughSilence =
         listOf(PostAnswerTimingEvent.Silence(1_000L).right(), PostAnswerTimingEvent.Silence(1_000L).right())
@@ -31,6 +32,7 @@ class UnknownCallScreeningTest {
                 LoggingCallControl(log),
                 ScriptedTimingPort(log, timing),
                 greeting,
+                microphone,
                 LoggingSpeechToText(log, ScriptedSpeechToTextPort(speech)),
                 notifier,
                 { clock.nowMs() },
@@ -70,7 +72,17 @@ class UnknownCallScreeningTest {
 
         assertEquals(CallFilterError.SilenceWindowTimedOut(SILENCE_WINDOW_LIMIT_MS).left(), result)
         assertEquals(
-            listOf("greeting-check", "answer", "stt-preload", "speaker", "timing", "timing", "abort", "stt-stop"),
+            listOf(
+                "greeting-check",
+                "mic-check",
+                "answer",
+                "stt-preload",
+                "speaker",
+                "timing",
+                "timing",
+                "abort",
+                "stt-stop",
+            ),
             log.entries,
         )
     }
@@ -95,6 +107,7 @@ class UnknownCallScreeningTest {
                     LoggingCallControl(log),
                     ScriptedTimingPort(log, listOf(robocall)),
                     LoggingGreetingPlayer(log),
+                    LoggingMicrophone(log),
                     LoggingSpeechToText(log, stt),
                     LoggingNotifier(log, telegram),
                     { clock.nowMs() },
@@ -103,7 +116,7 @@ class UnknownCallScreeningTest {
 
         assertEquals(CallDecision.Drop(SalesCategory.AutoDialer).right(), result)
         assertEquals(
-            listOf("greeting-check", "answer", "stt-preload", "speaker", "timing", "hangUp", "stt-stop"),
+            listOf("greeting-check", "mic-check", "answer", "stt-preload", "speaker", "timing", "hangUp", "stt-stop"),
             log.entries,
         )
         assertEquals(1, stt.stopCalls)
@@ -119,6 +132,7 @@ class UnknownCallScreeningTest {
         assertEquals(
             listOf(
                 "greeting-check",
+                "mic-check",
                 "answer",
                 "stt-preload",
                 "speaker",
@@ -143,6 +157,7 @@ class UnknownCallScreeningTest {
         assertEquals(
             listOf(
                 "greeting-check",
+                "mic-check",
                 "answer",
                 "stt-preload",
                 "speaker",
@@ -181,6 +196,7 @@ class UnknownCallScreeningTest {
         assertEquals(
             listOf(
                 "greeting-check",
+                "mic-check",
                 "answer",
                 "stt-preload",
                 "speaker",
@@ -200,7 +216,7 @@ class UnknownCallScreeningTest {
 
         assertEquals(failure.left(), screen(inventedUnknown, listOf(failure.left())))
         assertEquals(
-            listOf("greeting-check", "answer", "stt-preload", "speaker", "timing", "abort", "stt-stop"),
+            listOf("greeting-check", "mic-check", "answer", "stt-preload", "speaker", "timing", "abort", "stt-stop"),
             log.entries,
         )
     }
@@ -231,5 +247,38 @@ class UnknownCallScreeningTest {
         assertEquals(CallAction.Ring, CallDecision.Ring.action)
         assertEquals(CallAction.Drop(SalesCategory.Sales), CallDecision.Drop(SalesCategory.Sales).action)
         assertEquals(CallAction.Pass(PassReason.KnowsMe), CallDecision.Pass(PassReason.KnowsMe).action)
+    }
+
+    @Test
+    fun `an unknown call whose microphone does not start is not answered and keeps ringing`() {
+        val broken = CallFilterError.MicrophoneUnavailable("start failed").left()
+
+        val result =
+            run {
+                microphone = LoggingMicrophone(log, broken)
+                screen(inventedUnknown, enoughSilence)
+            }
+
+        assertEquals(broken, result)
+        assertEquals(listOf("greeting-check", "mic-check"), log.entries)
+    }
+
+    @Test
+    fun `a contact rings with no microphone check`() {
+        screen(inventedContact, emptyList())
+
+        assertEquals(false, log.entries.contains("mic-check"))
+    }
+
+    @Test
+    fun `a microphone failure after the answer keeps the call for the owner and does not disconnect`() {
+        val dead = CallFilterError.MicrophoneUnavailable("audio read returned 0").left()
+
+        val result = screen(inventedUnknown, listOf(dead))
+
+        assertEquals(dead, result)
+        assertEquals(true, log.entries.contains("hand-over"))
+        assertEquals(false, log.entries.contains("abort"))
+        assertEquals(false, log.entries.contains("hangUp"))
     }
 }

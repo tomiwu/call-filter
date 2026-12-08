@@ -2,6 +2,7 @@ package io.github.tomiwu.callfilter.core
 
 import arrow.core.Either
 import arrow.core.flatMap
+import arrow.core.left
 import arrow.core.right
 
 /**
@@ -50,7 +51,7 @@ private fun decideUnknown(
     state: CallPolicyState,
     ports: ScreeningPorts,
 ): Either<CallFilterError, CallDecision> =
-    awaitSilenceAction(state.also { ports.control.routeToSpeaker() }, ports.timing).flatMap { action ->
+    awaitSilenceAction(state.also { ports.control.routeToSpeaker() }, ports).flatMap { action ->
         when (action) {
             is CallAction.Drop -> {
                 CallDecision.Drop(action.category).right()
@@ -62,15 +63,69 @@ private fun decideUnknown(
         }
     }
 
-/** Reads timing events until the silence window resolves to an action: a robocall drop or the greeting. */
+/**
+ * Reads timing events until the silence window resolves to an action: a robocall drop or the greeting.
+ * The loop is iterative, so the number of reads cannot overflow the stack.
+ * It stops with [CallFilterError.SilenceWindowTimedOut] when the window runs past [SILENCE_WINDOW_LIMIT_MS].
+ */
 private fun awaitSilenceAction(
     state: CallPolicyState,
-    timing: PostAnswerTimingPort,
+    ports: ScreeningPorts,
 ): Either<CallFilterError, CallAction> =
-    timing
-        .nextEvent()
-        .flatMap { event -> callPolicyStep(state, CallPolicyEvent.Silence(event)) }
-        .flatMap { step -> step.action.fold({ awaitSilenceAction(step.state, timing) }, { it.right() }) }
+    awaitSilenceActionBefore(state, ports, ports.clock.nowMs() + SILENCE_WINDOW_LIMIT_MS)
+
+private tailrec fun awaitSilenceActionBefore(
+    state: CallPolicyState,
+    ports: ScreeningPorts,
+    deadlineMs: Long,
+): Either<CallFilterError, CallAction> =
+    when (val next = silenceLoopStep(state, ports, deadlineMs)) {
+        is SilenceLoopStep.Done -> next.result
+        is SilenceLoopStep.Continue -> awaitSilenceActionBefore(next.state, ports, deadlineMs)
+    }
+
+private val timedOut = CallFilterError.SilenceWindowTimedOut(SILENCE_WINDOW_LIMIT_MS)
+
+private sealed interface SilenceLoopStep {
+    data class Done(
+        val result: Either<CallFilterError, CallAction>,
+    ) : SilenceLoopStep
+
+    data class Continue(
+        val state: CallPolicyState,
+    ) : SilenceLoopStep
+}
+
+private fun silenceLoopStep(
+    state: CallPolicyState,
+    ports: ScreeningPorts,
+    deadlineMs: Long,
+): SilenceLoopStep =
+    readSilenceStep(state, ports.timing).fold(
+        { error -> SilenceLoopStep.Done(error.left()) },
+        { step ->
+            step.action.fold(
+                { continueBefore(step.state, ports.clock, deadlineMs) },
+                { action -> SilenceLoopStep.Done(action.right()) },
+            )
+        },
+    )
+
+private fun continueBefore(
+    state: CallPolicyState,
+    clock: ElapsedClockPort,
+    deadlineMs: Long,
+): SilenceLoopStep =
+    when {
+        clock.nowMs() > deadlineMs -> SilenceLoopStep.Done(timedOut.left())
+        else -> SilenceLoopStep.Continue(state)
+    }
+
+private fun readSilenceStep(
+    state: CallPolicyState,
+    timing: PostAnswerTimingPort,
+): Either<CallFilterError, CallPolicyStepResult> =
+    timing.nextEvent().flatMap { event -> callPolicyStep(state, CallPolicyEvent.Silence(event)) }
 
 private fun actOnDecision(
     number: PhoneNumber,

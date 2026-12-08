@@ -33,6 +33,13 @@ sealed interface CallFilterError {
         override val message: String get() = "invalid silence window: $reason"
     }
 
+    /** The silence window did not resolve within [limitMs]. */
+    data class SilenceWindowTimedOut(
+        val limitMs: Long,
+    ) : CallFilterError {
+        override val message: String get() = "silence window did not resolve within $limitMs ms"
+    }
+
     /** Classifier listen duration or timing events are not usable. */
     data class InvalidClassifierListen(
         val reason: String,

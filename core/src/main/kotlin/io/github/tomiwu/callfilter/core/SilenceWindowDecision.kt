@@ -7,6 +7,9 @@ import arrow.core.right
 const val SILENCE_WINDOW_MIN_MS: Long = 1_000
 const val SILENCE_WINDOW_MAX_MS: Long = 3_000
 
+/** Hard limit for the whole post-answer silence window, speech resets included. */
+const val SILENCE_WINDOW_LIMIT_MS: Long = 30_000
+
 fun silenceWindowDecision(
     requiredSilenceMs: Long,
     events: List<PostAnswerTimingEvent>,

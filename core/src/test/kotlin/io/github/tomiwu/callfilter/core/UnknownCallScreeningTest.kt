@@ -12,6 +12,7 @@ class UnknownCallScreeningTest {
     private val contacts = InMemoryContactsPort(setOf(inventedContact))
     private val log = CallLog()
     private val telegram = RecordingTelegramNotifier()
+    private var clock = ElapsedClockPort { 0L }
     private val enoughSilence =
         listOf(PostAnswerTimingEvent.Silence(1_000L).right(), PostAnswerTimingEvent.Silence(1_000L).right())
 
@@ -32,11 +33,44 @@ class UnknownCallScreeningTest {
                 greeting,
                 LoggingSpeechToText(log, ScriptedSpeechToTextPort(speech)),
                 notifier,
+                { clock.nowMs() },
             ),
         )
 
     private fun heard(text: String): Either<CallFilterError, OfflineClassifierEvent> =
         OfflineClassifierEvent.TranscriptHeard(text, 3_000L).right()
+
+    @Test
+    fun `ten thousand speech reads before the silence do not overflow the stack`() {
+        val chatter = List(10_000) { PostAnswerTimingEvent.RemoteSpeech(RemoteSpeechPattern.Other).right() }
+
+        val result = screen(inventedUnknown, chatter + enoughSilence, listOf(heard("kurier z paczką")))
+
+        assertEquals(CallDecision.Pass(PassReason.Courier).right(), result)
+        assertEquals(10_002, log.entries.count { it == "timing" })
+    }
+
+    @Test
+    fun `ten thousand short silence reads resolve to the greeting`() {
+        val ticks = List(10_000) { PostAnswerTimingEvent.Silence(0L).right() }
+
+        val result = screen(inventedUnknown, ticks + enoughSilence, listOf(heard("kurier z paczką")))
+
+        assertEquals(CallDecision.Pass(PassReason.Courier).right(), result)
+    }
+
+    @Test
+    fun `a silence window that runs past the time limit mutes and ends the call`() {
+        val times = ArrayDeque(listOf(0L, 10_000L, SILENCE_WINDOW_LIMIT_MS + 1))
+        val chatter = List(10) { PostAnswerTimingEvent.RemoteSpeech(RemoteSpeechPattern.Other).right() }
+
+        clock = ElapsedClockPort { times.removeFirst() }
+
+        val result = screen(inventedUnknown, chatter)
+
+        assertEquals(CallFilterError.SilenceWindowTimedOut(SILENCE_WINDOW_LIMIT_MS).left(), result)
+        assertEquals(listOf("greeting-check", "answer", "speaker", "timing", "timing", "abort"), log.entries)
+    }
 
     @Test
     fun `contact rings with no answer, greeting, listen or notice`() {

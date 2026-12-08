@@ -69,7 +69,10 @@ class UnknownCallScreeningTest {
         val result = screen(inventedUnknown, chatter)
 
         assertEquals(CallFilterError.SilenceWindowTimedOut(SILENCE_WINDOW_LIMIT_MS).left(), result)
-        assertEquals(listOf("greeting-check", "answer", "speaker", "timing", "timing", "abort"), log.entries)
+        assertEquals(
+            listOf("greeting-check", "answer", "stt-preload", "speaker", "timing", "timing", "abort"),
+            log.entries,
+        )
     }
 
     @Test
@@ -83,7 +86,7 @@ class UnknownCallScreeningTest {
         val robocall = PostAnswerTimingEvent.RemoteSpeech(RemoteSpeechPattern.ObviousAutoDialer).right()
 
         assertEquals(CallDecision.Drop(SalesCategory.AutoDialer).right(), screen(inventedUnknown, listOf(robocall)))
-        assertEquals(listOf("greeting-check", "answer", "speaker", "timing", "hangUp"), log.entries)
+        assertEquals(listOf("greeting-check", "answer", "stt-preload", "speaker", "timing", "hangUp"), log.entries)
         assertEquals(emptyList<String>(), telegram.sent)
     }
 
@@ -96,6 +99,7 @@ class UnknownCallScreeningTest {
             listOf(
                 "greeting-check",
                 "answer",
+                "stt-preload",
                 "speaker",
                 "timing",
                 "timing",
@@ -119,6 +123,7 @@ class UnknownCallScreeningTest {
             listOf(
                 "greeting-check",
                 "answer",
+                "stt-preload",
                 "speaker",
                 "timing",
                 "timing",
@@ -153,7 +158,7 @@ class UnknownCallScreeningTest {
 
         assertEquals(failure.left(), result)
         assertEquals(
-            listOf("greeting-check", "answer", "speaker", "timing", "timing", "greeting-start", "abort"),
+            listOf("greeting-check", "answer", "stt-preload", "speaker", "timing", "timing", "greeting-start", "abort"),
             log.entries,
         )
     }
@@ -163,7 +168,7 @@ class UnknownCallScreeningTest {
         val failure = CallFilterError.InvalidSilenceWindow("mic lost")
 
         assertEquals(failure.left(), screen(inventedUnknown, listOf(failure.left())))
-        assertEquals(listOf("greeting-check", "answer", "speaker", "timing", "abort"), log.entries)
+        assertEquals(listOf("greeting-check", "answer", "stt-preload", "speaker", "timing", "abort"), log.entries)
     }
 
     @Test

@@ -19,7 +19,8 @@ import io.github.tomiwu.callfilter.core.sttEvent
 import io.github.tomiwu.callfilter.core.voskText
 import org.vosk.Model
 import org.vosk.Recognizer
-import org.vosk.android.StorageService
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 
 /**
  * Edge: live offline Polish STT from the microphone with Vosk.
@@ -31,13 +32,22 @@ class VoskSpeechToText(
     private val context: Context,
     private val microphone: SharedMicrophone,
     private val modelAsset: String = VOSK_MODEL_ASSET,
+    loadExecutor: ExecutorService = sharedLoadExecutor,
 ) : SpeechToTextPort {
+    private val modelLoader =
+        VoskModelLoader(context, modelAsset, MODEL_TARGET_DIR, loadExecutor)
     private var session: Session? = null
+
+    override fun preloadModel(): Either<CallFilterError, Unit> =
+        either {
+            closeSession()
+            modelLoader.begin().bind()
+        }
 
     override fun start(): Either<CallFilterError, Unit> =
         either {
             closeSession()
-            session = openSession().bind()
+            session = openSession(modelLoader.takeModel().bind()).bind()
         }
 
     override fun nextEvent(): Either<CallFilterError, OfflineClassifierEvent> =
@@ -45,17 +55,17 @@ class VoskSpeechToText(
             ?.let(::listenOnce)
             ?: CallFilterError.SpeechToTextFailed("read", "listener not started").left()
 
-    override fun stop(): Either<CallFilterError, Unit> = sttCatching("stop") { closeSession() }
+    override fun stop(): Either<CallFilterError, Unit> =
+        sttCatching("stop") {
+            closeSession()
+            modelLoader.discard()
+        }
 
-    private fun openSession(): Either<CallFilterError, Session> =
+    private fun openSession(model: Model): Either<CallFilterError, Session> =
         either {
             ensure(hasMicrophonePermission()) {
                 CallFilterError.SpeechToTextFailed("start", "microphone permission missing")
             }
-            val model =
-                sttCatching(
-                    "model",
-                ) { Model(StorageService.sync(context, modelAsset, MODEL_TARGET_DIR)) }.bind()
             val recognizer =
                 sttCatching("recognizer") { Recognizer(model, SAMPLE_RATE_HZ.toFloat()) }
                     .onLeft { model.close() }
@@ -143,25 +153,11 @@ class VoskSpeechToText(
         const val SAMPLE_RATE_HZ = 16_000
         const val CHUNK_SAMPLES = 1_600
 
+        val sharedLoadExecutor: ExecutorService = Executors.newSingleThreadExecutor()
+
         fun joinHeard(
             first: String,
             second: String,
         ): String = listOf(first, second).filter { part -> part.isNotBlank() }.joinToString(" ")
     }
 }
-
-/**
- * Runs [block] and reports any failure as a value. Class name only.
- * Arrow does not catch LinkageError, for example UnsatisfiedLinkError from a missing native library.
- */
-private fun <A> sttCatching(
-    stage: String,
-    block: () -> A,
-): Either<CallFilterError, A> =
-    (
-        try {
-            Either.catch(block)
-        } catch (cause: LinkageError) {
-            cause.left()
-        }
-    ).mapLeft { cause -> CallFilterError.SpeechToTextFailed(stage, cause.javaClass.simpleName) }

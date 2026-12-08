@@ -64,6 +64,8 @@ class LoggingSpeechToText(
     private val log: CallLog,
     private val inner: ScriptedSpeechToTextPort,
 ) : SpeechToTextPort {
+    override fun preloadModel(): Either<CallFilterError, Unit> = inner.preloadModel().also { log.add("stt-preload") }
+
     override fun start(): Either<CallFilterError, Unit> = inner.start().also { log.add("stt-start") }
 
     override fun nextEvent(): Either<CallFilterError, OfflineClassifierEvent> = inner.nextEvent()

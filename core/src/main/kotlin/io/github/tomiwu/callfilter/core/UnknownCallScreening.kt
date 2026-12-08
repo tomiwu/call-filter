@@ -24,8 +24,13 @@ fun screenIncomingCall(
         .flatMap { incomingCallStart(number, contacts, requiredSilenceMs, ports.control) }
         .flatMap { started ->
             when (started) {
-                CallPolicyState.ContactRing -> CallDecision.Ring.right()
-                else -> screenUnknown(number, started, ports)
+                CallPolicyState.ContactRing -> {
+                    CallDecision.Ring.right()
+                }
+
+                else -> {
+                    ports.stt.preloadModel().flatMap { screenUnknown(number, started, ports) }
+                }
             }
         }
 

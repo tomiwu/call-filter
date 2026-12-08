@@ -32,10 +32,14 @@ def tts(text: str, wav: pathlib.Path) -> None:
     sys.exit("need `say` (macOS) or `espeak-ng` + ffmpeg (Linux)")
 
 
-def pcm_of(wav: pathlib.Path) -> None:
+def pcm_of(wav: pathlib.Path, lead_silence_ms: int = 0) -> None:
     with wave.open(str(wav), "rb") as w:
         assert (w.getframerate(), w.getnchannels(), w.getsampwidth()) == (16000, 1, 2), wav
-        wav.with_suffix(".pcm").write_bytes(w.readframes(w.getnframes()))
+        pcm = w.readframes(w.getnframes())
+    if lead_silence_ms > 0:
+        samples = int(16000 * lead_silence_ms / 1000)
+        pcm = (b"\x00\x00" * samples) + pcm
+    wav.with_suffix(".pcm").write_bytes(pcm)
 
 
 def main() -> None:
@@ -44,12 +48,15 @@ def main() -> None:
     for line in (HERE / "scenarios.tsv").read_text(encoding="utf-8").splitlines():
         if not line or line.startswith("#"):
             continue
-        name, _num, _contact, _greet, before, after, _expect = line.split("\t")
+        fields = line.split("\t")
+        name, _num, _contact, _greet, before, after, _expect = fields[:7]
+        after_lead_ms = int(fields[7]) if len(fields) > 7 and fields[7].strip() else 0
         for part, text in (("before", before), ("after", after)):
             if text != "-":
                 wav = OUT / f"{name}.{part}.wav"
                 tts(text, wav)
-                pcm_of(wav)
+                lead = after_lead_ms if part == "after" else 0
+                pcm_of(wav, lead)
     print(f"fixtures in {OUT}")
 
 

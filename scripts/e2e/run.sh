@@ -80,13 +80,16 @@ check() { # name expect number
       grep -q "hang-up:" "$L" && got="drop" || got="no-drop($(grep -oE 'decision [A-Za-z]+|stopped.*' "$L" | head -1))" ;;
     pass)
       if grep -q "screening: decision Pass" "$L" && [ "$(call_state)" = 2 ]; then got="pass"; else got="no-pass($(grep -oE 'decision [A-Za-z]+|stopped.*' "$L" | head -1))"; fi ;;
+    pass-word)
+      if grep -q "screening: decision Pass" "$L" && grep -qiE 'stt: transcript:.*kurier' "$L" && [ "$(call_state)" = 2 ]; then got="pass-word"
+      else got="no-pass-word($(grep -oE 'decision [A-Za-z]+|stt: transcript:.*' "$L" | head -1))"; fi ;;
   esac
   echo "$got"
 }
 
 RESULTS="$OUT/results.tsv"; printf "scenario\texpect\tgot\tresult\tseconds\n" > "$RESULTS"
 fails=0
-while IFS=$'\t' read -r -u 3 name number contact greeting before after expect; do
+while IFS=$'\t' read -r -u 3 name number contact greeting before after expect _after_lead_ms; do
   [[ -z "$name" || "$name" == \#* ]] && continue
   [[ "$ONLY" != "  " && "$ONLY" != *" $name "* ]] && continue
   log "scenario $name ($expect)"

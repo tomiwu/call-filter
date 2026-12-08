@@ -16,15 +16,9 @@ interface PcmSource : AutoCloseable {
     fun read(into: ShortArray): Int
 }
 
-/** One microphone device: reads PCM and can restart to drop old buffered samples. */
+/** One microphone device: reads PCM. */
 interface MicDevice : AutoCloseable {
     fun read(into: ShortArray): Int
-
-    /**
-     * Drops the samples in the capture buffer, so the next read starts at the present.
-     * It must not stop and start the capture: during an active call Android refuses a new start.
-     */
-    fun discardBuffered()
 }
 
 /** The real microphone: one [AudioRecord]. */
@@ -33,33 +27,24 @@ class AudioRecordDevice(
 ) : MicDevice {
     override fun read(into: ShortArray): Int = record.read(into, 0, into.size)
 
-    override fun discardBuffered() {
-        val scratch = ShortArray(DISCARD_CHUNK_SAMPLES)
-        generateSequence { record.read(scratch, 0, scratch.size, AudioRecord.READ_NON_BLOCKING) }
-            .take(MAX_DISCARD_READS)
-            .takeWhile { count -> count > 0 }
-            .forEach { _ -> }
-    }
-
     override fun close() {
         record.stop()
         record.release()
     }
 }
 
-private const val DISCARD_CHUNK_SAMPLES = 1_600
-private const val MAX_DISCARD_READS = 20
-
 /**
  * One microphone for one call. The silence window and the listener both read from it through a [lease].
  * Two [AudioRecord] objects in one call is not allowed: Android gives the second one only zeros.
  * The device opens on the first [open] or read. The flow opens it before the answer, because Android refuses
- * a new capture start once the call is active. The owner of the call must call [close] when the call ends.
+ * a new capture start once the call is active. A [MicrophonePump] then reads it without a break, so the
+ * record is never idle when the answer and the route change invalidate it. Android restores a record only
+ * while it is read at that moment. The owner of the call must call [close] when the call ends.
  */
 class SharedMicrophone(
     private val openDevice: () -> MicDevice,
 ) : AutoCloseable {
-    private var device: MicDevice? = null
+    private var pump: MicrophonePump? = null
 
     fun lease(): PcmSource = Lease()
 
@@ -68,16 +53,17 @@ class SharedMicrophone(
         active()
     }
 
+    /** Drops the samples that the pump kept while nobody listened, so the next read starts at the present. */
     fun discardBuffered() {
-        device?.discardBuffered()
+        pump?.discardBuffered()
     }
 
     override fun close() {
-        device?.close()
-        device = null
+        pump?.close()
+        pump = null
     }
 
-    private fun active(): MicDevice = device ?: openDevice().also { opened -> device = opened }
+    private fun active(): MicrophonePump = pump ?: MicrophonePump(openDevice()).also { opened -> pump = opened }
 
     private inner class Lease : PcmSource {
         override fun read(into: ShortArray): Int = active().read(into)

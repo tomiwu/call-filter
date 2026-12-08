@@ -30,6 +30,7 @@ class DialerActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_dialer)
+        number.showSoftInputOnFocus = false
         addDialKeys(this, findViewById(R.id.dial_keys)) { label -> number.append(label) }
         findViewById<Button>(R.id.dial_delete_button).apply {
             setOnClickListener { number.text.deleteLastChar() }

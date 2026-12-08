@@ -19,7 +19,6 @@
         android:hint="@string/hint_dial_number"
         android:importantForAutofill="no"
         android:inputType="phone"
-        android:showSoftInputOnFocus="false"
         android:textSize="28sp" />
 
     <TextView

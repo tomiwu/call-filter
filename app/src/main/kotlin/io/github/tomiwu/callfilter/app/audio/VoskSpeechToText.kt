@@ -1,17 +1,15 @@
 package io.github.tomiwu.callfilter.app.audio
 
 import android.Manifest
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
-import android.media.AudioFormat
-import android.media.AudioRecord
 import android.os.SystemClock
 import arrow.core.Either
 import arrow.core.flatMap
 import arrow.core.left
 import arrow.core.raise.either
 import arrow.core.raise.ensure
+import io.github.tomiwu.callfilter.BuildConfig
 import io.github.tomiwu.callfilter.app.logStep
 import io.github.tomiwu.callfilter.core.CallFilterError
 import io.github.tomiwu.callfilter.core.OfflineClassifierEvent
@@ -31,6 +29,7 @@ import org.vosk.android.StorageService
  */
 class VoskSpeechToText(
     private val context: Context,
+    private val microphone: SharedMicrophone,
     private val modelAsset: String = VOSK_MODEL_ASSET,
 ) : SpeechToTextPort {
     private var session: Session? = null
@@ -62,35 +61,18 @@ class VoskSpeechToText(
                     .onLeft { model.close() }
                     .bind()
             val record =
-                sttCatching("microphone") { openPcmSource(context, "after", ::startedRecord) }
+                sttCatching("microphone") { openPcmSource(context, "after", microphone::lease) }
                     .onLeft {
                         recognizer.close()
                         model.close()
                     }.bind()
+            microphone.restart()
             logStep("stt", "model loaded and microphone open")
             Session(model, recognizer, record, SystemClock.elapsedRealtime())
         }
 
     private fun hasMicrophonePermission(): Boolean =
         context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
-
-    @SuppressLint("MissingPermission", "WrongConstant")
-    private fun startedRecord(): AudioRecord =
-        AudioFormat
-            .Builder()
-            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-            .setSampleRate(SAMPLE_RATE_HZ)
-            .setChannelMask(AudioFormat.CHANNEL_IN_MONO)
-            .build()
-            .let { format ->
-                val minBytes = AudioRecord.getMinBufferSize(SAMPLE_RATE_HZ, format.channelMask, format.encoding)
-                AudioRecord
-                    .Builder()
-                    .setAudioSource(AUDIO_SOURCE_VOICE_RECOGNITION)
-                    .setAudioFormat(format)
-                    .setBufferSizeInBytes(maxOf(minBytes, CHUNK_SAMPLES * BYTES_PER_SAMPLE * BUFFER_CHUNKS))
-                    .build()
-            }.also { record -> record.startRecording() }
 
     private fun listenOnce(active: Session): Either<CallFilterError, OfflineClassifierEvent> =
         sttCatching("read") { active.record.read(active.chunk) }
@@ -133,15 +115,21 @@ class VoskSpeechToText(
         val chunk = ShortArray(CHUNK_SAMPLES)
         val stats = CaptureStats("stt")
         private var finished = ""
+        private var latest = ""
 
         /** Adds an ended utterance and returns all text heard so far. */
-        fun finish(text: String): String = joinHeard(finished, text).also { all -> finished = all }
+        fun finish(text: String): String =
+            joinHeard(finished, text).also { all ->
+                finished = all
+                latest = all
+            }
 
-        fun heardWith(running: String): String = joinHeard(finished, running)
+        fun heardWith(running: String): String = joinHeard(finished, running).also { all -> latest = all }
 
         fun listenedMs(): Long = SystemClock.elapsedRealtime() - startedAtMs
 
         fun close() {
+            transcriptLogLine(BuildConfig.DEBUG, latest)?.let { line -> logStep("stt", line) }
             logStep("stt", "closed after ${listenedMs()} ms, ${stats.summary()}")
             record.close()
             recognizer.close()
@@ -154,11 +142,6 @@ class VoskSpeechToText(
         const val MODEL_TARGET_DIR = "vosk-model"
         const val SAMPLE_RATE_HZ = 16_000
         const val CHUNK_SAMPLES = 1_600
-        const val BYTES_PER_SAMPLE = 2
-        const val BUFFER_CHUNKS = 4
-
-        // Value of the VOICE_RECOGNITION audio source. The class that declares it is on the detekt deny list.
-        const val AUDIO_SOURCE_VOICE_RECOGNITION = 6
 
         fun joinHeard(
             first: String,

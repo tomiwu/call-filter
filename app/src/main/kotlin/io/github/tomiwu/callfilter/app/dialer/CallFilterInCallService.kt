@@ -127,23 +127,25 @@ class CallFilterInCallService : InCallService() {
         val callControl = TelecomCallControl(this, call, getSystemService(Context.AUDIO_SERVICE) as AudioManager)
         control = callControl
         logStep("screening", "started")
-        app.newPostAnswerTiming().use { timing ->
-            val result =
-                catching("call screening") {
-                    screenIncomingCall(
-                        number,
-                        app.contactsPort,
-                        DEFAULT_REQUIRED_SILENCE_MS,
-                        ScreeningPorts(
-                            callControl,
-                            timing,
-                            app.newGreetingPlayer(),
-                            app.newSpeechToText(),
-                            app.newTelegramNotifier(),
-                        ),
-                    )
-                }
-            logResult(result.flatMap { inner -> inner })
+        app.newMicrophone().use { microphone ->
+            app.newPostAnswerTiming(microphone).use { timing ->
+                val result =
+                    catching("call screening") {
+                        screenIncomingCall(
+                            number,
+                            app.contactsPort,
+                            DEFAULT_REQUIRED_SILENCE_MS,
+                            ScreeningPorts(
+                                callControl,
+                                timing,
+                                app.newGreetingPlayer(),
+                                app.newSpeechToText(microphone),
+                                app.newTelegramNotifier(),
+                            ),
+                        )
+                    }
+                logResult(result.flatMap { inner -> inner })
+            }
         }
     }
 

@@ -16,15 +16,58 @@ interface PcmSource : AutoCloseable {
     fun read(into: ShortArray): Int
 }
 
-/** The real microphone. */
-class MicPcmSource(
+/** One microphone device: reads PCM and can restart to drop old buffered samples. */
+interface MicDevice : AutoCloseable {
+    fun read(into: ShortArray): Int
+
+    /** Drops the samples in the capture buffer, so the next read starts at the present. */
+    fun restart()
+}
+
+/** The real microphone: one [AudioRecord]. */
+class AudioRecordDevice(
     private val record: AudioRecord,
-) : PcmSource {
+) : MicDevice {
     override fun read(into: ShortArray): Int = record.read(into, 0, into.size)
+
+    override fun restart() {
+        record.stop()
+        record.startRecording()
+    }
 
     override fun close() {
         record.stop()
         record.release()
+    }
+}
+
+/**
+ * One microphone for one call. The silence window and the listener both read from it through a [lease].
+ * Two [AudioRecord] objects in one call is not allowed: Android gives the second one only zeros.
+ * The device opens on the first read. The owner of the call must call [close] when the call ends.
+ */
+class SharedMicrophone(
+    private val openDevice: () -> MicDevice,
+) : AutoCloseable {
+    private var device: MicDevice? = null
+
+    fun lease(): PcmSource = Lease()
+
+    fun restart() {
+        device?.restart()
+    }
+
+    override fun close() {
+        device?.close()
+        device = null
+    }
+
+    private fun active(): MicDevice = device ?: openDevice().also { opened -> device = opened }
+
+    private inner class Lease : PcmSource {
+        override fun read(into: ShortArray): Int = active().read(into)
+
+        override fun close() = Unit
     }
 }
 
@@ -37,13 +80,13 @@ class MicPcmSource(
 fun openPcmSource(
     context: Context,
     part: String,
-    openMic: () -> AudioRecord,
+    openMic: () -> PcmSource,
 ): PcmSource =
     e2eCallerFile(context, part)
         ?.let { file ->
             logStep("e2e", "caller audio '$part' from the test file (debug build), ${file.length()} bytes")
             FilePcmSource(file.inputStream())
-        } ?: MicPcmSource(openMic())
+        } ?: openMic()
 
 private fun e2eCallerFile(
     context: Context,

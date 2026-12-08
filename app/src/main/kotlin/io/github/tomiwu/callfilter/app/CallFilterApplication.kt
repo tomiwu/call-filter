@@ -3,8 +3,10 @@ package io.github.tomiwu.callfilter.app
 import android.app.Application
 import android.util.Log
 import io.github.tomiwu.callfilter.app.audio.MicPostAnswerTiming
+import io.github.tomiwu.callfilter.app.audio.SharedMicrophone
 import io.github.tomiwu.callfilter.app.audio.SpeakerGreetingPlayer
 import io.github.tomiwu.callfilter.app.audio.VoskSpeechToText
+import io.github.tomiwu.callfilter.app.audio.startedMicrophone
 import io.github.tomiwu.callfilter.app.contacts.DeviceContactsPort
 import io.github.tomiwu.callfilter.app.settings.TelegramDeviceSettings
 import io.github.tomiwu.callfilter.app.telegram.TelegramBotNotifier
@@ -30,10 +32,14 @@ class CallFilterApplication : Application() {
      * The remote speech detector is a conservative placeholder: it never reports an obvious auto-dialer,
      * so no call is dropped as a robocall until a real detector replaces it.
      */
-    fun newPostAnswerTiming(): MicPostAnswerTiming =
-        MicPostAnswerTiming(applicationContext) { RemoteSpeechPattern.Other }
+    fun newPostAnswerTiming(microphone: SharedMicrophone): MicPostAnswerTiming =
+        MicPostAnswerTiming(applicationContext, microphone) { RemoteSpeechPattern.Other }
 
-    fun newSpeechToText(): SpeechToTextPort = VoskSpeechToText(applicationContext)
+    /** One microphone for one call, shared by the silence window and the listener. The call owner closes it. */
+    fun newMicrophone(): SharedMicrophone = SharedMicrophone(::startedMicrophone)
+
+    fun newSpeechToText(microphone: SharedMicrophone): SpeechToTextPort =
+        VoskSpeechToText(applicationContext, microphone)
 
     /**
      * Off by default. Only when the owner turns the setting on, the notifier uses the token and chat id

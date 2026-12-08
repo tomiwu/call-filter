@@ -1,11 +1,8 @@
 package io.github.tomiwu.callfilter.app.audio
 
 import android.Manifest
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
-import android.media.AudioFormat
-import android.media.AudioRecord
 import android.os.SystemClock
 import arrow.core.Either
 import arrow.core.raise.either
@@ -22,11 +19,13 @@ import kotlin.math.sqrt
  * Edge: reports silence chunks and the first remote speech after the app answers.
  *
  * Privacy (ADR 0003): the PCM chunk lives only in one reused in-memory array. This class never writes
- * audio to a file and hands out timing events only. The microphone opens on the first read.
- * The caller must call [close] when the screening ends.
+ * audio to a file and hands out timing events only. The microphone is the call's [SharedMicrophone].
+ * This class only borrows it. It opens on the first read. The caller must call [close] when the screening ends.
+ * The owner of the call closes the [SharedMicrophone].
  */
 class MicPostAnswerTiming(
     private val context: Context,
+    private val microphone: SharedMicrophone,
     private val autoDialer: ObviousAutoDialerPort,
 ) : PostAnswerTimingPort,
     AutoCloseable {
@@ -57,7 +56,7 @@ class MicPostAnswerTiming(
             ensure(hasMicrophonePermission()) {
                 CallFilterError.Unexpected("microphone", "permission missing")
             }
-            val opened = timingCatching("open") { openPcmSource(context, "before", ::startedRecord) }.bind()
+            val opened = timingCatching("open") { openPcmSource(context, "before", microphone::lease) }.bind()
             record = opened
             openedAtMs = SystemClock.elapsedRealtime()
             logStep("mic-timing", "microphone open for the silence window")
@@ -66,22 +65,6 @@ class MicPostAnswerTiming(
 
     private fun hasMicrophonePermission(): Boolean =
         context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
-
-    @SuppressLint("MissingPermission", "WrongConstant")
-    private fun startedRecord(): AudioRecord =
-        AudioRecord
-            .Builder()
-            .setAudioSource(AUDIO_SOURCE_VOICE_RECOGNITION)
-            .setAudioFormat(
-                AudioFormat
-                    .Builder()
-                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                    .setSampleRate(SAMPLE_RATE_HZ)
-                    .setChannelMask(AudioFormat.CHANNEL_IN_MONO)
-                    .build(),
-            ).setBufferSizeInBytes(CHUNK_SAMPLES * BYTES_PER_SAMPLE * BUFFER_CHUNKS)
-            .build()
-            .also { started -> started.startRecording() }
 
     private fun timingEventFor(count: Int): PostAnswerTimingEvent =
         subframeLevels(count).let { levels ->
@@ -104,18 +87,12 @@ class MicPostAnswerTiming(
         levels.average().let { mean -> levels.sumOf { level -> (level - mean) * (level - mean) } / levels.size }
 
     private companion object {
-        const val SAMPLE_RATE_HZ = 16_000
         const val CHUNK_SAMPLES = 1_600
         const val CHUNK_MS = 100L
         const val SUBFRAME_SAMPLES = 160
-        const val BYTES_PER_SAMPLE = 2
-        const val BUFFER_CHUNKS = 4
 
         /** RMS level of one 10 ms subframe above which the chunk counts as speech. */
         const val SPEECH_LEVEL = 800.0
-
-        // Value of the VOICE_RECOGNITION audio source. The class that declares it is on the detekt deny list.
-        const val AUDIO_SOURCE_VOICE_RECOGNITION = 6
     }
 }
 

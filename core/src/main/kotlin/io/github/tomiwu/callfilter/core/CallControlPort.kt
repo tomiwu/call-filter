@@ -11,6 +11,13 @@ interface CallControlPort {
      */
     fun routeToSpeaker()
 
+    /**
+     * True only when the call is connected (Telecom ACTIVE) and the audio path is up.
+     * After the answer Telecom has the state ANSWERED, which the in-call app sees as RINGING, until the
+     * network confirms the connection. A drop must not end a call that never connected.
+     */
+    fun callConnected(): Boolean
+
     /** True while the call is ringing or connected. False after the caller or the app ended it. */
     fun callLive(): Boolean
 
@@ -55,4 +62,16 @@ fun endFailedScreening(
     !control.callLive() -> Unit
     error is CallFilterError.MicrophoneUnavailable -> control.handOverToOwner()
     else -> control.abortScreening()
+}
+
+/**
+ * Runs the edge action of a decision. A drop ends the call only when the call is connected.
+ * A call that never connected (Telecom ANSWERED, never ACTIVE) is left for the owner instead of dropped.
+ */
+fun performScreeningAction(
+    action: CallAction,
+    control: CallControlPort,
+) = when {
+    action is CallAction.Drop && !control.callConnected() -> control.handOverToOwner()
+    else -> performCallAction(action, control)
 }

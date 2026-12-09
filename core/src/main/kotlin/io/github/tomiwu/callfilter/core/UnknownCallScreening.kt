@@ -149,7 +149,7 @@ private fun actOnDecision(
     ports: ScreeningPorts,
 ): Either<CallFilterError, CallDecision> =
     decision.action.let { action ->
-        performCallAction(action, ports.control)
+        performScreeningAction(action, ports.control)
         when (action) {
             is CallAction.Pass -> notifyPass(number, action.reason, ports.notifier).map { decision }
             else -> decision.right()

@@ -50,6 +50,8 @@ class TelecomCallControl(
         )
     }
 
+    override fun callConnected(): Boolean = call.state == Call.STATE_ACTIVE
+
     override fun callLive(): Boolean = call.state != Call.STATE_DISCONNECTED && call.state != Call.STATE_DISCONNECTING
 
     override fun hangUp() {

@@ -13,6 +13,7 @@ class UnknownCallScreeningTest {
     private val log = CallLog()
     private val telegram = RecordingTelegramNotifier()
     private var liveChecks = Int.MAX_VALUE
+    private var connected = true
     private var microphone: MicrophoneReadyPort = LoggingMicrophone(log)
     private var clock = ElapsedClockPort { 0L }
     private val enoughSilence =
@@ -30,7 +31,7 @@ class UnknownCallScreeningTest {
             contacts,
             DEFAULT_REQUIRED_SILENCE_MS,
             ScreeningPorts(
-                LoggingCallControl(log, liveChecks),
+                LoggingCallControl(log, liveChecks).also { it.connected = connected },
                 ScriptedTimingPort(log, timing),
                 greeting,
                 microphone,
@@ -324,5 +325,24 @@ class UnknownCallScreeningTest {
         endFailedScreening(CallFilterError.MicrophoneUnavailable("cancelled"), control)
 
         assertEquals(listOf("ended"), log.entries)
+    }
+
+    @Test
+    fun `a drop on a call that never connected is left for the owner and not hung up`() {
+        connected = false
+
+        val result = screen(inventedUnknown, enoughSilence, listOf(heard("dzień dobry mam ofertę kredytu")))
+
+        assertEquals(CallDecision.Drop(SalesCategory.Finance).right(), result)
+        assertEquals(true, log.entries.contains("hand-over"))
+        assertEquals(false, log.entries.contains("hangUp"))
+    }
+
+    @Test
+    fun `a drop on a connected call hangs up`() {
+        screen(inventedUnknown, enoughSilence, listOf(heard("dzień dobry mam ofertę kredytu")))
+
+        assertEquals(true, log.entries.contains("hangUp"))
+        assertEquals(false, log.entries.contains("hand-over"))
     }
 }

@@ -97,7 +97,7 @@ The helper `scripts/e2e/ui.py` finds a view by the end of its resource id (`:id/
 
 | Row | Kind | What it does | Expected result |
 | --- | --- | --- | --- |
-| `dial_out` | `dial_out` | `am start -a android.intent.action.DIAL -d tel:+48111000009`: the dial pad shows the number. Tap `dialpad_call_button`. `adb emu gsm list` shows an outbound call. Tap `call_end` on the in-call screen: the call is gone. The log has no `screening: started`, no `answer:` and no greeting. The provider row is `outgoing` with no note. | `outgoing-unscreened` |
+| `dial_out` | `dial_out` | The harness clears the call log. `am start -a android.intent.action.DIAL -d tel:+48111000009`: the dial pad shows the number. Tap `dialpad_call_button`. `adb emu gsm list` shows an outbound call. Tap `call_end` on the in-call screen: the call is gone. The log has no `screening: started`, no `answer:` and no greeting. The provider row is `outgoing` with no note. | `outgoing-unscreened` |
 | `incall_pass` | `incall_pass` | Base `courier` (pass). The in-call screen shows the number. Tap `call_end`: the call ends. | `call-ended` |
 | `calllog_note` | `calllog_note` | The harness clears the call log. Base `sales_finance` (drop). The provider has exactly one row for the number: direction `dropped_by_filter`, note `Unknown caller: finance offer (dropped)`. The call list screen (`VIEW` of `vnd.android.cursor.dir/calls`) shows that text. | `note-listed` |
 | `missed_contact` | `missed_contact` | The harness clears the call log. Base `contact_rings`. The caller hangs up and nobody answered. The provider has one row: direction `missed`, empty note. | `missed-no-note` |

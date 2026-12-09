@@ -222,6 +222,7 @@ GOT=""
 # Open the dial pad with a number, tap the call button, find the outbound call, end it from the in-call screen.
 # An outgoing call is never screened: no answer, no greeting, no note.
 kind_dial_out() { # number
+  clear_call_log
   adbs input keyevent KEYCODE_HOME
   "$ADB" logcat -c </dev/null
   adbs am start -p $PKG -a android.intent.action.DIAL -d "tel:$1" >/dev/null

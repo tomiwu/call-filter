@@ -82,6 +82,13 @@ class RunTest(unittest.TestCase):
         self.assertIn("| dial_out | dial_out | outgoing-unscreened | outgoing-unscreened | PASS |", self.summary())
         self.assertIn("1 of 1 passed", self.summary())
 
+    def test_dial_out_clears_the_call_log_first(self) -> None:
+        self.run_script("dial_out")
+        calls = (self.dir / "calls.log").read_text().splitlines()
+        delete = next(i for i, line in enumerate(calls) if "content delete --uri content://call_log/calls" in line)
+        dial = next(i for i, line in enumerate(calls) if "android.intent.action.DIAL" in line)
+        self.assertLess(delete, dial)
+
     def test_a_missing_call_button_fails_the_row_and_the_run(self) -> None:
         (self.dir / "ui.xml").write_text(DUMP.replace("dialpad_call_button", "other"))
         result = self.run_script("dial_out")

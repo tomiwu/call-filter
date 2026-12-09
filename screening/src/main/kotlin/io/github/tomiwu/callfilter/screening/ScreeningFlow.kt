@@ -25,16 +25,17 @@ internal fun runScreening(
             untilCallEnds(call.registrar, { stopOnCallEnd(session) }) {
                 catching("call screening") { session.screen(number, deps.contacts, entry.control) }
             }.flatMap { inner -> inner }
-        announce(call, result)
+        announce(call, result, entry.control.handedOver)
     }
 }
 
 private fun announce(
     call: ScreenedCall,
     result: Either<CallFilterError, CallDecision>,
+    handedOver: Boolean,
 ) {
     logStep("screening", resultLine(result))
-    finalUpdate(result).onSome { update -> call.report(update.state, update.reason) }
+    finalUpdate(result, handedOver).onSome { update -> call.report(update.state, update.reason) }
 }
 
 private fun stopOnCallEnd(session: ScreeningSession) {

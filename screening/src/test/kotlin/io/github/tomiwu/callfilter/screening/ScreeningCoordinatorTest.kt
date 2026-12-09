@@ -91,6 +91,21 @@ class ScreeningCoordinatorTest {
     }
 
     @Test
+    fun `a drop that the control handed over reports HandedOver`() {
+        lateinit var deps: FakeDeps
+        deps =
+            FakeDeps(result = {
+                deps.controls.single().handOverToOwner()
+                CallDecision.Drop(SalesCategory.Finance).right()
+            })
+        val call = FakeCall()
+
+        coordinator(deps).admit(call)
+
+        assertEquals(listOf(ScreeningState.Screening to "", ScreeningState.HandedOver to ""), call.reports)
+    }
+
+    @Test
     fun `a failed screening reports no final state`() {
         val deps = FakeDeps(result = { CallFilterError.CallEnded.left() })
         val call = FakeCall()

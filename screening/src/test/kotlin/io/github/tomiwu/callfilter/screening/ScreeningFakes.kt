@@ -94,6 +94,7 @@ internal class FakeGreeting(
 
 internal class FakeControl : ScreenControl {
     var restored = 0
+    override var handedOver = false
 
     override fun answerAudioOnly() = Unit
 
@@ -109,7 +110,9 @@ internal class FakeControl : ScreenControl {
 
     override fun abortScreening() = Unit
 
-    override fun handOverToOwner() = Unit
+    override fun handOverToOwner() {
+        handedOver = true
+    }
 
     override fun restore() {
         restored++

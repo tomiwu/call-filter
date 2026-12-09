@@ -134,6 +134,10 @@ internal class TelecomCallControl(
 ) : ScreenControl {
     private val saved = VolumeSaver(volume)
 
+    @Volatile
+    override var handedOver: Boolean = false
+        private set
+
     override fun answerAudioOnly() {
         logStep("answer", "requested, state ${callStateName(call.state)}")
         call.answerAudioOnly()
@@ -175,6 +179,7 @@ internal class TelecomCallControl(
 
     override fun handOverToOwner() {
         logWarn("hand-over", "microphone failed after the answer: unmute and keep the call for the owner")
+        handedOver = true
         telecom.setMuted(false)
     }
 

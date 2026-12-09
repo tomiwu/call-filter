@@ -43,6 +43,9 @@ internal interface ScreeningSession : AutoCloseable {
 internal interface ScreenControl : CallControlPort {
     /** Puts the call volume and the microphone mute back. */
     fun restore()
+
+    /** True when the screening left the call connected for the owner, so no drop ended it. */
+    val handedOver: Boolean
 }
 
 /** The resources and the call control of one call that the engine took. */

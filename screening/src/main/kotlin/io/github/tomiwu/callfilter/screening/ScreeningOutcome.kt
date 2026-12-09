@@ -10,18 +10,35 @@ import io.github.tomiwu.callfilter.core.CallFilterError
 /**
  * The final state for the host. A ring and an error give none.
  * A microphone failure gives HandedOver: the engine keeps the call up for the owner.
+ * A drop that the call control did not run (the call never connected) is [handedOver] and gives HandedOver too.
  */
-internal fun finalUpdate(result: Either<CallFilterError, CallDecision>): Option<ScreeningUpdate> =
-    result.fold({ error -> handOverUpdate(error) }, { decision -> decisionUpdate(decision) })
+internal fun finalUpdate(
+    result: Either<CallFilterError, CallDecision>,
+    handedOver: Boolean = false,
+): Option<ScreeningUpdate> =
+    result.fold({ error -> handOverUpdate(error) }, { decision -> decisionUpdate(decision, handedOver) })
 
 private fun handOverUpdate(error: CallFilterError): Option<ScreeningUpdate> =
     if (error is CallFilterError.MicrophoneUnavailable) Some(ScreeningUpdate(ScreeningState.HandedOver, "")) else None
 
-private fun decisionUpdate(decision: CallDecision): Option<ScreeningUpdate> =
+private fun decisionUpdate(
+    decision: CallDecision,
+    handedOver: Boolean,
+): Option<ScreeningUpdate> =
     when (decision) {
         is CallDecision.Pass -> Some(ScreeningUpdate(ScreeningState.Passed, decision.reason.label))
-        is CallDecision.Drop -> Some(ScreeningUpdate(ScreeningState.Dropped, decision.category.label))
+        is CallDecision.Drop -> Some(dropUpdate(decision, handedOver))
         else -> None
+    }
+
+private fun dropUpdate(
+    decision: CallDecision.Drop,
+    handedOver: Boolean,
+): ScreeningUpdate =
+    if (handedOver) {
+        ScreeningUpdate(ScreeningState.HandedOver, "")
+    } else {
+        ScreeningUpdate(ScreeningState.Dropped, decision.category.label)
     }
 
 /** The log detail of a result: a decision name or an error text. It never holds a number or a transcript. */

@@ -120,7 +120,7 @@ private fun silenceLoopStep(
         { error -> SilenceLoopStep.Done(error.left()) },
         { step ->
             step.action.fold(
-                { continueBefore(step.state, ports.clock, deadlineMs) },
+                { continueBefore(step.state, ports, deadlineMs) },
                 { action -> SilenceLoopStep.Done(action.right()) },
             )
         },
@@ -128,11 +128,12 @@ private fun silenceLoopStep(
 
 private fun continueBefore(
     state: CallPolicyState,
-    clock: ElapsedClockPort,
+    ports: ScreeningPorts,
     deadlineMs: Long,
 ): SilenceLoopStep =
     when {
-        clock.nowMs() > deadlineMs -> SilenceLoopStep.Done(timedOut.left())
+        !ports.control.callLive() -> SilenceLoopStep.Done(CallFilterError.CallEnded.left())
+        ports.clock.nowMs() > deadlineMs -> SilenceLoopStep.Done(timedOut.left())
         else -> SilenceLoopStep.Continue(state)
     }
 

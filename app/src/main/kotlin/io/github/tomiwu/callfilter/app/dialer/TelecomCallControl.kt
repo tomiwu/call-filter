@@ -50,6 +50,8 @@ class TelecomCallControl(
         )
     }
 
+    override fun callLive(): Boolean = call.state != Call.STATE_DISCONNECTED && call.state != Call.STATE_DISCONNECTING
+
     override fun hangUp() {
         logStep("hang-up", "disconnect requested")
         call.disconnect()
@@ -83,37 +85,38 @@ class TelecomCallControl(
         )
     }
 
-    private fun waitUntil(
-        limitMs: Long,
-        condition: () -> Boolean,
-    ): Boolean = pollUntil(SystemClock.elapsedRealtime() + limitMs, condition)
-
-    private tailrec fun pollUntil(
-        deadlineMs: Long,
-        condition: () -> Boolean,
-    ): Boolean =
-        when {
-            condition() -> {
-                true
-            }
-
-            SystemClock.elapsedRealtime() >= deadlineMs -> {
-                false
-            }
-
-            else -> {
-                Thread.sleep(POLL_MS)
-                pollUntil(deadlineMs, condition)
-            }
-        }
-
     private companion object {
-        const val POLL_MS = 50L
         const val ACTIVE_WAIT_MS = 4_000L
         const val ROUTE_WAIT_MS = 1_500L
         const val ROUTE_TRIES = 2
     }
 }
+
+private const val POLL_MS = 50L
+
+private fun waitUntil(
+    limitMs: Long,
+    condition: () -> Boolean,
+): Boolean = pollUntil(SystemClock.elapsedRealtime() + limitMs, condition)
+
+private tailrec fun pollUntil(
+    deadlineMs: Long,
+    condition: () -> Boolean,
+): Boolean =
+    when {
+        condition() -> {
+            true
+        }
+
+        SystemClock.elapsedRealtime() >= deadlineMs -> {
+            false
+        }
+
+        else -> {
+            Thread.sleep(POLL_MS)
+            pollUntil(deadlineMs, condition)
+        }
+    }
 
 private val CALL_STATE_NAMES: Map<Int, String> =
     mapOf(

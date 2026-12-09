@@ -19,6 +19,7 @@ class MicrophonePump(
     private val badReadLimit: Int = BAD_READ_LIMIT,
     private val badReadPauseMs: Long = BAD_READ_PAUSE_MS,
     private val waitMs: Long = WAIT_MS,
+    private val report: (PumpWindow) -> Unit = {},
 ) : AutoCloseable {
     private val chunks = LinkedBlockingQueue<ShortArray>()
     private var pending: ShortArray? = null
@@ -27,11 +28,24 @@ class MicrophonePump(
     @Volatile private var failure = 0
 
     @Volatile private var running = true
+
+    @Volatile private var cancelled = false
+    private var window = PumpWindow()
     private val reader = thread(isDaemon = true, name = "mic-pump", block = ::pump)
 
     /** Copies the next samples into [into] and returns the count. 0 means no samples yet, below 0 means failure. */
     @Synchronized
-    fun read(into: ShortArray): Int = (pending ?: nextChunk())?.let { chunk -> copyFrom(chunk, into) } ?: failure
+    fun read(into: ShortArray): Int =
+        if (cancelled) {
+            CANCELLED
+        } else {
+            (pending ?: nextChunk())?.let { chunk -> copyFrom(chunk, into) } ?: failure
+        }
+
+    /** The call ended: every read from now on returns [CANCELLED] at once. The owner still calls [close]. */
+    fun cancel() {
+        cancelled = true
+    }
 
     @Synchronized
     fun discardBuffered() {
@@ -80,22 +94,64 @@ class MicrophonePump(
     private fun readOnce(): Int =
         ShortArray(chunkSamples).let { buffer ->
             runCatching { device.read(buffer) }.getOrDefault(READ_FAILED).also { count ->
-                if (count > 0) enqueue(buffer.copyOf(count))
+                if (count > 0) chunks.addBounded(buffer.copyOf(count), maxChunks)
+                noteWindow(buffer, count)
             }
         }
 
-    private fun enqueue(chunk: ShortArray) {
-        chunks.add(chunk)
-        while (chunks.size > maxChunks) chunks.poll()
+    private fun noteWindow(
+        buffer: ShortArray,
+        count: Int,
+    ) {
+        window = window.add(buffer, count)
+        if (window.reads >= WINDOW_READS) {
+            report(window)
+            window = PumpWindow()
+        }
     }
 
-    private companion object {
-        const val CHUNK_SAMPLES = 1_600
-        const val MAX_CHUNKS = 50
-        const val BAD_READ_LIMIT = 50
-        const val BAD_READ_PAUSE_MS = 20L
-        const val WAIT_MS = 1_000L
-        const val JOIN_MS = 1_000L
-        const val READ_FAILED = -1
+    companion object {
+        /** A read after [cancel]. */
+        const val CANCELLED = -100
+        private const val WINDOW_READS = 10
+
+        private const val CHUNK_SAMPLES = 1_600
+        private const val MAX_CHUNKS = 50
+        private const val BAD_READ_LIMIT = 50
+        private const val BAD_READ_PAUSE_MS = 20L
+        private const val WAIT_MS = 1_000L
+        private const val JOIN_MS = 1_000L
+        private const val READ_FAILED = -1
     }
+}
+
+private fun LinkedBlockingQueue<ShortArray>.addBounded(
+    chunk: ShortArray,
+    max: Int,
+) {
+    add(chunk)
+    while (size > max) poll()
+}
+
+/** Numbers for about one second of pump reads: read count, reads with only zeros, failed reads, peak. No audio. */
+data class PumpWindow(
+    val reads: Int = 0,
+    val zeroReads: Int = 0,
+    val failedReads: Int = 0,
+    val peak: Int = 0,
+) {
+    fun add(
+        buffer: ShortArray,
+        count: Int,
+    ): PumpWindow =
+        (0 until count.coerceAtLeast(0)).maxOfOrNull { index -> kotlin.math.abs(buffer[index].toInt()) }.let { level ->
+            PumpWindow(
+                reads + 1,
+                zeroReads + if (count > 0 && level == 0) 1 else 0,
+                failedReads + if (count <= 0) 1 else 0,
+                maxOf(peak, level ?: 0),
+            )
+        }
+
+    fun text(): String = "reads=$reads zeroReads=$zeroReads failedReads=$failedReads peak=$peak"
 }

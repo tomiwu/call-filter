@@ -111,4 +111,38 @@ class MicrophonePumpTest {
         assertEquals(1, device.closes.get())
         assertEquals(readsAtClose, device.reads.get())
     }
+
+    @Test
+    fun `after cancel every read returns the cancel code at once`() {
+        MicrophonePump(CountingDevice(), chunkSamples = 4).use { pump ->
+            pump.cancel()
+
+            assertEquals(MicrophonePump.CANCELLED, pump.read(ShortArray(4)))
+        }
+    }
+
+    @Test
+    fun `the pump reports one window per ten reads`() {
+        val windows = java.util.concurrent.CopyOnWriteArrayList<PumpWindow>()
+        val device = CountingDevice()
+        MicrophonePump(device, chunkSamples = 4, report = windows::add).use {
+            waitFor { windows.size >= 2 }
+        }
+
+        assertEquals(10, windows.first().reads)
+        assertEquals(0, windows.first().zeroReads)
+        assertTrue(windows.first().peak in 1..10)
+    }
+
+    @Test
+    fun `a window counts reads with only zeros and failed reads apart`() {
+        val window =
+            PumpWindow()
+                .add(ShortArray(4), 4)
+                .add(shortArrayOf(0, -300, 5, 0), 4)
+                .add(ShortArray(4), -3)
+
+        assertEquals(PumpWindow(reads = 3, zeroReads = 1, failedReads = 1, peak = 300), window)
+        assertEquals("reads=3 zeroReads=1 failedReads=1 peak=300", window.text())
+    }
 }

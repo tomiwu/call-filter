@@ -42,6 +42,16 @@ fun playGreetingOnSpeaker(
     control: CallControlPort,
     player: GreetingPlayerPort,
 ): Either<CallFilterError, Unit> =
+    if (!control.callLive()) {
+        CallFilterError.CallEnded.left()
+    } else {
+        routeAndPlay(control, player)
+    }
+
+private fun routeAndPlay(
+    control: CallControlPort,
+    player: GreetingPlayerPort,
+): Either<CallFilterError, Unit> =
     control
         .also { it.routeToSpeaker() }
         .also { it.noteRoute("greeting-start") }

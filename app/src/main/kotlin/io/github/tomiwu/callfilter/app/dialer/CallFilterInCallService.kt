@@ -153,7 +153,7 @@ class CallFilterInCallService : InCallService() {
         app.newMicrophone().use { microphone ->
             app.newPostAnswerTiming(microphone).use { timing ->
                 val result =
-                    untilCallEnds(call, { stopOnCallEnd(greeting, microphone) }) {
+                    untilCallEnds(telecomRegistrar(call), { stopOnCallEnd(greeting, microphone) }) {
                         catching("call screening") {
                             screenIncomingCall(
                                 number,

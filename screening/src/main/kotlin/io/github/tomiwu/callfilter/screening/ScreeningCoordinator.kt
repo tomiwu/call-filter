@@ -78,9 +78,9 @@ class ScreeningCoordinator internal constructor(
         admitted: Admitted,
     ) {
         logStep("ring", "decision Silent")
-        val entry = TakenCall(deps.newSession(admitted.second), deps.newControl(call))
+        val entry = TakenCall(deps.newSession(admitted.greeting), deps.newControl(call))
         taken[call.key] = entry
-        executor.execute { runIfStillTaken(call, admitted.first, entry) }
+        executor.execute { runIfStillTaken(call, admitted.number, entry) }
     }
 
     private fun runIfStillTaken(

@@ -10,7 +10,10 @@ import io.github.tomiwu.callfilter.core.PhoneNumber
 import io.github.tomiwu.callfilter.core.callerKind
 
 /** An unknown caller and the greeting player that was checked for it. */
-internal typealias Admitted = Pair<PhoneNumber, CancellableGreeting>
+internal data class Admitted(
+    val number: PhoneNumber,
+    val greeting: CancellableGreeting,
+)
 
 /**
  * Decides whether the engine takes an incoming call: the filter is on, the handle is a valid number,
@@ -19,7 +22,6 @@ internal typealias Admitted = Pair<PhoneNumber, CancellableGreeting>
 internal class Admission(
     private val deps: ScreeningDeps,
 ) {
-    /** The caller must be unknown, the filter on, and a greeting ready. The Left value is the log detail. */
     fun eligible(call: ScreenedCall): Either<String, Admitted> =
         filterOn()
             .flatMap { numberOf(call) }
@@ -40,6 +42,6 @@ internal class Admission(
 
     private fun withGreeting(number: PhoneNumber): Either<String, Admitted> =
         deps.newGreeting().let { greeting ->
-            greeting.check().map { number to greeting }.mapLeft { error -> "stopped: ${error.message}" }
+            greeting.check().map { Admitted(number, greeting) }.mapLeft { error -> "stopped: ${error.message}" }
         }
 }

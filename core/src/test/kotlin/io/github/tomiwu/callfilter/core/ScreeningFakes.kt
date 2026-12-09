@@ -20,6 +20,10 @@ class LoggingCallControl(
 ) : CallControlPort {
     private var checks = 0
 
+    override fun callConnected(): Boolean = connected
+
+    var connected: Boolean = true
+
     override fun callLive(): Boolean = (checks++ < liveChecks).also { live -> if (!live) log.add("ended") }
 
     override fun answerAudioOnly() = log.add("answer")

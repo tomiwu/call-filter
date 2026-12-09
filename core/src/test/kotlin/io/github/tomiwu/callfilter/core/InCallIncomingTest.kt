@@ -78,6 +78,8 @@ class InCallIncomingTest {
 
         override fun callLive() = true
 
+        override fun callConnected() = true
+
         override fun noteRoute(stage: String) = Unit
     }
 }

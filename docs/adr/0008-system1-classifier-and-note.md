@@ -107,7 +107,7 @@ Heard: <time of day>, <seconds> s
 No audio or transcript is stored.
 ```
 
-## Privacy amendment (ADR 0003 and PRD D4, D6)
+## Privacy amendment (ADR 0003 and PRD D4, D7)
 
 ADR 0003 and the PRD said that the phone never stores the recognised words. The new rule is:
 

@@ -35,13 +35,20 @@ internal interface Playback {
     }
 }
 
-/** Edge: the greeting file on the call stream, played by one [MediaPlayer]. */
-internal class MediaPlayback : Playback {
+/**
+ * Edge: the greeting file, played by one [MediaPlayer]. A call uses the call stream.
+ * The test button of the settings screen uses the media stream.
+ */
+internal class MediaPlayback(
+    private val usage: Int,
+) : Playback {
+    constructor() : this(AudioAttributes.USAGE_VOICE_COMMUNICATION)
+
     private val player = MediaPlayer()
     private val wait = FinishWait()
 
     override fun play(file: File) {
-        player.setAudioAttributes(voiceSpeechAttributes())
+        player.setAudioAttributes(speechAttributes(usage))
         player.setDataSource(file.absolutePath)
         player.prepare()
         player.setVolume(FULL_VOLUME, FULL_VOLUME)
@@ -66,10 +73,10 @@ internal class MediaPlayback : Playback {
     private companion object {
         const val FULL_VOLUME = 1.0f
 
-        fun voiceSpeechAttributes(): AudioAttributes =
+        fun speechAttributes(usage: Int): AudioAttributes =
             AudioAttributes
                 .Builder()
-                .setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
+                .setUsage(usage)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                 .build()
     }

@@ -14,6 +14,7 @@ import io.github.tomiwu.callfilter.app.audio.captureStateText
 import io.github.tomiwu.callfilter.app.audio.startedMicrophone
 import io.github.tomiwu.callfilter.app.contacts.DeviceContactsPort
 import io.github.tomiwu.callfilter.app.logStep
+import io.github.tomiwu.callfilter.app.settings.ScreeningSettings
 import io.github.tomiwu.callfilter.app.settings.TelegramDeviceSettings
 import io.github.tomiwu.callfilter.app.telegram.TelegramBotNotifier
 import io.github.tomiwu.callfilter.app.telegram.TelegramOffNotifier
@@ -42,7 +43,7 @@ internal class DeviceScreeningDeps(
 
     override val notes: NoteSaver by lazy { ScreeningNoteStore(context) }
 
-    override fun filterEnabled(): Boolean = config.filterEnabled()
+    override fun filterEnabled(): Boolean = allOn(config.filterEnabled, ScreeningSettings(context)::filterOn)
 
     override fun newGreeting(): CancellableGreeting = SpeakerGreetingPlayer(context)
 

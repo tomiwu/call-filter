@@ -12,6 +12,13 @@
             android:label="@string/setup_title"
             android:theme="@android:style/Theme.DeviceDefault.DayNight" />
 
+        <!-- The settings of the call filter. The settings screen of the host opens it. -->
+        <activity
+            android:name="io.github.tomiwu.callfilter.screening.ScreeningSettingsActivity"
+            android:exported="false"
+            android:label="@string/settings_row"
+            android:theme="@android:style/Theme.DeviceDefault.DayNight" />
+
         <!--
             The class name stays io.github.tomiwu.callfilter.app.dialer.CallAudioAccessibilityService.
             The component that the user turned on in Android settings keeps working.

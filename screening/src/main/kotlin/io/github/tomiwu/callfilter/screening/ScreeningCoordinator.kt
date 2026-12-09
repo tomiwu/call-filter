@@ -18,6 +18,7 @@ import java.util.concurrent.Executors
  *   Then the host handles the call as normal and rings for an incoming call.
  * - [onCallRemoved] stops the screening of a call that left and puts the call audio back.
  * - [onAudioStateChanged] keeps the audio route that the speaker check needs.
+ * - [isScreening] is true from the take of a call until its decision.
  * The engine reports the state of each taken call to the [ScreeningListener].
  * The flow blocks on the microphone and the speaker, so it runs on one background thread.
  * Logs hold state names, counts and class names only: never a number, a transcript, or a token.
@@ -26,7 +27,8 @@ class ScreeningCoordinator internal constructor(
     private val deps: ScreeningDeps,
     private val listener: ScreeningListener,
     private val executor: ExecutorService,
-) : AutoCloseable {
+) : ScreeningEngine,
+    AutoCloseable {
     constructor(
         context: Context,
         config: ScreeningConfig,
@@ -41,11 +43,16 @@ class ScreeningCoordinator internal constructor(
     private val admission = Admission(deps)
     private val taken = ConcurrentHashMap<Any, TakenCall>()
 
-    fun onCallAdded(call: Call): Boolean = admit(TelecomScreenedCall(call, listener))
+    /** The calls that wait for a decision. A call leaves the set when the flow ends or the call leaves. */
+    internal val pending: MutableSet<Any> = ConcurrentHashMap.newKeySet()
 
-    fun onCallRemoved(call: Call) = release(call)
+    override fun onCallAdded(call: Call): Boolean = admit(TelecomScreenedCall(call, listener))
 
-    fun onAudioStateChanged(state: CallAudioState) = onAudioRoute(state.isMuted, state.route)
+    override fun onCallRemoved(call: Call) = release(call)
+
+    override fun onAudioStateChanged(state: CallAudioState) = onAudioRoute(state.isMuted, state.route)
+
+    override fun isScreening(call: Call): Boolean = pending.contains(call)
 
     /** Call it when the host service ends. It stops the screening thread. */
     override fun close() = executor.shutdown()
@@ -59,27 +66,26 @@ class ScreeningCoordinator internal constructor(
     }
 
     internal fun admit(call: ScreenedCall): Boolean =
-        if (isIncomingDirection(call.direction)) admitIncoming(call) else false
-
-    private fun admitIncoming(call: ScreenedCall): Boolean =
-        admission.eligible(call).fold(
-            ifLeft = { detail ->
-                logStep("screening", detail)
-                false
-            },
-            ifRight = { greeting ->
-                start(call, greeting)
-                true
-            },
-        )
+        isIncomingDirection(call.direction) &&
+            admission.eligible(call).fold(
+                ifLeft = { detail ->
+                    logStep("screening", detail)
+                    false
+                },
+                ifRight = { greeting ->
+                    start(call, greeting)
+                    true
+                },
+            )
 
     private fun start(
         call: ScreenedCall,
         admitted: Admitted,
     ) {
         logStep("ring", "decision Silent")
-        val entry = TakenCall(deps.newSession(admitted.greeting), deps.newControl(call))
+        val entry = TakenCall(call, deps.newSession(admitted.greeting), deps.newControl(call))
         taken[call.key] = entry
+        pending.add(call.key)
         executor.execute { runIfStillTaken(call, admitted.number, entry) }
     }
 
@@ -90,16 +96,21 @@ class ScreeningCoordinator internal constructor(
     ) {
         if (taken[call.key] === entry) {
             runScreening(deps, call, number, entry)
+            pending.remove(call.key)
         } else {
             logStep("screening", "skipped: the call left before its turn")
         }
     }
 
-    /** The call left: stop the reads, put the call audio back. It does nothing for a call that was not taken. */
+    /**
+     * The call left: stop the reads, put the call audio back. It does nothing for a call that was not taken.
+     * A call that leaves with no decision reports Ended, so the host can remove its screening notice.
+     */
     internal fun release(key: Any) {
         taken.remove(key).ifPresent { entry ->
             entry.session.stopReads()
             entry.control.restore()
+            if (pending.remove(key)) entry.call.report(ScreeningState.Ended, "")
         }
     }
 }

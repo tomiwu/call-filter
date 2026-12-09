@@ -157,7 +157,58 @@ class ScreeningCoordinatorTest {
         queued.forEach(Runnable::run)
 
         assertEquals(0, deps.sessions.single().screened)
-        assertEquals(listOf<Pair<ScreeningState, String>>(), call.reports)
+        assertEquals(listOf(ScreeningState.Ended to ""), call.reports)
+    }
+
+    @Test
+    fun `a call waits for its decision from the take until the flow ends`() {
+        val deps = FakeDeps()
+        val queued = mutableListOf<Runnable>()
+        val coordinator = ScreeningCoordinator(deps, listener, QueueingExecutor(queued))
+        val call = FakeCall()
+
+        coordinator.admit(call)
+        assertTrue(coordinator.pending.contains(call.key))
+        queued.forEach(Runnable::run)
+
+        assertFalse(coordinator.pending.contains(call.key))
+    }
+
+    @Test
+    fun `a call that leaves before the decision reports Ended once`() {
+        val deps = FakeDeps()
+        val queued = mutableListOf<Runnable>()
+        val coordinator = ScreeningCoordinator(deps, listener, QueueingExecutor(queued))
+        val call = FakeCall()
+        coordinator.admit(call)
+
+        coordinator.release(call.key)
+        coordinator.release(call.key)
+
+        assertEquals(listOf(ScreeningState.Ended to ""), call.reports)
+        assertFalse(coordinator.pending.contains(call.key))
+    }
+
+    @Test
+    fun `a call that leaves after the decision does not report Ended`() {
+        val deps = FakeDeps(result = { CallDecision.Pass(PassReason.Courier).right() })
+        val call = FakeCall()
+        val coordinator = coordinator(deps)
+        coordinator.admit(call)
+
+        coordinator.release(call.key)
+
+        assertEquals(listOf(ScreeningState.Screening to "", ScreeningState.Passed to "courier"), call.reports)
+    }
+
+    @Test
+    fun `a microphone failure hands the call over to the owner`() {
+        val deps = FakeDeps(result = { CallFilterError.MicrophoneUnavailable("no samples").left() })
+        val call = FakeCall()
+
+        coordinator(deps).admit(call)
+
+        assertEquals(listOf(ScreeningState.Screening to "", ScreeningState.HandedOver to ""), call.reports)
     }
 
     @Test

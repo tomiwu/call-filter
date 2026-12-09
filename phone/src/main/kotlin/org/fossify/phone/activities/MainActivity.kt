@@ -108,6 +108,7 @@ class MainActivity : SimpleActivity() {
 
     override fun onResume() {
         super.onResume()
+        io.github.tomiwu.callfilter.screening.showSetupOnFirstRun(this)
         if (storedShowTabs != config.showTabs) {
             config.lastUsedViewPagerPage = 0
             System.exit(0)

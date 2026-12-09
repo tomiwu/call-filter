@@ -35,6 +35,14 @@ class ScreeningOutcomeTest {
     }
 
     @Test
+    fun `a microphone failure gives HandedOver`() {
+        assertEquals(
+            Some(ScreeningUpdate(ScreeningState.HandedOver, "")),
+            finalUpdate(CallFilterError.MicrophoneUnavailable("no samples").left()),
+        )
+    }
+
+    @Test
     fun `the log line of a result has the decision name or the error text`() {
         assertEquals("decision Pass", resultLine(CallDecision.Pass(PassReason.Courier).right()))
         assertEquals("stopped: call ended during the screening", resultLine(CallFilterError.CallEnded.left()))

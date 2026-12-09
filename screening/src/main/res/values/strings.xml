@@ -1,4 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="accessibility_service_description">Lets Call Filter hear the caller during a call. It reads no screen and handles no event.</string>
+    <string name="notice_channel">Call screening</string>
+    <string name="notice_title">Call Filter</string>
+    <string name="notice_screening">Screening a call</string>
+    <string name="notice_dropped">Dropped a call from %1$s (%2$s)</string>
+    <string name="notice_unknown_caller">an unknown number</string>
+    <string name="setup_title">Set up Call Filter</string>
+    <string name="setup_intro">Do these steps once. Call Filter answers a caller that is not in your contacts, plays your greeting, and listens to the answer. A courier or a known person passes. A sales call is dropped. Your contacts always ring.</string>
+    <string name="setup_permissions_ok">Contacts, microphone and notification permissions are granted.</string>
+    <string name="setup_permissions_missing">Grant contacts, microphone and notifications. Without contacts, every call is treated as unknown. Without the microphone, the app cannot listen. Without notifications, the app cannot show a call on the lock screen.</string>
+    <string name="setup_permissions_action">Grant contacts, microphone and notifications</string>
+    <string name="setup_restricted_help">Android can grey out the accessibility switch for an app that you installed from a file. Then open the app settings, tap the three dots, choose Allow restricted settings, and go back to the next step.</string>
+    <string name="setup_app_settings_action">Open app settings</string>
+    <string name="setup_listening_on">Call listening is on.</string>
+    <string name="setup_listening_off">Call listening is off. Android gives an ordinary app silence during a call. Open the accessibility settings and turn on Call Filter. Without it, the app cannot hear the caller.</string>
+    <string name="setup_listening_action">Open accessibility settings</string>
+    <string name="setup_dialer_ok">Call Filter is the default phone app.</string>
+    <string name="setup_dialer_missing">Call Filter is not the default phone app. Without it, the app cannot screen calls.</string>
+    <string name="setup_dialer_action">Set as default phone app</string>
+    <string name="setup_done_action">Done</string>
 </resources>

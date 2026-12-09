@@ -47,6 +47,7 @@ internal interface ScreenControl : CallControlPort {
 
 /** The resources and the call control of one call that the engine took. */
 internal class TakenCall(
+    val call: ScreenedCall,
     val session: ScreeningSession,
     val control: ScreenControl,
 )

@@ -7,9 +7,15 @@ import arrow.core.Some
 import io.github.tomiwu.callfilter.core.CallDecision
 import io.github.tomiwu.callfilter.core.CallFilterError
 
-/** The final state for the host. A ring and an error give none. */
+/**
+ * The final state for the host. A ring and an error give none.
+ * A microphone failure gives HandedOver: the engine keeps the call up for the owner.
+ */
 internal fun finalUpdate(result: Either<CallFilterError, CallDecision>): Option<ScreeningUpdate> =
-    result.fold({ None }, { decision -> decisionUpdate(decision) })
+    result.fold({ error -> handOverUpdate(error) }, { decision -> decisionUpdate(decision) })
+
+private fun handOverUpdate(error: CallFilterError): Option<ScreeningUpdate> =
+    if (error is CallFilterError.MicrophoneUnavailable) Some(ScreeningUpdate(ScreeningState.HandedOver, "")) else None
 
 private fun decisionUpdate(decision: CallDecision): Option<ScreeningUpdate> =
     when (decision) {

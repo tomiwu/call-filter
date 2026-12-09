@@ -5,3 +5,7 @@ The target is fewer than 10 patched files. See `docs/adr/0006-fork-fossify-phone
 
 | File | Why | Lines changed |
 | --- | --- | --- |
+| `phone/src/main/kotlin/org/fossify/phone/services/CallService.kt` | The engine takes the call first. `onCallAdded`: if `ScreeningHost.onCallAdded` is true, no `CallActivity` and no full-screen notification. `onCallRemoved` and `onCallAudioStateChanged` forward the event. The state callback skips the Fossify notification while the engine waits for its decision. | 9 |
+| `phone/src/main/kotlin/org/fossify/phone/activities/MainActivity.kt` | `onResume` opens the first-run setup screen of `:screening` once, after the app became the default phone app. | 1 |
+| `phone/src/main/AndroidManifest.xml` | The application class is `CallFilterApplication`. It extends `FossifyApp`, so the upstream start-up work stays. | 2 |
+| `phone/src/main/kotlin/org/fossify/phone/CallFilterApplication.kt` | New file (GPL-3.0). It installs `ScreeningHost` in `onCreate`, gives it the Telecom commands and the call-screen opener, and holds the last-resort guard. It cannot live in `:screening`: that module (MIT) must not depend on Fossify Commons (GPL-3.0) to extend `FossifyApp`. | 35 |

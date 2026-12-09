@@ -2,16 +2,38 @@ package io.github.tomiwu.callfilter.screening
 
 import android.telecom.Call
 
-/** Where a screened call stands. */
+/**
+ * Where a screened call stands. Each state names what the host does for it (see [HostEffect]).
+ * A taken call ends in one of Passed, Dropped, HandedOver or Ended.
+ */
 sealed interface ScreeningState {
+    /** The steps that the host runs for this state, in order. */
+    val effects: List<HostEffect>
+
     /** The engine took the call and runs the greeting and the classifier. */
-    data object Screening : ScreeningState
+    data object Screening : ScreeningState {
+        override val effects: List<HostEffect> = listOf(HostEffect.SHOW_SCREENING)
+    }
 
     /** The classifier let the call through. The call stays connected for the owner. */
-    data object Passed : ScreeningState
+    data object Passed : ScreeningState {
+        override val effects: List<HostEffect> = listOf(HostEffect.CLEAR_SCREENING, HostEffect.OPEN_CALL)
+    }
 
     /** The classifier ended the call as a sales call or an auto-dialer. */
-    data object Dropped : ScreeningState
+    data object Dropped : ScreeningState {
+        override val effects: List<HostEffect> = listOf(HostEffect.CLEAR_SCREENING, HostEffect.SHOW_DROPPED)
+    }
+
+    /** The screening stopped with no decision (the microphone failed) and the call is still up for the owner. */
+    data object HandedOver : ScreeningState {
+        override val effects: List<HostEffect> = listOf(HostEffect.CLEAR_SCREENING, HostEffect.OPEN_CALL)
+    }
+
+    /** The call left before the engine decided: the caller hung up, or the screening failed and the call ended. */
+    data object Ended : ScreeningState {
+        override val effects: List<HostEffect> = listOf(HostEffect.CLEAR_SCREENING)
+    }
 }
 
 /** A state and its short English reason label. The label is empty while the call is in [ScreeningState.Screening]. */
@@ -22,8 +44,7 @@ data class ScreeningUpdate(
 
 /**
  * The host listens here, for its screen and for its notes store.
- * Calls arrive on the screening thread, not on the main thread.
- * A screening that fails before a decision reports no final state: the host sees the call end instead.
+ * Calls arrive on the screening thread, or on the thread that reports the end of the call.
  * [reason] holds a label such as "courier" or "finance". It never holds a number or a transcript.
  */
 fun interface ScreeningListener {

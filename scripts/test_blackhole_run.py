@@ -129,6 +129,22 @@ class BlackholeRunTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertFalse(self.lock.exists())
 
+    def test_lock_without_info_is_replaced_after_a_short_wait(self) -> None:
+        self.lock.mkdir()
+        result = self.run_script("true")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse(self.lock.exists())
+
+    def test_lock_whose_owner_is_still_writing_is_refused(self) -> None:
+        self.lock.mkdir()
+        writer = subprocess.Popen(
+            ["bash", "-c", f'sleep 0.3; printf "%s\\nemulator-5556\\n" {os.getpid()} > "{self.lock}/info"']
+        )
+        self.addCleanup(writer.wait)
+        result = self.run_script("true")
+        self.assertEqual(result.returncode, 3)
+        self.assertTrue(self.lock.exists())
+
     def test_missing_blackhole_is_refused_and_input_is_unchanged(self) -> None:
         (self.dir / "no-hole").write_text("")
         result = self.run_script("true")

@@ -27,6 +27,8 @@ LOCK="${CF_LOCK_DIR:-${TMPDIR:-/tmp}/callfilter-blackhole.lock}"
 acquire_lock() {
   mkdir "$LOCK" 2>/dev/null && return 0
   local pid; pid="$(sed -n 1p "$LOCK/info" 2>/dev/null)"
+  # The owner writes "info" just after mkdir. Wait once before you call an empty lock stale.
+  if [ -z "$pid" ]; then sleep 1; pid="$(sed -n 1p "$LOCK/info" 2>/dev/null)"; fi
   if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
     die "another run (pid $pid, $(sed -n 2p "$LOCK/info" 2>/dev/null)) holds the lock $LOCK" 3
   fi

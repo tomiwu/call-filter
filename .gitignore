@@ -36,3 +36,4 @@ __pycache__/
 *.pyc
 scripts/e2e/fixtures/
 scripts/e2e/out/
+scripts/e2e/mic/.build/

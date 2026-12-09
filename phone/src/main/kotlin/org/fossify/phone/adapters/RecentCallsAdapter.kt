@@ -48,6 +48,7 @@ import org.fossify.commons.views.MyRecyclerView
 import org.fossify.phone.R
 import org.fossify.phone.activities.MainActivity
 import org.fossify.phone.activities.SimpleActivity
+import io.github.tomiwu.callfilter.screening.ScreeningNotes
 import org.fossify.phone.databinding.ItemRecentCallBinding
 import org.fossify.phone.databinding.ItemRecentsDateBinding
 import org.fossify.phone.dialogs.ShowGroupedCallsDialog
@@ -87,6 +88,7 @@ class RecentCallsAdapter(
     private var phoneNumberUtilInstance: PhoneNumberUtil = PhoneNumberUtil.getInstance()
     private var phoneNumberOfflineGeocoderInstance: PhoneNumberOfflineGeocoder = PhoneNumberOfflineGeocoder.getInstance()
     private val cachedSimColors = HashMap<Pair<Int,Int>, Int>()
+    private var screeningNotes = ScreeningNotes.NONE
 
     init {
         initDrawables()
@@ -328,6 +330,7 @@ class RecentCallsAdapter(
 
     @SuppressLint("NotifyDataSetChanged")
     fun updateItems(newItems: List<CallLogItem>, highlightText: String = "") {
+        screeningNotes = ScreeningNotes.load(activity)
         if (textToHighlight != highlightText) {
             textToHighlight = highlightText
             submitList(newItems) {
@@ -510,8 +513,16 @@ class RecentCallsAdapter(
                         call.startTS.formatTime(activity)
                     }
 
-                    setTextColor(if (call.type == Calls.MISSED_TYPE) missedCallColor else secondaryTextColor)
+                    setTextColor(if (call.type == Calls.MISSED_TYPE && !screeningNotes.droppedByFilter(call.phoneNumber, call.startTS)) missedCallColor else secondaryTextColor)
                     setTextSize(TypedValue.COMPLEX_UNIT_PX, currentFontSize * 0.8f)
+                }
+
+                val note = screeningNotes.lineFor(call.phoneNumber, call.startTS)
+                itemRecentsNote.apply {
+                    text = note
+                    setTextColor(secondaryTextColor)
+                    setTextSize(TypedValue.COMPLEX_UNIT_PX, currentFontSize * 0.8f)
+                    beVisibleIf(note.isNotEmpty())
                 }
 
                 itemRecentsDateTimeDurationSeparator.apply {

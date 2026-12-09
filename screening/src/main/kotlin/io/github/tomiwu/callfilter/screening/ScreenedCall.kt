@@ -19,6 +19,9 @@ internal interface ScreenedCall {
 
     val state: Int
 
+    /** When the call began, in milliseconds since the epoch. The call log uses the same time for its row. */
+    val startedAtMs: Long
+
     val registrar: CallCallbackRegistrar
 
     fun answerAudioOnly()
@@ -49,6 +52,8 @@ internal class TelecomScreenedCall(
     override val handle: String? get() = call.details.foldNullable({ null }, ::handleOf)
 
     override val state: Int get() = call.state
+
+    override val startedAtMs: Long get() = call.details.foldNullable({ 0L }) { details -> details.creationTimeMillis }
 
     override val registrar: CallCallbackRegistrar get() = telecomRegistrar(call)
 

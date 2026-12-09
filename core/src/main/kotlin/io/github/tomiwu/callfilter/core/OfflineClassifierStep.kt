@@ -5,7 +5,7 @@ import arrow.core.left
 import arrow.core.right
 
 /** Default when the caller never matches a pass or drop cue before the listen budget ends. */
-val CLASSIFIER_UNCLEAR_DEFAULT: CallDecision = CallDecision.Drop(SalesCategory.Sales)
+val CLASSIFIER_UNCLEAR_DEFAULT: CallDecision = CallDecision.Drop(SalesCategory.Unclear)
 
 fun offlineClassifierStep(
     state: OfflineClassifierState,

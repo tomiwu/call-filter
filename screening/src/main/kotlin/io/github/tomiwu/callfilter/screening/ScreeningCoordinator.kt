@@ -5,6 +5,7 @@ import android.telecom.Call
 import android.telecom.CallAudioState
 import io.github.tomiwu.callfilter.app.ifPresent
 import io.github.tomiwu.callfilter.app.logStep
+import io.github.tomiwu.callfilter.core.NO_GREETING_NOTE
 import io.github.tomiwu.callfilter.core.PhoneNumber
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ExecutorService
@@ -17,6 +18,7 @@ import java.util.concurrent.Executors
  *   It gives false for a contact, an outgoing call, a call with no valid number, or the filter off.
  *   Then the host handles the call as normal and rings for an incoming call.
  * - [onCallRemoved] stops the screening of a call that left and puts the call audio back.
+ *   It also saves the one note of the call for the call list (see [ScreeningNoteStore]).
  * - [onAudioStateChanged] keeps the audio route that the speaker check needs.
  * - [isScreening] is true from the take of a call until its decision.
  * The engine reports the state of each taken call to the [ScreeningListener].
@@ -42,6 +44,7 @@ class ScreeningCoordinator internal constructor(
 
     private val admission = Admission(deps)
     private val taken = ConcurrentHashMap<Any, TakenCall>()
+    private val notes = PendingNotes(deps)
 
     /** The calls that wait for a decision. A call leaves the set when the flow ends or the call leaves. */
     internal val pending: MutableSet<Any> = ConcurrentHashMap.newKeySet()
@@ -68,8 +71,9 @@ class ScreeningCoordinator internal constructor(
     internal fun admit(call: ScreenedCall): Boolean =
         isIncomingDirection(call.direction) &&
             admission.eligible(call).fold(
-                ifLeft = { detail ->
-                    logStep("screening", detail)
+                ifLeft = { refused ->
+                    logStep("screening", refused.detail)
+                    refused.noGreetingFor.onSome { number -> notes.keep(call, number, NO_GREETING_NOTE) }
                     false
                 },
                 ifRight = { greeting ->
@@ -95,8 +99,9 @@ class ScreeningCoordinator internal constructor(
         entry: TakenCall,
     ) {
         if (taken[call.key] === entry) {
-            runScreening(deps, call, number, entry)
+            runScreening(deps, call, number, entry).onSome { note -> notes.keep(call, number, note) }
             pending.remove(call.key)
+            if (taken[call.key] !== entry) notes.save(call.key)
         } else {
             logStep("screening", "skipped: the call left before its turn")
         }
@@ -112,5 +117,6 @@ class ScreeningCoordinator internal constructor(
             entry.control.restore()
             if (pending.remove(key)) entry.call.report(ScreeningState.Ended, "")
         }
+        notes.save(key)
     }
 }

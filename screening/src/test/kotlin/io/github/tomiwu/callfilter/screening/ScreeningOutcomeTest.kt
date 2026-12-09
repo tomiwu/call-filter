@@ -6,8 +6,13 @@ import arrow.core.left
 import arrow.core.right
 import io.github.tomiwu.callfilter.core.CallDecision
 import io.github.tomiwu.callfilter.core.CallFilterError
+import io.github.tomiwu.callfilter.core.CallLogKey
+import io.github.tomiwu.callfilter.core.NO_GREETING_NOTE
+import io.github.tomiwu.callfilter.core.NoteDecision
 import io.github.tomiwu.callfilter.core.PassReason
 import io.github.tomiwu.callfilter.core.SalesCategory
+import io.github.tomiwu.callfilter.core.ScreeningNote
+import io.github.tomiwu.callfilter.core.StoredNote
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
@@ -62,5 +67,34 @@ class ScreeningOutcomeTest {
     fun `the log line of a result has the decision name or the error text`() {
         assertEquals("decision Pass", resultLine(CallDecision.Pass(PassReason.Courier).right()))
         assertEquals("stopped: call ended during the screening", resultLine(CallFilterError.CallEnded.left()))
+    }
+
+    @Test
+    fun `a decision gives its note`() {
+        assertEquals(
+            Some(ScreeningNote(NoteDecision.Pass, "courier")),
+            noteOf(CallDecision.Pass(PassReason.Courier).right(), handedOver = false),
+        )
+        assertEquals(
+            Some(ScreeningNote(NoteDecision.Dropped, "finance offer")),
+            noteOf(CallDecision.Drop(SalesCategory.Finance).right(), handedOver = false),
+        )
+    }
+
+    @Test
+    fun `a handed over call, an error and a ring give no note`() {
+        assertEquals(None, noteOf(CallDecision.Drop(SalesCategory.Finance).right(), handedOver = true))
+        assertEquals(None, noteOf(CallFilterError.CallEnded.left(), handedOver = false))
+        assertEquals(None, noteOf(CallDecision.Ring.right(), handedOver = false))
+    }
+
+    @Test
+    fun `the save log line has the direction and the decision and no number`() {
+        val stored = StoredNote(CallLogKey("+48111000004", 1L), ScreeningNote(NoteDecision.Dropped, "finance offer"))
+        assertEquals("saved incoming dropped", savedLine(stored))
+        assertEquals(
+            "saved incoming not_screened",
+            savedLine(StoredNote(CallLogKey("+48111000004", 1L), NO_GREETING_NOTE)),
+        )
     }
 }

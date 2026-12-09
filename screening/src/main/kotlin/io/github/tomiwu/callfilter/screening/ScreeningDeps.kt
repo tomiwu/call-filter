@@ -12,6 +12,9 @@ import io.github.tomiwu.callfilter.core.PhoneNumber
 internal interface ScreeningDeps {
     val contacts: ContactsPort
 
+    /** Where the note of each screened call goes. */
+    val notes: NoteSaver
+
     fun filterEnabled(): Boolean
 
     /** A new greeting player. The coordinator asks it whether a greeting exists before it takes a call. */

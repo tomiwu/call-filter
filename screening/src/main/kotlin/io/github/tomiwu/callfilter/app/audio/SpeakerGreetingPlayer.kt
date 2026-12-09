@@ -83,6 +83,12 @@ internal fun greetingFileCheck(file: File): Either<CallFilterError, Unit> =
         CallFilterError.InvalidGreetingAsset("no greeting imported").left()
     }
 
+/** A greeting player that can stop its wait when the call ends. */
+interface CancellableGreeting : GreetingPlayerPort {
+    /** The call ended: the wait for the end of the greeting stops at once. */
+    fun cancel()
+}
+
 /**
  * Edge: plays the imported greeting on the call stream. The call route (speaker) is set by Telecom
  * in TelecomCallControl, not here, so the two do not fight over the route.
@@ -91,7 +97,7 @@ internal fun greetingFileCheck(file: File): Either<CallFilterError, Unit> =
 class SpeakerGreetingPlayer internal constructor(
     private val greetingFile: () -> File,
     private val newPlayback: () -> Playback,
-) : GreetingPlayerPort {
+) : CancellableGreeting {
     constructor(context: Context) : this({ customGreetingFile(context) }, ::MediaPlayback)
 
     @Volatile private var playback: Playback = Playback.None
@@ -113,7 +119,7 @@ class SpeakerGreetingPlayer internal constructor(
     override fun awaitFinished(): Either<CallFilterError, Unit> = playback.await().also { discardPlayback() }
 
     /** The call ended: the wait for the end of the greeting stops at once, and the player is released. */
-    fun cancel() = playback.cancel()
+    override fun cancel() = playback.cancel()
 
     private fun discardPlayback() {
         playback.release()

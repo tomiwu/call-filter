@@ -1,4 +1,4 @@
-package io.github.tomiwu.callfilter.app.dialer
+package io.github.tomiwu.callfilter.screening
 
 import android.os.Handler
 import android.os.Looper
@@ -32,15 +32,19 @@ fun <A> untilCallEnds(
     registrar: CallCallbackRegistrar,
     onEnd: () -> Unit,
     block: () -> A,
-): A =
-    CallEndWatcher(onEnd).let { watcher ->
-        registrar.register(watcher)
-        try {
-            block()
-        } finally {
-            registrar.unregister(watcher)
-        }
+): A = Registration(registrar, CallEndWatcher(onEnd)).use { block() }
+
+/** Registers a callback at once. [close] unregisters it, also when the block that uses it throws. */
+private class Registration(
+    private val registrar: CallCallbackRegistrar,
+    private val callback: Call.Callback,
+) : AutoCloseable {
+    init {
+        registrar.register(callback)
     }
+
+    override fun close() = registrar.unregister(callback)
+}
 
 private class CallEndWatcher(
     private val onEnd: () -> Unit,
@@ -49,8 +53,16 @@ private class CallEndWatcher(
         call: Call,
         state: Int,
     ) {
-        if (isEndedCallState(state)) onEnd()
+        endIfEnded(state, onEnd)
     }
+}
+
+/** Runs [onEnd] when [state] is an ended state. */
+internal fun endIfEnded(
+    state: Int,
+    onEnd: () -> Unit,
+) {
+    if (isEndedCallState(state)) onEnd()
 }
 
 /** True when the call is ending or has ended. */

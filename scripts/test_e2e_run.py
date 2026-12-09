@@ -1,0 +1,112 @@
+"""Tests for scripts/e2e/run.sh with a fake adb: the UI rows, the summary file and the exit code. No device, no network."""
+
+from __future__ import annotations
+
+import os
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+RUN = Path(__file__).parent / "e2e" / "run.sh"
+PKG = "io.github.tomiwu.callfilter.debug"
+NUMBER = "+48111000009"
+
+# The fake phone: a tap on the call button starts an outbound call, a tap on the end button ends it.
+FAKE_ADB = r"""#!/bin/bash
+D="$FAKE_DIR"
+echo "$*" >> "$D/calls.log"
+case "$1" in
+  devices) printf 'List of devices attached\nemulator-5554\tdevice\n'; exit 0 ;;
+  exec-out) cat "$D/ui.xml"; exit 0 ;;
+  emu)
+    [ "$2" = gsm ] && [ "$3" = list ] && [ -f "$D/outbound" ] && echo "outbound to  +48111000009 : active"
+    echo OK; exit 0 ;;
+  logcat) exit 0 ;;
+  shell) shift ;;
+  *) exit 0 ;;
+esac
+case "$1 $2" in
+  "pm path") echo "package:/data/app/x.apk" ;;
+  "cmd role") echo "$FAKE_HOLDER" ;;
+  "input tap")
+    if [ "$3 $4" = "500 2100" ]; then touch "$D/outbound"; fi
+    if [ "$3 $4" = "500 900" ]; then rm -f "$D/outbound"; [ -f "$D/no-row" ] || touch "$D/row"; fi ;;
+  "dumpsys telephony.registry") echo "mCallState=0" ;;
+  "content query") [ -f "$D/row" ] && echo "Row: 0 direction=outgoing, number=+48111000009, started_at=1, duration=3, note=" || echo "No result found." ;;
+esac
+exit 0
+"""
+
+DUMP = """<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>
+<hierarchy rotation="0">
+  <node text="+48 111 000 009" resource-id="PKG:id/dialpad_input" bounds="[100,200][500,300]" />
+  <node text="" resource-id="PKG:id/dialpad_call_button" bounds="[400,2000][600,2200]" />
+  <node text="" resource-id="PKG:id/call_end" bounds="[400,800][600,1000]" />
+</hierarchy>
+""".replace("PKG", PKG)
+
+
+class RunTest(unittest.TestCase):
+    def setUp(self) -> None:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = Path(tmp.name)
+        adb = self.dir / "adb"
+        adb.write_text(FAKE_ADB)
+        adb.chmod(0o755)
+        (self.dir / "ui.xml").write_text(DUMP)
+        (self.dir / "fix").mkdir()
+        (self.dir / "fix" / "greeting.wav").write_bytes(b"")
+        self.env = {
+            **os.environ,
+            "ADB": str(adb),
+            "FAKE_DIR": str(self.dir),
+            "FAKE_HOLDER": PKG,
+            "E2E_SKIP_INSTALL": "1",
+            "E2E_SETTLE": "0",
+            "E2E_OUT": str(self.dir / "out"),
+            "E2E_FIXTURES": str(self.dir / "fix"),
+        }
+        self.env.pop("ANDROID_SERIAL", None)
+
+    def run_script(self, *args: str) -> subprocess.CompletedProcess:
+        return subprocess.run(["bash", str(RUN), *args], env=self.env, capture_output=True, text=True, timeout=120)
+
+    def summary(self) -> str:
+        return next((self.dir / "out").glob("*/summary.md")).read_text()
+
+    def test_dial_out_passes_and_the_summary_has_one_pass_row(self) -> None:
+        result = self.run_script("dial_out")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("| dial_out | dial_out | outgoing-unscreened | outgoing-unscreened | PASS |", self.summary())
+        self.assertIn("1 of 1 passed", self.summary())
+
+    def test_a_missing_call_button_fails_the_row_and_the_run(self) -> None:
+        (self.dir / "ui.xml").write_text(DUMP.replace("dialpad_call_button", "other"))
+        result = self.run_script("dial_out")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("| dial_out | dial_out | outgoing-unscreened | no-call-button | FAIL |", self.summary())
+
+    def test_a_missing_log_row_fails_the_row(self) -> None:
+        (self.dir / "no-row").touch()
+        result = self.run_script("dial_out")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("no-log-row", self.summary())
+
+    def test_a_name_that_matches_no_row_exits_non_zero(self) -> None:
+        self.assertEqual(self.run_script("no_such_row").returncode, 1)
+
+    def test_the_run_stops_when_the_app_has_no_phone_role(self) -> None:
+        self.env["FAKE_HOLDER"] = "other.app"
+        result = self.run_script("dial_out")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("did not get the Phone app role", result.stderr)
+
+    def test_a_real_device_is_refused(self) -> None:
+        self.env["ANDROID_SERIAL"] = "R58M123"
+        self.assertEqual(self.run_script("dial_out").returncode, 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

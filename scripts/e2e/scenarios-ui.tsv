@@ -1,0 +1,8 @@
+# name	kind	number	base	expect	arg
+# kind: dial_out | incall_pass | calllog_note | missed_contact. "-" means not used. See docs/E2E.md.
+# number: the number to dial (dial_out only). base: a scenario of scenarios.tsv that the harness runs first (not dial_out).
+# arg: the note text that must be in the provider row and on the call list screen (calllog_note only).
+dial_out	dial_out	+48111000009	-	outgoing-unscreened	-
+incall_pass	incall_pass	-	courier	call-ended	-
+calllog_note	calllog_note	-	sales_finance	note-listed	Unknown caller: finance offer (dropped)
+missed_contact	missed_contact	-	contact_rings	missed-no-note	-

@@ -1,6 +1,9 @@
 #!/bin/bash
-# End-to-end scenarios on a running emulator (see docs/E2E.md).
+# End-to-end scenarios of the :phone app on a running emulator (see docs/E2E.md).
 # Usage: scripts/e2e/run.sh [APK] [SCENARIO_NAME...]
+#   APK: a path that ends in .apk. Default: phone/build/outputs/apk/debug/*.apk. E2E_SKIP_INSTALL=1 skips the install.
+#   Rows: scenarios.tsv (incoming calls) and scenarios-ui.tsv (dial pad, in-call screen, call list).
+# Output: scripts/e2e/out/<time>/ with one log per row, results.tsv and summary.md. Exit code 1 on any failure.
 # Target: one emulator only (ANDROID_SERIAL=emulator-NNNN, or exactly one online emulator); real devices are refused.
 # Needs: adb (ADB env or on PATH), a booted emulator from an AOSP userdebug image, python3.
 set -u
@@ -8,24 +11,53 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 ADB="${ADB:-adb}"
 # shellcheck source=target.sh
 . "$HERE/target.sh"
-PKG=io.github.tomiwu.callfilter
-APK="${1:-}"; shift || true
+PKG=io.github.tomiwu.callfilter.debug
+SERVICE=io.github.tomiwu.callfilter.app.dialer.CallAudioAccessibilityService
+MAIN_ACTIVITY=org.fossify.phone.activities.MainActivity
+PROVIDER="content://$PKG.calllog/entries"
+APK=""; case "${1:-}" in *.apk) APK="$1"; shift ;; esac
+if [ -z "$APK" ] && [ "${E2E_SKIP_INSTALL:-0}" != 1 ]; then
+  APK="$(ls "$HERE"/../../phone/build/outputs/apk/debug/*.apk 2>/dev/null | head -1)"
+fi
 ONLY=" $* "
-OUT="$HERE/out/$(date +%Y%m%d-%H%M%S)"; mkdir -p "$OUT"
-FIX="$HERE/fixtures"
-[ -f "$FIX/greeting.wav" ] || python3 "$HERE/make_fixtures.py"
+# E2E_OUT, E2E_FIXTURES and E2E_SETTLE (seconds to wait after a row) are seams for scripts/test_e2e_run.py. Leave them unset.
+OUT="${E2E_OUT:-$HERE/out}/$(date +%Y%m%d-%H%M%S)"; mkdir -p "$OUT"
+FIX="${E2E_FIXTURES:-$HERE/fixtures}"
+SETTLE="${E2E_SETTLE:-3}"
+UIPY="$HERE/ui.py"
+UIDUMP="$OUT/ui.xml"
+[ -f "$FIX/greeting.wav" ] || python3 "$HERE/make_fixtures.py" || { echo "E2E: no fixtures" >&2; exit 1; }
 
 adbs() { "$ADB" shell "$@" </dev/null | tr -d '\r'; }
 log() { echo "$(date +%H:%M:%S) $*"; }
+ui() { python3 -I "$UIPY" "$@"; }
 
 "$ADB" wait-for-device
 "$ADB" root >/dev/null 2>&1; sleep 2; "$ADB" wait-for-device
-if [ -n "$APK" ]; then "$ADB" install -r -g "$APK" | tail -1; fi
+if [ -n "$APK" ]; then
+  install_out="$("$ADB" install -r -g "$APK" 2>&1 </dev/null | tail -1)"; log "install: $install_out"
+  [ "$install_out" = Success ] || { echo "E2E: install failed: $APK" >&2; exit 1; }
+fi
+adbs pm path $PKG | grep -q package: || { echo "E2E: $PKG is not installed; build :phone:assembleDebug" >&2; exit 1; }
+
+put_file() { # local_file app_relative_path
+  "$ADB" push "$1" /data/local/tmp/e2e.bin >/dev/null </dev/null
+  adbs "run-as $PKG sh -c 'mkdir -p \$(dirname $2) && cp /data/local/tmp/e2e.bin $2'"
+}
+rm_file() { adbs "run-as $PKG rm -f $1"; }
+
+# The first-run help screen would cover the call list. Mark it as shown before the app starts.
+printf '%s\n' "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>" \
+  '<map><boolean name="first_run_shown" value="true" /></map>' > "$OUT/setup-prefs.xml"
+put_file "$OUT/setup-prefs.xml" shared_prefs/call_filter_setup.xml
+
 adbs cmd role add-role-holder android.app.role.DIALER $PKG 0
-adbs settings put secure enabled_accessibility_services $PKG/$PKG.app.dialer.CallAudioAccessibilityService
+adbs settings put secure enabled_accessibility_services $PKG/$SERVICE
 adbs settings put secure accessibility_enabled 1
 adbs pm grant $PKG android.permission.RECORD_AUDIO; adbs pm grant $PKG android.permission.READ_CONTACTS
-log "dialer=$(adbs cmd role get-role-holders android.app.role.DIALER)"
+holder="$(adbs cmd role get-role-holders android.app.role.DIALER)"
+log "dialer=$holder"
+[ "$holder" = "$PKG" ] || { echo "E2E: $PKG did not get the Phone app role" >&2; exit 1; }
 
 contact_exists() { adbs content query --uri content://com.android.contacts/data/phones --projection data1 | grep -q -- "$1"; }
 add_contact() {
@@ -37,12 +69,6 @@ add_contact() {
   adbs content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$id \
     --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:$1 --bind data2:i:2
 }
-
-put_file() { # local_file app_relative_path
-  "$ADB" push "$1" /data/local/tmp/e2e.bin >/dev/null </dev/null
-  adbs "run-as $PKG sh -c 'mkdir -p \$(dirname $2) && cp /data/local/tmp/e2e.bin $2'"
-}
-rm_file() { adbs "run-as $PKG rm -f $1"; }
 
 # Telephony call state: 0 idle, 1 ringing, 2 off hook (answered).
 call_state() { adbs dumpsys telephony.registry | sed -n 's/.*mCallState=\([0-9]\).*/\1/p' | head -1; }
@@ -59,18 +85,73 @@ wait_log() { # pattern seconds
   return 1
 }
 
+# The calls of the emulator modem: lines with "inbound" or "outbound".
+gsm_calls() { "$ADB" emu gsm list </dev/null 2>/dev/null | tr -d '\r' | grep -E 'inbound|outbound'; }
+gsm_wait() { # present|gone pattern seconds
+  local end=$((SECONDS + $3))
+  while :; do
+    if gsm_calls | grep -q "$2"; then [ "$1" = present ] && return 0; else [ "$1" = gone ] && return 0; fi
+    [ $SECONDS -ge $end ] && return 1
+    sleep 1
+  done
+}
+idle_wait() { # seconds: wait until the telephony state is idle
+  local end=$((SECONDS + $1))
+  while [ "$(call_state)" != 0 ]; do [ $SECONDS -ge $end ] && return 1; sleep 1; done
+}
+
+# --- UI helpers: uiautomator dump, tap by resource id. Parsing is in ui.py. ---
+ui_dump() { # file: the dump can fail while the screen moves, so try 3 times
+  local i
+  for i in 1 2 3; do
+    adbs uiautomator dump /data/local/tmp/e2e-ui.xml >/dev/null 2>&1
+    "$ADB" exec-out cat /data/local/tmp/e2e-ui.xml </dev/null > "$1" 2>/dev/null
+    grep -q "<hierarchy" "$1" && return 0
+    sleep 1
+  done
+  return 1
+}
+ui_wait() { # seconds command arg...: wait until "ui.py command DUMP arg..." succeeds; the dump stays in $UIDUMP
+  local end=$((SECONDS + $1)); shift
+  local cmd="$1"; shift
+  while :; do
+    ui_dump "$UIDUMP" && ui "$cmd" "$UIDUMP" "$@" >/dev/null && return 0
+    [ $SECONDS -ge $end ] && return 1
+    sleep 1
+  done
+}
+ui_tap() { # resource_id seconds
+  ui_wait "$2" point "$1" || return 1
+  local xy; xy="$(ui point "$UIDUMP" "$1")"
+  adbs input tap $xy
+}
+
+# --- Call list helpers: the debug provider of the app. ---
+provider_rows() { "$ADB" shell content query --uri "$PROVIDER" </dev/null 2>/dev/null | tr -d '\r' > "$OUT/rows.txt"; ui rows "$OUT/rows.txt" "$1"; }
+rows_wait() { # number seconds: wait for the first row of the number; the rows stay in ROWS
+  local end=$((SECONDS + $2))
+  while :; do
+    ROWS="$(provider_rows "$1")"
+    [ -n "$ROWS" ] && return 0
+    [ $SECONDS -ge $end ] && return 1
+    sleep 1
+  done
+}
+clear_call_log() { adbs content delete --uri content://call_log/calls >/dev/null; }
+
+# --- Incoming call rows (scenarios.tsv) ---
 check() { # name expect number
   local L="$OUT/$1.log" got
   "$ADB" logcat -d -s CallFilter:V </dev/null > "$L"
   case "$2" in
     ring)
+      # A contact call: the engine does not take it, the app does not answer, and the phone rings.
       if grep -q "answer:" "$L"; then got="answered"
-      elif [ "$(call_state)" = 1 ] && grep -q "ringer: started" "$L"; then got="ring"
+      elif [ "$(call_state)" = 1 ] && grep -q "screening: decision Ring" "$L"; then got="ring"
       else got="no-ring(state $(call_state))"; fi ;;
     silent)
       # A screened call: the filter answers, the app plays no ringtone, and no ringtone player is active.
       if ! grep -q "answer:" "$L"; then got="not-answered"
-      elif grep -q "ringer: started" "$L"; then got="app-rang"
       elif [ "$(ringtone_players)" != 0 ]; then got="ringtone-playing"
       elif grep -q "ring: decision Silent" "$L"; then got="silent"
       else got="no-decision"; fi ;;
@@ -87,30 +168,135 @@ check() { # name expect number
   echo "$got"
 }
 
-RESULTS="$OUT/results.tsv"; printf "scenario\texpect\tgot\tresult\tseconds\n" > "$RESULTS"
-fails=0
-while IFS=$'\t' read -r -u 3 name number contact greeting before after expect _after_lead_ms; do
-  [[ -z "$name" || "$name" == \#* ]] && continue
-  [[ "$ONLY" != "  " && "$ONLY" != *" $name "* ]] && continue
-  log "scenario $name ($expect)"
-  [ "$contact" = yes ] && add_contact "$number"
+# Place the incoming call of a scenarios.tsv row and wait for the decision.
+# It sets S_NUMBER and S_EXPECT. The call stays up: the caller must cancel it (cancel_call).
+start_incoming() { # name
+  local row name contact greeting before after lead
+  row="$(awk -F'\t' -v n="$1" '$1 == n { print; exit }' "$HERE/scenarios.tsv")"
+  [ -n "$row" ] || { log "no scenario named $1"; return 1; }
+  IFS=$'\t' read -r name S_NUMBER contact greeting before after S_EXPECT lead <<< "$row"
+  [ "$contact" = yes ] && add_contact "$S_NUMBER"
   if [ "$greeting" = yes ]; then put_file "$FIX/greeting.wav" files/greeting.wav; else rm_file files/greeting.wav; fi
   for part in before after; do
     if [ -f "$FIX/$name.$part.pcm" ]; then put_file "$FIX/$name.$part.pcm" files/e2e/$part.pcm; else rm_file files/e2e/$part.pcm; fi
   done
   "$ADB" logcat -c </dev/null
-  t0=$SECONDS
-  "$ADB" emu gsm call "$number" >/dev/null </dev/null
-  case "$expect" in
+  "$ADB" emu gsm call "$S_NUMBER" >/dev/null </dev/null
+  case "$S_EXPECT" in
     ring|not-answered) wait_log "screening: (decision|stopped)" 15; sleep 3 ;;
     *) wait_log "screening: (decision|stopped)" 60; sleep 2 ;;
   esac
-  got=$(check "$name" "$expect" "$number")
-  [ "$got" = "$expect" ] && r=PASS || { r=FAIL; fails=$((fails + 1)); }
-  printf "%s\t%s\t%s\t%s\t%s\n" "$name" "$expect" "$got" "$r" "$((SECONDS - t0))" >> "$RESULTS"
-  log "  -> $r ($got)"
-  "$ADB" emu gsm cancel "$number" >/dev/null 2>&1 </dev/null; sleep 3
+}
+cancel_call() { # number
+  "$ADB" emu gsm cancel "$1" >/dev/null 2>&1 </dev/null
+  adbs input keyevent KEYCODE_HOME
+  sleep "$SETTLE"
+}
+
+RESULTS="$OUT/results.tsv"; printf "scenario\tkind\texpect\tgot\tresult\tseconds\n" > "$RESULTS"
+fails=0; ran=0
+record() { # name kind expect got start_seconds
+  local r=PASS
+  [ "$4" = "$3" ] || { r=FAIL; fails=$((fails + 1)); }
+  ran=$((ran + 1))
+  printf "%s\t%s\t%s\t%s\t%s\t%s\n" "$1" "$2" "$3" "$4" "$r" "$((SECONDS - $5))" >> "$RESULTS"
+  [ -f "$UIDUMP" ] && mv "$UIDUMP" "$OUT/$1.ui.xml"
+  log "  -> $r ($4)"
+}
+selected() { [[ "$ONLY" == "  " || "$ONLY" == *" $1 "* ]]; }
+
+# --- Rows of scenarios.tsv ---
+while IFS=$'\t' read -r -u 3 name number _contact _greeting _before _after expect _lead; do
+  [[ -z "$name" || "$name" == \#* ]] && continue
+  selected "$name" || continue
+  log "scenario $name ($expect)"
+  t0=$SECONDS
+  start_incoming "$name"
+  record "$name" incoming "$expect" "$(check "$name" "$expect" "$number")" $t0
+  cancel_call "$number"
 done 3< "$HERE/scenarios.tsv"
+
+# --- Rows of scenarios-ui.tsv. Each kind is one function that sets GOT. ---
+GOT=""
+
+# Open the dial pad with a number, tap the call button, find the outbound call, end it from the in-call screen.
+# An outgoing call is never screened: no answer, no greeting, no note.
+kind_dial_out() { # number
+  adbs input keyevent KEYCODE_HOME
+  "$ADB" logcat -c </dev/null
+  adbs am start -p $PKG -a android.intent.action.DIAL -d "tel:$1" >/dev/null
+  ui_wait 15 digits "$1" || { GOT="pad-no-number"; return; }
+  ui_tap dialpad_call_button 10 || { GOT="no-call-button"; return; }
+  gsm_wait present outbound 20 || { GOT="no-outbound-call"; return; }
+  ui_tap call_end 15 || { GOT="no-end-button"; return; }
+  gsm_wait gone outbound 15 || { GOT="call-not-ended"; return; }
+  "$ADB" logcat -d -s CallFilter:V </dev/null > "$OUT/dial_out.log"
+  grep -qE "screening: started|answer:|greeting: playing" "$OUT/dial_out.log" && { GOT="outgoing-screened"; return; }
+  rows_wait "$1" 15 || { GOT="no-log-row"; return; }
+  [ "$ROWS" = "$(printf 'outgoing\t')" ] || { GOT="bad-log-row($ROWS)"; return; }
+  GOT="outgoing-unscreened"
+}
+
+# Run the base scenario, check its own result, and keep the call up. It sets S_NUMBER or GOT.
+base_call() { # base
+  start_incoming "$1" || { GOT="no-base"; return 1; }
+  local got; got="$(check "$1" "$S_EXPECT" "$S_NUMBER")"
+  [ "$got" = "$S_EXPECT" ] || { GOT="base-$1:$got"; return 1; }
+}
+
+# After a pass: the in-call screen has the number and a hang-up button. Tap it: the call ends.
+kind_incall_pass() { # base
+  base_call "$1" || return
+  ui_wait 15 digits "$S_NUMBER" || { GOT="no-number-on-screen"; return; }
+  ui_tap call_end 10 || { GOT="no-hang-up-button"; return; }
+  gsm_wait gone inbound 15 || { GOT="call-not-ended"; return; }
+  GOT="call-ended"
+}
+
+# After a drop: one provider row with the note, and the call list shows the note.
+kind_calllog_note() { # base note
+  clear_call_log
+  base_call "$1" || return
+  rows_wait "$S_NUMBER" 20 || { GOT="no-log-row"; return; }
+  [ "$(printf '%s\n' "$ROWS" | grep -c .)" = 1 ] || { GOT="rows=$(printf '%s\n' "$ROWS" | grep -c .)"; return; }
+  [ "$ROWS" = "$(printf 'dropped_by_filter\t%s' "$2")" ] || { GOT="bad-log-row($ROWS)"; return; }
+  adbs am start -n $PKG/$MAIN_ACTIVITY -a android.intent.action.VIEW -t vnd.android.cursor.dir/calls >/dev/null
+  ui_wait 20 text "$2" || { GOT="note-not-on-screen"; return; }
+  GOT="note-listed"
+}
+
+# A contact calls and nobody answers: the call is missed and has no note.
+kind_missed_contact() { # base
+  clear_call_log
+  base_call "$1" || return
+  "$ADB" emu gsm cancel "$S_NUMBER" >/dev/null 2>&1 </dev/null
+  idle_wait 15 || { GOT="call-not-ended"; return; }
+  rows_wait "$S_NUMBER" 20 || { GOT="no-log-row"; return; }
+  [ "$ROWS" = "$(printf 'missed\t')" ] || { GOT="bad-log-row($ROWS)"; return; }
+  GOT="missed-no-note"
+}
+
+while IFS=$'\t' read -r -u 3 name kind number base expect arg; do
+  [[ -z "$name" || "$name" == \#* ]] && continue
+  selected "$name" || continue
+  log "scenario $name ($kind: $expect)"
+  t0=$SECONDS
+  rm -f "$UIDUMP"
+  case "$kind" in
+    dial_out) kind_dial_out "$number" ;;
+    incall_pass) kind_incall_pass "$base" ;;
+    calllog_note) kind_calllog_note "$base" "$arg" ;;
+    missed_contact) kind_missed_contact "$base" ;;
+    *) GOT="unknown-kind" ;;
+  esac
+  record "$name" "$kind" "$expect" "$GOT" $t0
+  target="$number"; [ "$target" = - ] && target="${S_NUMBER:-}"
+  [ -n "$target" ] && "$ADB" emu gsm cancel "$target" >/dev/null 2>&1 </dev/null
+  adbs input keyevent KEYCODE_HOME; sleep "$SETTLE"
+done 3< "$HERE/scenarios-ui.tsv"
+
 rm_file files/e2e/before.pcm; rm_file files/e2e/after.pcm
-echo; column -t -s $'\t' "$RESULTS"; echo "logs: $OUT"
+ui summary "$RESULTS" > "$OUT/summary.md"
+echo; column -t -s $'\t' "$RESULTS"; echo "summary: $OUT/summary.md"; echo "logs: $OUT"
+[ "$ran" -gt 0 ] || { echo "E2E: no row ran (check the scenario names)" >&2; exit 1; }
 exit $((fails > 0))

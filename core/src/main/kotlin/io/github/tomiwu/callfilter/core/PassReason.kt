@@ -16,4 +16,13 @@ sealed interface PassReason {
     data object NewNumber : PassReason {
         override val label: String = "new number"
     }
+
+    data object ClinicOrOffice : PassReason {
+        override val label: String = "clinic or office"
+    }
+
+    /** The class "other" after the ask: the caller stays unknown and the call passes. */
+    data object Other : PassReason {
+        override val label: String = "other"
+    }
 }

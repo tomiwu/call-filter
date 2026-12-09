@@ -23,6 +23,11 @@ sealed interface SalesCategory {
         override val noteLabel: String = "sales offer"
     }
 
+    data object BankFraud : SalesCategory {
+        override val label: String = "bank fraud"
+        override val noteLabel: String = "bank fraud"
+    }
+
     /** Obvious auto-dialer detected before the greeting wait finished. */
     data object AutoDialer : SalesCategory {
         override val label: String = "auto-dialer"

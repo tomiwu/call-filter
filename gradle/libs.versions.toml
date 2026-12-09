@@ -35,6 +35,7 @@ indicator-fast-scroll = { module = "org.fossify:IndicatorFastScroll", version.re
 autofit-text-view = { module = "me.grantland:autofittextview", version.ref = "autofit-text-view" }
 
 [plugins]
+android-library = { id = "com.android.library", version.ref = "agp" }
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }

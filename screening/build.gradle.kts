@@ -1,0 +1,74 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+plugins {
+    alias(libs.plugins.android.library)
+    jacoco
+}
+
+android {
+    namespace = "io.github.tomiwu.callfilter.screening"
+    compileSdk = 36
+
+    defaultConfig {
+        minSdk = 29
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError = true
+        warningsAsErrors = true
+        checkDependencies = true
+        // These checks change when a new tool version comes out. They make the gate unstable.
+        disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion", "OldTargetApi")
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
+        allWarningsAsErrors.set(true)
+    }
+}
+
+dependencies {
+    implementation(project(":core"))
+    implementation(libs.arrow.core)
+    implementation(libs.vosk.android)
+    testImplementation(platform(libs.junit.bom))
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly(libs.junit.platform.launcher)
+}
+
+jacoco {
+    toolVersion = libs.versions.jacoco.get()
+}
+
+tasks.withType<Test>().configureEach {
+    useJUnitPlatform()
+}
+
+// The CRAP gate reads screening/build/reports/jacoco/test/jacocoTestReport.xml, as for :core.
+val jacocoTestReport =
+    tasks.register<JacocoReport>("jacocoTestReport") {
+        dependsOn("testDebugUnitTest")
+        val debugClasses = layout.buildDirectory.dir("intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes")
+        classDirectories.setFrom(
+            fileTree(debugClasses) { exclude("**/R.class", "**/R$*.class", "**/BuildConfig.class") },
+        )
+        sourceDirectories.setFrom(layout.projectDirectory.dir("src/main/kotlin"))
+        executionData.setFrom(layout.buildDirectory.file("jacoco/testDebugUnitTest.exec"))
+        reports {
+            xml.required.set(true)
+            xml.outputLocation.set(layout.buildDirectory.file("reports/jacoco/test/jacocoTestReport.xml"))
+            html.required.set(false)
+            csv.required.set(false)
+        }
+    }
+
+tasks.withType<Test>().matching { it.name == "testDebugUnitTest" }.configureEach {
+    finalizedBy(jacocoTestReport)
+}

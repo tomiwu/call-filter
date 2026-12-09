@@ -120,6 +120,7 @@ Use a second phone. Keep the S9 screen on so you can watch the first runs.
 | Unknown + greeting | Call the S9 from a number that is **not** in contacts | The S9 answers, switches to the speaker at full call volume, and after about 2 s plays your greeting. The caller hears the greeting. Hold the second phone away from the S9 so it does not feed back. The ongoing screen shows the call. To take over, turn **Mute** off and **Speaker** off, then talk. |
 | Marketing drop | As an unknown caller, after the greeting, say a sales phrase in Polish (for example you sell insurance or a loan) | The S9 hangs up in silence. No Telegram message. |
 | Courier pass | As an unknown caller, after the greeting, say you are a courier with a parcel | The call stays up. A short Telegram message arrives on the **iPhone**. |
+| Call list notes | After the tests, open the **Recents** tab | Each screened call has a second line, for example `Unknown caller: courier (pass)` or `Unknown caller: finance offer (dropped)`. A dropped call shows once, not in the red missed-call colour. A contact call and an outgoing call have no note. The call details dialog shows the same note. |
 | No recording | After the tests, search the S9 for new WAV/PCM files from the call | There must be no call-audio file. The greeting file in the app directory is not a call recording. |
 
 ## 9. Read the log
@@ -131,6 +132,16 @@ adb logcat -s CallFilter:V
 ```
 
 A good unknown call shows this order: `call-added`, `greeting` (ready), `screening: started`, `answer`, `call-state: ACTIVE`, `route-speaker` (confirmed=true), `mic-timing` (open), `greeting: playing`, `greeting: finished`, `stt` (open), then `screening: decision`, `hang-up` or a Telegram step, then `call-removed`.
+
+Each screened call writes one more line when it leaves: `calllog: saved incoming <decision>`. The decision is `pass`, `dropped` or `not_screened`. The line has no number.
+
+A debug build can show the call list with its notes. The release build has no such provider:
+
+```bash
+adb shell content query --uri content://io.github.tomiwu.callfilter.debug.calllog/entries
+```
+
+Each row has `direction`, `number`, `started_at`, `duration` and `note`. The notes stay on the phone, in a database that Android does not back up (ADR 0003).
 
 Warnings to look for:
 

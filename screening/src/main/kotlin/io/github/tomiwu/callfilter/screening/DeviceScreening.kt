@@ -40,6 +40,8 @@ internal class DeviceScreeningDeps(
 
     override val contacts: ContactsPort by lazy { DeviceContactsPort(context) }
 
+    override val notes: NoteSaver by lazy { ScreeningNoteStore(context) }
+
     override fun filterEnabled(): Boolean = config.filterEnabled()
 
     override fun newGreeting(): CancellableGreeting = SpeakerGreetingPlayer(context)

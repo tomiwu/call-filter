@@ -10,6 +10,7 @@ import io.github.tomiwu.callfilter.core.CallDecision
 import io.github.tomiwu.callfilter.core.CallFilterError
 import io.github.tomiwu.callfilter.core.ContactsPort
 import io.github.tomiwu.callfilter.core.PhoneNumber
+import io.github.tomiwu.callfilter.core.StoredNote
 import java.util.concurrent.AbstractExecutorService
 import java.util.concurrent.TimeUnit
 
@@ -47,10 +48,13 @@ internal class FakeRegistrar : CallCallbackRegistrar {
     }
 }
 
+internal const val FAKE_CALL_START_MS = 1_700_000_000_000L
+
 internal class FakeCall(
     override val direction: Int = Call.Details.DIRECTION_INCOMING,
     override val handle: String? = "+48111000001",
     override var state: Int = Call.STATE_RINGING,
+    override val startedAtMs: Long = FAKE_CALL_START_MS,
 ) : ScreenedCall {
     val reports = mutableListOf<Pair<ScreeningState, String>>()
     val fakeRegistrar = FakeRegistrar()
@@ -150,11 +154,23 @@ internal class FakeDeps(
     private val filterOn: Boolean = true,
     private val greetingCheck: Either<CallFilterError, Unit> = Unit.right(),
     var result: () -> Either<CallFilterError, CallDecision> = { CallDecision.Ring.right() },
+    private val saveFails: Boolean = false,
 ) : ScreeningDeps {
     private val numbers = contactNumbers.map { PhoneNumber(it) }.toSet()
     val sessions = mutableListOf<FakeSession>()
     val controls = mutableListOf<FakeControl>()
     val routes = mutableListOf<Int>()
+    val saved = mutableListOf<StoredNote>()
+
+    override val notes: NoteSaver =
+        NoteSaver { stored ->
+            if (saveFails) {
+                CallFilterError.Unexpected("note save", "disk full").left()
+            } else {
+                saved.add(stored)
+                Unit.right()
+            }
+        }
 
     override val contacts: ContactsPort = ContactsPort { number -> number in numbers }
 

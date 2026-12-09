@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application>
+        <!--
+            Debug builds only. The test harness reads the call list with:
+            adb shell content query, with the URI content://io.github.tomiwu.callfilter.debug.calllog/entries
+            The provider is read-only. It is exported so the adb shell can read it. A release build has no such file.
+        -->
+        <provider
+            android:name="io.github.tomiwu.callfilter.screening.CallLogDebugProvider"
+            android:authorities="io.github.tomiwu.callfilter.debug.calllog"
+            android:exported="true"
+            tools:ignore="ExportedContentProvider" />
+    </application>
+</manifest>

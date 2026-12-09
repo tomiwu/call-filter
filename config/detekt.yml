@@ -20,10 +20,9 @@ call-filter:
     active: true
   NoTryOutsideAllowList:
     active: true
-    # Allow try/catch only here (plus app/src/main edges enforced by path globs).
+    # Allow try/catch only here.
     tryAllowList:
       - '**/core/**/Eithers.kt'
-      - '**/app/src/main/**'
       # Declared edge files of :screening. Each one wraps one platform call that throws.
       - '**/screening/src/main/**/audio/VoskModelLoader.kt'
       - '**/screening/src/main/**/telegram/TelegramBotNotifier.kt'
@@ -64,11 +63,11 @@ potential-bugs:
     excludes: ['**/test/**']
 
 style:
-  # Standard 2.4: no thrown exceptions in main code (app edge excluded by custom NoThrow).
+  # Standard 2.4: no thrown exceptions in main code (custom NoThrow checks the same rule).
   ThrowsCount:
     active: true
     max: 0
-    excludes: ['**/test/**', '**/app/src/main/**']
+    excludes: ['**/test/**']
   # Standard 2.3: no bare return. Expression bodies and when/fold do the work.
   ReturnCount:
     active: true
@@ -93,10 +92,8 @@ style:
         value: 'kotlin.TODO'
       - reason: 'Standard 3.2: println only at the app edge (SideEffectsAtEdge).'
         value: 'kotlin.io.println'
-        excludes: ['**/app/src/main/**']
       - reason: 'Standard 3.2: print only at the app edge (SideEffectsAtEdge).'
         value: 'kotlin.io.print'
-        excludes: ['**/app/src/main/**']
       - reason: 'Standard 3.2: side effects only at the edge.'
         value: 'kotlin.system.exitProcess'
   ForbiddenImport:

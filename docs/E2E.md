@@ -17,6 +17,25 @@ The harness simulates incoming calls on an Android emulator and checks what Call
 
 The emulator gives an app **no microphone audio during a call**. We measured it: the capture is "not silenced" by the audio policy, but every sample is zero. Audio injected with the emulator gRPC `injectAudio` also does not reach the guest (on macOS, emulator 37.3.10). So the caller audio comes from a **debug-only seam**: before a call, the harness copies raw PCM to `files/e2e/before.pcm` (heard from the answer) and `files/e2e/after.pcm` (heard after the greeting). A release build never reads these files. The real microphone path can only be checked on the phone (issue #15).
 
+## Known: full-scale bursts in the in-call capture (issue #77)
+
+Symptom (issue #72, Mac, BlackHole 2ch as the host input, digital silence): the capture of an emulated call shows reads with peak 32767 or 32768 and one-letter Vosk transcripts such as `p` or `b`. An idle probe outside a call gives only zeros.
+
+Status: **cause not proved.** The sandbox that made this change has no emulator and no BlackHole, so no run could be measured here. What is known:
+
+- `SharedMicrophone.restart()` (stop, then start the capture) is **gone** since #82. The current build has no `restart()` and no second capture start. The #72 runs that showed the bursts were made before #82, so they still had it. A run of the current build is the "build with no restart()" test. It has not been done yet.
+- Looping of the greeting is not likely on the path we use: the harness plays audio into BlackHole only, and the emulator has no audio output into BlackHole. A looped greeting would also not give exactly 32767 or 32768.
+- A level of exactly 32767 or 32768 in a read points to a driver or route glitch (a buffer that was not filled, or a stream restart) and not to speech. Android invalidates the capture record at the answer and at the route change, and it restores the record by itself (see `MicrophonePump`).
+
+Since #77 `CaptureStats` logs the first full-scale read once, with its read number, and adds `fullScaleReads` and `firstFullScaleRead` to the summary line (tags `stt` and `mic-timing`). Use it like this:
+
+1. Build the current debug APK and run one scenario with a silent caller (`silent_caller`) in real-mic mode, with BlackHole as the only input and no audio output.
+2. Read the `full-scale read #N` warning and the `closed after ... ms` line in the log. Compare read #N with the log lines `mic-ready`, `answer`, `route-speaker` and `greeting`. Each read is 100 ms, and each tag (`stt`, `mic-timing`) counts its own reads from its own start.
+3. If `fullScaleReads=0` in several runs, the bursts came from `restart()` and #77 is fixed by #82. Write this here.
+4. If bursts remain, repeat the run with the greeting muted (set the guest volume to zero before the call; a call without a greeting is not answered, so do not remove the greeting). If the bursts go away, the emulator loops the greeting back. If they stay, they come from the answer or the route change. Write the result here.
+
+Do not hide the bursts in the classifier or the scenario checks until the cause is known. A transcript that comes from a burst is wrong input.
+
 ## Set up a host (once)
 
 1. Android command-line tools in `~/Android/sdk`, then: `sdkmanager "platform-tools" "emulator" "system-images;android-36;default;x86_64"` (AOSP image, no Google Play, like the S9).

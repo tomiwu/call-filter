@@ -34,4 +34,26 @@ class CaptureStatsTest {
 
         assertEquals(false, stats.silencedByPlatform())
     }
+
+    @Test
+    fun `a full-scale read warns once with its read number and the summary counts it`() {
+        val messages = mutableListOf<String>()
+        val stats = CaptureStats("test") { _, message -> messages.add(message) }
+        repeat(3) { stats.add(ShortArray(4), 4) }
+        stats.add(shortArrayOf(0, Short.MIN_VALUE, 5, 0), 4)
+        stats.add(shortArrayOf(Short.MAX_VALUE, 0, 0, 0), 4)
+
+        assertEquals(1, messages.size)
+        assertEquals(true, messages.single().contains("read #4"))
+        assertEquals("reads=5 zeroReads=3 peak=32768 fullScaleReads=2 firstFullScaleRead=4", stats.summary())
+    }
+
+    @Test
+    fun `samples after the count are not part of the level`() {
+        val stats = CaptureStats("test", warn)
+        stats.add(shortArrayOf(10, Short.MIN_VALUE), 1)
+
+        assertEquals("reads=1 zeroReads=0 peak=10", stats.summary())
+        assertEquals(emptyList<String>(), warnings)
+    }
 }

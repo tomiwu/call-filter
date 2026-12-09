@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 python3 -m unittest discover --start-directory scripts --pattern "test_*.py"
 if [[ "${SKIP_ANDROID:-0}" == "1" ]]; then
-  ./gradlew --no-daemon :core:test :detekt-rules:test
+  ./gradlew --no-daemon :core:test :screening:test :detekt-rules:test
 else
   ./gradlew --no-daemon test
 fi

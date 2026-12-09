@@ -57,6 +57,7 @@ kotlin {
 
 dependencies {
     implementation(project(":core"))
+    implementation(project(":screening"))
     implementation(libs.arrow.core)
     implementation(libs.androidx.annotation)
     implementation(libs.vosk.android)

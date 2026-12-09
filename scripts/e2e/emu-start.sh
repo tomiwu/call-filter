@@ -1,6 +1,7 @@
 #!/bin/bash
 # Cold-boot a headless emulator for the E2E harness (see docs/E2E.md).
 # Usage: scripts/e2e/emu-start.sh [AVD_NAME]   (default: callfilter36)
+# Then run scripts/e2e/run.sh: it installs the :phone debug APK.
 # Needs ANDROID_HOME (default ~/Android/sdk) with emulator, platform-tools, and
 # system-images;android-36;default;x86_64. Host audio is off: the app gets the caller audio from the debug PCM seam.
 set -u

@@ -2,20 +2,25 @@
 
 Language: English, ASD-STE100.
 
-The harness simulates incoming calls on an Android emulator and checks what Call Filter does. It needs no phone and no person.
+The harness simulates calls on an Android emulator and checks what the `:phone` app (Call Filter, a Fossify Phone fork) does. It needs no phone and no person. The app under test is the debug build, application ID `io.github.tomiwu.callfilter.debug`.
 
 ## What it tests
 
 - Telecom: the app is the default Phone app and gets a real incoming call (`adb emu gsm call`).
-- Contacts: a saved contact rings and is not answered.
+- Contacts: a saved contact rings and is not answered (log line `screening: decision Ring`, call state ringing).
 - Greeting: no greeting → the call is not answered. With a greeting → the app answers, routes to the speaker, plays it.
 - Speech: the offline Vosk model hears invented Polish caller lines and the classifier drops or passes the call.
-- Ringtone: a contact call starts the app ringer. Scenario `screened_silent` checks that a screened call starts no ringer and has no active ringtone player after the filter answers (`dumpsys audio`). That is the harness substitute for gRPC output capture, which this host cannot use (see below).
+- Ringtone: scenario `screened_silent` checks that a screened call has no active ringtone player after the filter answers (`dumpsys audio`). That is the harness substitute for gRPC output capture, which this host cannot use (see below). The harness does not prove that a contact call makes a sound: the ring of a contact call is the Fossify notification, and the emulator has no audio output here.
 - Telecom actions: hang-up for a drop, the call stays up for a pass.
+- Dial pad: the `DIAL` intent opens the dial pad with the number, the call button places a call, and the in-call screen ends it. An outgoing call is never screened.
+- In-call screen: after a pass, the screen shows the number and a hang-up button.
+- Call list: the call list has the screening note of a dropped call, and the debug provider has the same row. A missed contact call has no note.
 
 ## What it does not test
 
 The emulator gives an app **no microphone audio during a call**. We measured it: the capture is "not silenced" by the audio policy, but every sample is zero. Audio injected with the emulator gRPC `injectAudio` also does not reach the guest (on macOS, emulator 37.3.10). So the caller audio comes from a **debug-only seam**: before a call, the harness copies raw PCM to `files/e2e/before.pcm` (heard from the answer) and `files/e2e/after.pcm` (heard after the greeting). A release build never reads these files. The real microphone path can only be checked on the phone (issue #15).
+
+The emulator also cannot test: how a caller hears the greeting (no audio output is captured), the real Polish voice of a caller, VoLTE or IMS on a real network, the real SIM and the carrier call log, the lock screen with a full-screen call notification, and the Telegram message (the harness does not check it). The harness taps the screen with `adb input` and reads it with `uiautomator dump`. It does not test touch gestures such as the swipe on the incoming-call screen.
 
 ## Known: full-scale bursts in the in-call capture (issue #77)
 
@@ -46,15 +51,66 @@ Do not hide the bursts in the classifier or the scenario checks until the cause 
 ## Run
 
 ```bash
+./gradlew :phone:assembleDebug               # debug APK with the Vosk model: phone/build/outputs/apk/debug/*.apk
 scripts/e2e/emu-start.sh                     # cold boot, about 30-60 s
-scripts/e2e/run.sh path/to/app-debug.apk     # all scenarios; or add scenario names
+scripts/e2e/run.sh                           # install that APK, run all rows
+scripts/e2e/run.sh path/to/phone-debug.apk   # a given APK
+scripts/e2e/run.sh courier dial_out          # only these rows (names from the two TSV files)
 ```
 
-The APK must be a **debug** build with the Vosk model (`python3 scripts/vosk_model.py`, then `./gradlew :app:assembleDebug`). The script makes the fixtures on the first run (`scripts/e2e/fixtures/`, not in git), sets the default Phone app role, turns on the accessibility service, adds the test contact, and prints one row per scenario. Logs per scenario go to `scripts/e2e/out/<time>/`.
+The APK must be a **debug** build with the Vosk model (`python3 scripts/vosk_model.py` first). The model is in `app/src/main/assets`, and `:phone` takes it from there until the cut-over (#50). `E2E_SKIP_INSTALL=1` skips the install and uses the app that is on the emulator.
+
+`run.sh` makes the fixtures on the first run (`scripts/e2e/fixtures/`, not in git), installs the APK with all permissions granted, marks the first-run help screen as shown, sets the default Phone app role, turns on the accessibility service (`io.github.tomiwu.callfilter.app.dialer.CallAudioAccessibilityService`, in `:screening`), and adds the test contact. It stops with exit code 1 if the install fails or the app does not get the role.
+
+Output goes to `scripts/e2e/out/<time>/`:
+
+- `summary.md`: one Markdown table with one row per scenario (scenario, kind, expected, got, result, seconds) and a total line. The bot posts this file.
+- `results.tsv`: the same rows as tab-separated text.
+- `<scenario>.log`: the `CallFilter` log of one incoming row. `<scenario>.ui.xml`: the last screen dump of a UI row.
+
+The exit code is 1 when any row fails, when no row runs (for example a wrong name), or when the setup fails. It is 2 when the target is not one emulator.
 
 ## Scenarios
 
-`scripts/e2e/scenarios.tsv`: name, invented number, contact yes/no, greeting yes/no, caller line before and after the greeting, expected result (`ring`, `not-answered`, `drop`, `pass`, `silent`). Add a row to add a scenario.
+Two files hold the rows. A row runs its own calls, so the order of rows does not matter, and `run.sh` can run one row alone.
+
+### `scenarios.tsv`: incoming calls
+
+Columns: name, invented number, contact yes/no, greeting yes/no, caller line before the greeting, caller line after it, expected result (`ring`, `not-answered`, `drop`, `pass`, `silent`, `pass-word`), and an optional lead of silence in ms before the "after" line. All 10 rows keep the expected results that they had before the move to `:phone`.
+
+| Row | Expected | Meaning |
+| --- | --- | --- |
+| `contact_rings` | `ring` | A contact. The engine does not take the call, it is not answered, the state is ringing. |
+| `no_greeting` | `not-answered` | No greeting is imported: the call is not answered. |
+| `silent_caller` | `drop` | The caller says nothing: the filter hangs up. |
+| `sales_finance`, `sales_insurance` | `drop` | A sales line: the filter hangs up. |
+| `courier`, `new_number` | `pass` | A courier, or a person who says that the number is new: the call stays up. |
+| `robocall_first` | `drop` | A robocall line before the greeting. |
+| `screened_silent` | `silent` | The filter answers and no ringtone player is active. |
+| `early_first_word` | `pass-word` | The first word comes early and is heard. |
+
+### `scenarios-ui.tsv`: dial pad, in-call screen, call list
+
+Columns: name, kind, number, base, expected result, arg. A `-` means "not used". `base` is a row of `scenarios.tsv` that the harness runs first, with its own check. If the base row fails, the UI row fails with `base-<name>:<got>`.
+
+The helper `scripts/e2e/ui.py` finds a view by the end of its resource id (`:id/call_end`) in a `uiautomator dump`, and `run.sh` taps its center with `adb shell input tap`. The helper also reads the rows of the debug provider.
+
+| Row | Kind | What it does | Expected result |
+| --- | --- | --- | --- |
+| `dial_out` | `dial_out` | The harness clears the call log. `am start -a android.intent.action.DIAL -d tel:+48111000009`: the dial pad shows the number. Tap `dialpad_call_button`. `adb emu gsm list` shows an outbound call. Tap `call_end` on the in-call screen: the call is gone. The log has no `screening: started`, no `answer:` and no greeting. The provider row is `outgoing` with no note. | `outgoing-unscreened` |
+| `incall_pass` | `incall_pass` | Base `courier` (pass). The in-call screen shows the number. Tap `call_end`: the call ends. | `call-ended` |
+| `calllog_note` | `calllog_note` | The harness clears the call log. Base `sales_finance` (drop). The provider has exactly one row for the number: direction `dropped_by_filter`, note `Unknown caller: finance offer (dropped)`. The call list screen (`VIEW` of `vnd.android.cursor.dir/calls`) shows that text. | `note-listed` |
+| `missed_contact` | `missed_contact` | The harness clears the call log. Base `contact_rings`. The caller hangs up and nobody answered. The provider has one row: direction `missed`, empty note. | `missed-no-note` |
+
+Failure results name the step that failed, for example `pad-no-number`, `no-call-button`, `no-outbound-call`, `no-end-button`, `call-not-ended`, `no-number-on-screen`, `no-log-row`, `rows=<n>`, `bad-log-row(<direction>	<note>)`, `note-not-on-screen`.
+
+The debug provider is `content://io.github.tomiwu.callfilter.debug.calllog/entries` (columns `direction`, `number`, `started_at`, `duration`, `note`). A release build has no such provider.
+
+To add a row, add a line to a TSV file. A new kind of UI row needs one `kind_<name>` function in `run.sh` that sets `GOT`.
+
+### Status of the checks
+
+The script logic (UI rows, summary, exit codes, target refusal) has tests with a fake `adb` (`scripts/test_e2e_run.py`), and the parsing of dumps and provider rows has tests in `scripts/test_e2e_ui.py`. Both run in CI. The sandbox that wrote the UI rows had no emulator and no KVM, so the rows were **not yet run on a real emulator**. The first run on the Mac emulator must confirm the exact `adb emu gsm list` text, the `content delete` of the call log, and the resource ids on the screens. Write the result here.
 
 ## Real microphone path on a Mac (BlackHole)
 
@@ -66,7 +122,7 @@ The emulator reads the **current default input of the Mac** as its microphone. T
 
 ```bash
 scripts/e2e/mic/install-blackhole.sh                          # once
-ANDROID_SERIAL=emulator-5554 scripts/e2e/mic/blackhole-run.sh scripts/e2e/run.sh app-debug.apk silent_caller
+ANDROID_SERIAL=emulator-5554 scripts/e2e/mic/blackhole-run.sh scripts/e2e/run.sh phone-debug.apk silent_caller
 ```
 
 Start the emulator with host audio input on (not with `QEMU_AUDIO_DRV=none`, which `emu-start.sh` sets for the PCM-seam runs). Put no `before.pcm` or `after.pcm` in `files/e2e/` for a real-microphone run.

@@ -8,8 +8,8 @@ sys.path.insert(0, os.path.dirname(__file__))
 import privacy_guard  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-MANIFEST = REPO_ROOT / "app/src/main/AndroidManifest.xml"
-DATA_RULES = REPO_ROOT / "app/src/main/res/xml/data_extraction_rules.xml"
+MANIFEST = REPO_ROOT / "phone/src/main/AndroidManifest.xml"
+DATA_RULES = REPO_ROOT / "screening/src/main/res/xml/data_extraction_rules.xml"
 
 
 class ManifestBackupTest(unittest.TestCase):

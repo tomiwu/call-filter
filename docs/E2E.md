@@ -58,7 +58,7 @@ scripts/e2e/run.sh path/to/phone-debug.apk   # a given APK
 scripts/e2e/run.sh courier dial_out          # only these rows (names from the two TSV files)
 ```
 
-The APK must be a **debug** build with the Vosk model (`python3 scripts/vosk_model.py` first). The model is in `app/src/main/assets`, and `:phone` takes it from there until the cut-over (#50). `E2E_SKIP_INSTALL=1` skips the install and uses the app that is on the emulator.
+The APK must be a **debug** build with the Vosk model (`python3 scripts/vosk_model.py` first). The model is in `phone/src/main/assets` (git-ignored), and `:phone` packages it from there. `E2E_SKIP_INSTALL=1` skips the install and uses the app that is on the emulator.
 
 `run.sh` makes the fixtures on the first run (`scripts/e2e/fixtures/`, not in git), installs the APK with all permissions granted, marks the first-run help screen as shown, sets the default Phone app role, turns on the accessibility service (`io.github.tomiwu.callfilter.app.dialer.CallAudioAccessibilityService`, in `:screening`), and adds the test contact. It stops with exit code 1 if the install fails or the app does not get the role.
 

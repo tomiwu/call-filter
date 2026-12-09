@@ -10,7 +10,7 @@ Each rule has one reason. Adapted from [tomiwu/crap4s docs/CODING_STANDARDS.md](
 3. **Model the domain with data classes and sealed types**, not with raw `String` or `Int`. Reason: names in code show the domain, and the compiler finds mix-ups.
 4. **Use an interface only where there are two or more real implementations, or a test double is necessary.** Reason: abstraction has a cost.
 5. **Inject dependencies through constructor or function parameters.** No DI framework. Reason: plain parameters keep tests simple.
-6. **Keep side effects at the edges.** Only `:app` edge types touch Android APIs, files, network, and logs. `:core` is pure. Reason: pure code needs no device to test.
+6. **Keep side effects at the edges.** Only the edge types of `:screening` touch Android APIs, files, network, and logs. `:core` is pure. Reason: pure code needs no device to test.
 7. **Write a unit test for each business rule** without the device where possible. Reason: small tests find the exact failure.
 
 ## 2. Kotlin and Arrow
@@ -21,10 +21,10 @@ Each rule has one reason. Adapted from [tomiwu/crap4s docs/CODING_STANDARDS.md](
 11. **Report errors as values** (`Either<CallFilterError, A>` or Raise). No exception may escape from core. Reason: errors stay visible in types.
 12. **Use immutable collections.** Reason: no shared mutable state.
 13. **Keep the CRAP score of every unit below 4.** Formula: `CRAP = cc² × (1 − cov)³ + cc`. Reason: same gate as crap4s (stricter than the generic threshold of 6).
-14. **Wire implementations only at the edge** (`CallFilterApplication`, dialer service, test fakes). Core asks for ports through parameters. Reason: one place picks the implementations.
+14. **Wire implementations only at the edge** (`CallFilterApplication` in `phone/`, `ScreeningHost` in `:screening`, test fakes). Core asks for ports through parameters. Reason: one place picks the implementations.
 15. **Do not write a pass-through function** whose body only calls another function with the same parameters. Inline it. Reason: the name adds no logic.
 16. **No exception may escape.** Do not write `throw` in main code. Do not write `try` outside the allow list (`core/.../Eithers.kt` and declared edge files). Wrap each call that can throw with `catching`. Do not use `error`, `require`, `check`, `TODO`, or `!!`. Reason: a failure is then a value.
-17. **Do side effects only at the edge.** Log, network, audio, contacts, dialer, files, and `var` are allowed only under `app/` edge packages and the allow list. Reason: pure code needs no files and no device to test.
+17. **Do side effects only at the edge.** Log, network, audio, contacts, dialer, files, and `var` are allowed only in `:screening` edge code and the allow list. Reason: pure code needs no files and no device to test.
 18. **Keep one last-resort guard, in `CallFilterApplication` only.** It logs the exception class name only (never a message that can hold a number), then defers to the previous handler. Reason: one place for an unexpected failure.
 19. **Do not hide a violation.** Do not widen detekt excludes to pass CI. Change the code. Reason: a long allow list removes the protection of the rules.
 20. **Privacy rules are coding rules.** Do not import `MediaRecorder`. Do not write call audio. Do not put real numbers or tokens in tests or logs. Reason: public repository and owner hard rule.
@@ -57,12 +57,12 @@ Custom detekt plugin (`:detekt-rules`, wired in `scripts/ci/lint.sh`):
 
 - `NoVarInCore` — no `var` under `core/src/main`.
 - `NoNullLiteralInCore` — no `null` literal under `core/src/main`.
-- `NoThrow` — no `throw` outside `app/src/main`.
-- `NoBareReturn` — no bare `return` outside `app/src/main` (lambdas excluded).
-- `NoTryOutsideAllowList` — `try` only on paths in `config/detekt.yml` → `call-filter>NoTryOutsideAllowList>tryAllowList` (`**/core/**/Eithers.kt`, `**/app/src/main/**`).
-- `SideEffectsAtEdge` — no `android.*`, `java.io.*`, `java.net.*` imports and no `print`/`println` outside `app/src/main`.
+- `NoThrow` — no `throw` in main code of our modules.
+- `NoBareReturn` — no bare `return` in main code of our modules (lambdas excluded).
+- `NoTryOutsideAllowList` — `try` only on paths in `config/detekt.yml` → `call-filter>NoTryOutsideAllowList>tryAllowList` (`**/core/**/Eithers.kt` and the declared edge files of `:screening`).
+- `SideEffectsAtEdge` — no `android.*`, `java.io.*`, `java.net.*` imports and no `print`/`println` outside `:screening`.
 
-detekt scans `core/src`, `screening/src` (when the module exists) and `app/src`. It does not scan `phone/`.
+detekt scans `core/src` and `screening/src`. It does not scan `phone/`.
 
 CI also runs detekt on `lint-gate-fixture/` (intentional `var` in core) and fails the `lint` job if that scan passes.
 
@@ -78,10 +78,10 @@ CI also runs detekt on `lint-gate-fixture/` (intentional `var` in core) and fail
 On each pull request and on `main`, GitHub Actions runs:
 
 1. `format` — ktlint check
-2. `lint` — detekt + Android lint (`:app`, `:phone`), `scripts/ci/gates-scope-test.sh`, `scripts/ci/patches-check.sh`
-3. `build` — `:app:assembleDebug`
+2. `lint` — detekt + Android lint (`:screening`, `:phone`), `scripts/ci/gates-scope-test.sh`, `scripts/ci/patches-check.sh`
+3. `build` — `:phone:assembleDebug`, `:phone:assembleRelease`
 4. `test` — JUnit + script unit tests
-5. `crap` — JaCoCo on `:core` (and `:screening` when it exists), then `scripts/crap_gate.py --threshold 4`
+5. `crap` — JaCoCo on `:core` and `:screening`, then `scripts/crap_gate.py --threshold 4`
 
 No "skip if missing" steps. CI uses in-memory fakes only.
 

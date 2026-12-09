@@ -27,7 +27,7 @@ These changes are part of the import. They are not patches.
   The two bool values of the `foss` flavor are in `src/main/res/values/bools.xml`.
 - Name: `app_launcher_name` and `app_name` are "Call Filter" (in `values` and in `values-pl`).
 - Icon: `drawable/ic_launcher_foreground.xml` and `drawable/ic_launcher_monochrome.xml` use the handset
-  of the icon of `:app`.
+  of the icon of the old `:app` module (removed in #50).
 - Build: `build.gradle.kts` is ours. The `namespace` stays `org.fossify.phone`.
   The `applicationId` is `io.github.tomiwu.callfilter` (`.debug` suffix for debug).
   The root `gradle.properties` has `android.enableJetifier=true` and `android.nonTransitiveRClass=false`, as upstream.

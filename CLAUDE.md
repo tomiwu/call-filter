@@ -20,8 +20,8 @@ Read and follow `docs/CODING_STANDARDS.md`. Short form:
 
 - Typed errors with Arrow `Either` / Raise. No escaping exceptions.
 - No `!!`, no null in core, no `var`, no bare `return` in core.
-- Side effects only at the edges (`app/`).
-- One last-resort guard in `CallFilterApplication`.
+- Side effects only at the edges (`screening/` and `phone/`).
+- One last-resort guard in `CallFilterApplication` (`phone/`).
 - CRAP of every unit < 4 (`cc² × (1 − cov)³ + cc`).
 - No call audio on disk. No real numbers, contacts, or tokens in the repo.
 

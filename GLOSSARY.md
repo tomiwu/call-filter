@@ -2,11 +2,14 @@
 
 | Term | Meaning |
 | --- | --- |
-| Call filter | The Android app in this repository. It is the default dialer and screens unknown callers. |
+| Call filter | The Android app in this repository. It is a fork of Fossify Phone (module `:phone`, the only app). It is the default phone app and screens unknown callers. |
 | Contact | A number that is in the device contacts. Contacts always ring. The app never screens them. |
 | Unknown caller | A number that is not in the device contacts. |
 | ROLE_DIALER | The Android role of the default phone app. The filter holds this role. |
-| InCallService | The Android service that controls an active call. The filter implements it. |
+| `:phone` | The Gradle module of the Android application (the Fossify Phone fork in `phone/`). |
+| `:screening` | The Gradle module of our screening engine (Android library). |
+| Restricted settings | An Android 13+ block: an app that is installed from a file cannot turn on an accessibility service until the user taps "Allow restricted settings" in the app info. |
+| InCallService | The Android service that controls an active call. In the fork it is `CallService` in `:phone`. It hands each call to `ScreeningHost` first. |
 | Auto-answer | The filter answers an unknown call with `Call.answer()` after a short delay. |
 | Greeting | A short WAV that Tomasz records in his own voice. The app plays it. It is not AI speech. |
 | Acoustic path | The greeting goes through the speaker. The mic listens. The app does not inject audio into the telephony uplink in the first version. |

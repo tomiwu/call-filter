@@ -1,4 +1,4 @@
-"""Fetches the pinned Vosk Polish model into app/src/main/assets. CI never runs the download.
+"""Fetches the pinned Vosk Polish model into phone/src/main/assets. CI never runs the download.
 
 Usage: python3 -I scripts/vosk_model.py [--dest DIR]
 The model zip is checked against a pinned SHA-256 before anything is unpacked.
@@ -19,7 +19,7 @@ from pathlib import Path
 MODEL_NAME = "vosk-model-small-pl-0.22"
 MODEL_URL = f"https://alphacephei.com/vosk/models/{MODEL_NAME}.zip"
 MODEL_SHA256 = "c4cd16498ea544f446f9e9a55cbd602b71cfe5a2b6f2b0834d81e1b6fce15f0d"
-DEFAULT_DEST = Path(__file__).resolve().parents[1] / "app/src/main/assets"
+DEFAULT_DEST = Path(__file__).resolve().parents[1] / "phone/src/main/assets"
 # vosk-android StorageService copies an asset directory only when it has a "uuid" file.
 UUID_FILE = "uuid"
 

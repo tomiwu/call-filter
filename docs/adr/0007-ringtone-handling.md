@@ -26,10 +26,10 @@ The `InCallService` declares `android.telecom.IN_CALL_SERVICE_RINGING` (`Telecom
 
 ## Decision
 
-- The `CallFilterInCallService` manifest entry sets `android.telecom.IN_CALL_SERVICE_RINGING` to `true`. The app holds the `VIBRATE` permission.
+- The in-call service manifest entry sets `android.telecom.IN_CALL_SERVICE_RINGING` to `true`. The app holds the `VIBRATE` permission.
 - `:core` decides. `ringDecision(number, contacts, greeting)` gives `Ring` for a contact and for an unknown caller when no greeting can play (the filter then does not answer). It gives `Silent` for an unknown caller that the filter will screen.
 - `ringOutput(decision, ringerMode)` maps the decision and the ringer switch of the phone to sound and vibration. `Silent` gives nothing. `Ring` gives sound and vibration in Normal mode, vibration only in Vibrate mode, and nothing in Silent mode.
-- `IncomingRinger` (`:app`, edge) plays the default ringtone with `USAGE_NOTIFICATION_RINGTONE` and the vibration. It stops when the call leaves the ringing state (answer, decline, hang-up) and when the service ends. An invalid dial handle rings, because the filter does not screen the call.
+- The ringer edge plays the default ringtone with `USAGE_NOTIFICATION_RINGTONE` and the vibration. It stops when the call leaves the ringing state (answer, decline, hang-up) and when the service ends. An invalid dial handle rings, because the filter does not screen the call.
 - The filter answers an unknown call at once, so a screened call never rings. When a ring delay before the answer ships (issue #53), the ringer will start for the delay only if the product wants it. The decision function stays the same. The ringer already stops on the state change to active.
 
 ## Consequences
@@ -37,3 +37,7 @@ The `InCallService` declares `android.telecom.IN_CALL_SERVICE_RINGING` (`Telecom
 - If the app crashes before it rings, a contact call is silent. The last-resort guard logs it. This risk comes with every dialer that handles ringing.
 - Do-not-disturb and the ringer switch are the job of the app now. The first version follows the ringer switch only. Do-not-disturb filters are a later issue.
 - E2E: the scenario `screened_silent` checks that the app starts no ringer and that no ringtone player is active after the filter answers. The scenario `contact_rings` checks that the ringer starts for a contact.
+
+## Amendment (issue #50, cut-over)
+
+The old `:app` module is removed. Its `InCallService`, its ringer and the pure ring policy in `:core` (`ringDecision`, `ringOutput`) went with it. The application is now `:phone` (the Fossify Phone fork, ADR 0006). Its `CallService` hands each call to `ScreeningHost` first, and a call that the filter does not take is handled by the Fossify code. Read the text above as the record of the decision that the old app used.

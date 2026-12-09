@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs detekt on our code only: core, screening (when it exists) and app. phone/ is upstream code and is not scanned.
+# Runs detekt on our code only: core and screening. phone/ is upstream code and is not scanned.
 # With one argument it scans that input instead (comma-separated paths). lint.sh uses it for the gate fixture.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -21,7 +21,7 @@ if [[ $# -ge 1 ]]; then
   exit 0
 fi
 inputs=()
-for module in core screening app; do
+for module in core screening; do
   if [[ -d "$module/src" ]]; then
     inputs+=("$module/src")
   fi

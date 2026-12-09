@@ -59,8 +59,7 @@ The app still holds `ROLE_DIALER`, still implements `InCallService`, and still a
 | --- | --- | --- | --- |
 | `:core` | Pure Kotlin, Arrow | MIT | Unchanged. Classifier, state machine, typed errors. |
 | `:screening` | Android library (new) | MIT | Our screening engine: greeting player, Vosk, mic capture, Telegram edge (off by default), contacts port, call decision, note store. Fully gated. |
-| `:phone` | Android application | GPL-3.0 | The Fossify Phone code in `phone/`. |
-| `:app` | Android application | MIT | Old app. It stays until the cut-over issue removes it. |
+| `:phone` | Android application | GPL-3.0 | The Fossify Phone code in `phone/`. It is the only application. The old `:app` was removed in issue #50. |
 
 Rules for `:phone`:
 

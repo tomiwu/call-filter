@@ -7,7 +7,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
-// Telegram settings come from the environment or from the gitignored local.properties, as in :app.
+// Telegram settings come from the environment or from the gitignored local.properties.
 // The secret name is telegramBotToken-callfilter. Never commit a value. CI sets none.
 fun localSetting(name: String): String {
     val local = Properties()
@@ -54,8 +54,7 @@ android {
 
     sourceSets {
         getByName("main").java.directories.add("src/main/kotlin")
-        // The Vosk model is git-ignored (scripts/fetch_vosk_model.sh). It stays in :app until the cut-over (#50).
-        getByName("main").assets.directories.add(rootProject.file("app/src/main/assets").path)
+        // The Vosk model is in src/main/assets. It is git-ignored: scripts/fetch_vosk_model.sh puts it there.
     }
 
     compileOptions {

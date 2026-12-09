@@ -13,7 +13,6 @@ ADB="${ADB:-adb}"
 . "$HERE/target.sh"
 PKG=io.github.tomiwu.callfilter.debug
 SERVICE=io.github.tomiwu.callfilter.app.dialer.CallAudioAccessibilityService
-MAIN_ACTIVITY=org.fossify.phone.activities.MainActivity
 PROVIDER="content://$PKG.calllog/entries"
 APK=""; case "${1:-}" in *.apk) APK="$1"; shift ;; esac
 if [ -z "$APK" ] && [ "${E2E_SKIP_INSTALL:-0}" != 1 ]; then
@@ -261,7 +260,7 @@ kind_calllog_note() { # base note
   rows_wait "$S_NUMBER" 20 || { GOT="no-log-row"; return; }
   [ "$(printf '%s\n' "$ROWS" | grep -c .)" = 1 ] || { GOT="rows=$(printf '%s\n' "$ROWS" | grep -c .)"; return; }
   [ "$ROWS" = "$(printf 'dropped_by_filter\t%s' "$2")" ] || { GOT="bad-log-row($ROWS)"; return; }
-  adbs am start -n $PKG/$MAIN_ACTIVITY -a android.intent.action.VIEW -t vnd.android.cursor.dir/calls >/dev/null
+  adbs am start -p $PKG -a android.intent.action.VIEW -t vnd.android.cursor.dir/calls >/dev/null
   ui_wait 20 text "$2" || { GOT="note-not-on-screen"; return; }
   GOT="note-listed"
 }

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # CI job "lint": detekt (our code only), the scope and patches checks for the fork, and Android lint.
-# Android lint runs on :screening and :app (warnings are errors) and on :phone (upstream baseline phone/lint-baseline.xml).
+# Android lint runs on :screening (warnings are errors) and on :phone (upstream baseline phone/lint-baseline.xml).
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 scripts/ci/detekt.sh
@@ -16,5 +16,5 @@ fi
 scripts/ci/patches-check.sh
 scripts/ci/gates-scope-test.sh
 if [[ "${SKIP_ANDROID:-0}" != "1" ]]; then
-  ./gradlew --no-daemon :screening:lintDebug :app:lintDebug :phone:lintDebug
+  ./gradlew --no-daemon :screening:lintDebug :phone:lintDebug
 fi

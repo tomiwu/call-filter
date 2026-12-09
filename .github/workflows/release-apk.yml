@@ -1,6 +1,6 @@
 name: Release APK
 
-# Builds a debug APK that includes the pinned Vosk Polish model (about 50 MB).
+# Builds the debug APK of :phone that includes the pinned Vosk Polish model (about 50 MB).
 # The public CI on pull requests does not download the model.
 on:
   push:
@@ -39,9 +39,9 @@ jobs:
         id: apk
         run: |
           set -euo pipefail
-          TAG="${GITHUB_REF_NAME:-v0.1.1-smoke}"
+          TAG="${GITHUB_REF_NAME:-v0.2.0-smoke}"
           OUT="call-filter-${TAG}.apk"
-          cp app/build/outputs/apk/debug/app-debug.apk "$OUT"
+          cp phone/build/outputs/apk/debug/phone-debug.apk "$OUT"
           echo "file=$OUT" >> "$GITHUB_OUTPUT"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
       - name: Upload APK artifact

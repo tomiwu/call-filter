@@ -92,7 +92,16 @@ class VoskModelTest(unittest.TestCase):
 
     def test_unpacked_model_folder_is_git_ignored(self):
         ignored = (REPO_ROOT / ".gitignore").read_text()
-        self.assertIn("app/src/main/assets/vosk-model-*/", ignored)
+        self.assertIn("phone/src/main/assets/vosk-model-*/", ignored)
+        self.assertNotIn("app/src/main/assets", ignored.replace("phone/src/main/assets", ""))
+
+    def test_default_destination_is_the_phone_assets_folder(self):
+        self.assertEqual(REPO_ROOT / "phone/src/main/assets", vosk_model.DEFAULT_DEST)
+
+    def test_phone_module_packages_the_model_from_its_own_assets_folder(self):
+        gradle = (REPO_ROOT / "phone/build.gradle.kts").read_text()
+        self.assertNotIn("app/src/main/assets", gradle)
+        self.assertFalse((REPO_ROOT / "app").exists())
 
 
 if __name__ == "__main__":

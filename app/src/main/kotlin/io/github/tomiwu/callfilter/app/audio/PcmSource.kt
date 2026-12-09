@@ -19,6 +19,9 @@ interface PcmSource : AutoCloseable {
 /** One microphone device: reads PCM. */
 interface MicDevice : AutoCloseable {
     fun read(into: ShortArray): Int
+
+    /** True when Android silences this capture (all zeros by policy). Null when the platform does not tell. */
+    fun silenced(): Boolean? = null
 }
 
 /** The real microphone: one [AudioRecord]. */
@@ -26,6 +29,8 @@ class AudioRecordDevice(
     private val record: AudioRecord,
 ) : MicDevice {
     override fun read(into: ShortArray): Int = record.read(into, 0, into.size)
+
+    override fun silenced(): Boolean? = record.activeRecordingConfiguration?.isClientSilenced
 
     override fun close() {
         record.stop()
@@ -43,6 +48,7 @@ class AudioRecordDevice(
  */
 class SharedMicrophone(
     private val openDevice: () -> MicDevice,
+    private val report: (MicDevice, PumpWindow) -> Unit = { _, _ -> },
 ) : AutoCloseable {
     private var pump: MicrophonePump? = null
 
@@ -58,12 +64,20 @@ class SharedMicrophone(
         pump?.discardBuffered()
     }
 
+    /** The call ended: reads stop at once with [MicrophonePump.CANCELLED], so the screening flow ends. */
+    fun cancel() {
+        pump?.cancel()
+    }
+
     override fun close() {
         pump?.close()
         pump = null
     }
 
-    private fun active(): MicrophonePump = pump ?: MicrophonePump(openDevice()).also { opened -> pump = opened }
+    private fun active(): MicrophonePump =
+        pump ?: openDevice().let { device ->
+            MicrophonePump(device) { window -> report(device, window) }.also { opened -> pump = opened }
+        }
 
     private inner class Lease : PcmSource {
         override fun read(into: ShortArray): Int = active().read(into)

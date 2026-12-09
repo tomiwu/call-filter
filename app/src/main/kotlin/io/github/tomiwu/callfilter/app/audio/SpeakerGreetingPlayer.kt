@@ -24,8 +24,10 @@ class SpeakerGreetingPlayer(
     private val context: Context,
 ) : GreetingPlayerPort {
     private var player: MediaPlayer? = null
-    private var finishLatch: CountDownLatch? = null
-    private var finishError: CallFilterError? = null
+
+    @Volatile private var finishLatch: CountDownLatch? = null
+
+    @Volatile private var finishError: CallFilterError? = null
 
     override fun check(): Either<CallFilterError, Unit> =
         customGreetingFile(context)
@@ -61,6 +63,12 @@ class SpeakerGreetingPlayer(
             ?.takeIf { player != null }
             ?.let(::resolvePlaybackFinish)
             ?: CallFilterError.GreetingFinishFailed("playback not started").left()
+
+    /** The call ended: the wait for the end of the greeting stops at once, and the player is released. */
+    fun cancel() {
+        finishError = CallFilterError.CallEnded
+        finishLatch?.countDown()
+    }
 
     private fun wireFinishHandlers(
         mediaPlayer: MediaPlayer,

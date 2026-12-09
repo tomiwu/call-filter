@@ -12,6 +12,7 @@ class UnknownCallScreeningTest {
     private val contacts = InMemoryContactsPort(setOf(inventedContact))
     private val log = CallLog()
     private val telegram = RecordingTelegramNotifier()
+    private var liveChecks = Int.MAX_VALUE
     private var microphone: MicrophoneReadyPort = LoggingMicrophone(log)
     private var clock = ElapsedClockPort { 0L }
     private val enoughSilence =
@@ -29,7 +30,7 @@ class UnknownCallScreeningTest {
             contacts,
             DEFAULT_REQUIRED_SILENCE_MS,
             ScreeningPorts(
-                LoggingCallControl(log),
+                LoggingCallControl(log, liveChecks),
                 ScriptedTimingPort(log, timing),
                 greeting,
                 microphone,
@@ -289,5 +290,39 @@ class UnknownCallScreeningTest {
         assertEquals(true, log.entries.contains("hand-over"))
         assertEquals(false, log.entries.contains("abort"))
         assertEquals(false, log.entries.contains("hangUp"))
+    }
+
+    @Test
+    fun `a caller who hangs up in the silence window ends the screening with no greeting and no abort`() {
+        liveChecks = 0
+        val chatter = List(3) { PostAnswerTimingEvent.RemoteSpeech(RemoteSpeechPattern.Other).right() }
+
+        val result = screen(inventedUnknown, chatter)
+
+        assertEquals(CallFilterError.CallEnded.left(), result)
+        assertEquals(false, log.entries.contains("greeting-start"))
+        assertEquals(false, log.entries.contains("abort"))
+        assertEquals(false, log.entries.contains("hand-over"))
+    }
+
+    @Test
+    fun `a call that ends before the greeting does not play the greeting`() {
+        liveChecks = 1
+
+        val result = screen(inventedUnknown, enoughSilence)
+
+        assertEquals(CallFilterError.CallEnded.left(), result)
+        assertEquals(false, log.entries.contains("greeting-start"))
+        assertEquals(false, log.entries.contains("stt-start"))
+        assertEquals(false, log.entries.contains("abort"))
+    }
+
+    @Test
+    fun `a microphone failure after the call ended needs no hand-over`() {
+        val control = LoggingCallControl(log, liveChecks = 0)
+
+        endFailedScreening(CallFilterError.MicrophoneUnavailable("cancelled"), control)
+
+        assertEquals(listOf("ended"), log.entries)
     }
 }

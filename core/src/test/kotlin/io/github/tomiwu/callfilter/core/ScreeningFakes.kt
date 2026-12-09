@@ -16,7 +16,12 @@ class CallLog {
 
 class LoggingCallControl(
     private val log: CallLog,
+    private val liveChecks: Int = Int.MAX_VALUE,
 ) : CallControlPort {
+    private var checks = 0
+
+    override fun callLive(): Boolean = (checks++ < liveChecks).also { live -> if (!live) log.add("ended") }
+
     override fun answerAudioOnly() = log.add("answer")
 
     override fun routeToSpeaker() = log.add("speaker")

@@ -11,6 +11,9 @@ interface CallControlPort {
      */
     fun routeToSpeaker()
 
+    /** True while the call is ringing or connected. False after the caller or the app ended it. */
+    fun callLive(): Boolean
+
     /** Logs the call audio route and mode at [stage] (for example "greeting-start"). It changes nothing. */
     fun noteRoute(stage: String)
 
@@ -41,11 +44,15 @@ fun performCallAction(
     }
 }
 
-/** Ends a failed screening. A microphone failure keeps the call for the owner. Every other failure ends the call. */
+/**
+ * Ends a failed screening. A call that already ended needs nothing. A microphone failure keeps the call
+ * for the owner. Every other failure ends the call.
+ */
 fun endFailedScreening(
     error: CallFilterError,
     control: CallControlPort,
-) = when (error) {
-    is CallFilterError.MicrophoneUnavailable -> control.handOverToOwner()
+) = when {
+    !control.callLive() -> Unit
+    error is CallFilterError.MicrophoneUnavailable -> control.handOverToOwner()
     else -> control.abortScreening()
 }

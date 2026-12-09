@@ -54,6 +54,11 @@ sealed interface CallFilterError {
         override val message: String get() = "invalid call policy: $reason"
     }
 
+    /** The call ended (the caller hung up) while the screening still ran. */
+    data object CallEnded : CallFilterError {
+        override val message: String get() = "call ended during the screening"
+    }
+
     /** The call microphone does not record: it did not start, or it returns no samples. */
     data class MicrophoneUnavailable(
         val reason: String,

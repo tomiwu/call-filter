@@ -13,6 +13,7 @@ import io.github.tomiwu.callfilter.app.CallFilterApplication
 import io.github.tomiwu.callfilter.app.InCallActivity
 import io.github.tomiwu.callfilter.app.audio.MicrophoneReady
 import io.github.tomiwu.callfilter.app.audio.SharedMicrophone
+import io.github.tomiwu.callfilter.app.audio.SpeakerGreetingPlayer
 import io.github.tomiwu.callfilter.app.contacts.ContactNameLookup
 import io.github.tomiwu.callfilter.app.logStep
 import io.github.tomiwu.callfilter.app.logWarn
@@ -152,13 +153,15 @@ class CallFilterInCallService : InCallService() {
         app.newMicrophone().use { microphone ->
             app.newPostAnswerTiming(microphone).use { timing ->
                 val result =
-                    catching("call screening") {
-                        screenIncomingCall(
-                            number,
-                            app.contactsPort,
-                            DEFAULT_REQUIRED_SILENCE_MS,
-                            screeningPorts(app, callControl, greeting, microphone, timing),
-                        )
+                    untilCallEnds(call, { stopOnCallEnd(greeting, microphone) }) {
+                        catching("call screening") {
+                            screenIncomingCall(
+                                number,
+                                app.contactsPort,
+                                DEFAULT_REQUIRED_SILENCE_MS,
+                                screeningPorts(app, callControl, greeting, microphone, timing),
+                            )
+                        }
                     }
                 logResult(result.flatMap { inner -> inner })
             }
@@ -188,3 +191,12 @@ private fun screeningPorts(
     app.newTelegramNotifier(),
     ElapsedClockPort { SystemClock.elapsedRealtime() },
 )
+
+private fun stopOnCallEnd(
+    greeting: SpeakerGreetingPlayer,
+    microphone: SharedMicrophone,
+) {
+    logStep("screening", "call ended: stop the greeting and the microphone reads")
+    greeting.cancel()
+    microphone.cancel()
+}

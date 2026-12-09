@@ -6,13 +6,13 @@ import io.github.tomiwu.callfilter.app.audio.MicPostAnswerTiming
 import io.github.tomiwu.callfilter.app.audio.SharedMicrophone
 import io.github.tomiwu.callfilter.app.audio.SpeakerGreetingPlayer
 import io.github.tomiwu.callfilter.app.audio.VoskSpeechToText
+import io.github.tomiwu.callfilter.app.audio.captureStateText
 import io.github.tomiwu.callfilter.app.audio.startedMicrophone
 import io.github.tomiwu.callfilter.app.contacts.DeviceContactsPort
 import io.github.tomiwu.callfilter.app.settings.TelegramDeviceSettings
 import io.github.tomiwu.callfilter.app.telegram.TelegramBotNotifier
 import io.github.tomiwu.callfilter.app.telegram.TelegramOffNotifier
 import io.github.tomiwu.callfilter.core.ContactsPort
-import io.github.tomiwu.callfilter.core.GreetingPlayerPort
 import io.github.tomiwu.callfilter.core.RemoteSpeechPattern
 import io.github.tomiwu.callfilter.core.SpeechToTextPort
 import io.github.tomiwu.callfilter.core.TelegramNotifierPort
@@ -26,7 +26,7 @@ import io.github.tomiwu.callfilter.core.selectTelegramNotifier
 class CallFilterApplication : Application() {
     val contactsPort: ContactsPort by lazy { DeviceContactsPort(this) }
 
-    fun newGreetingPlayer(): GreetingPlayerPort = SpeakerGreetingPlayer(applicationContext)
+    fun newGreetingPlayer(): SpeakerGreetingPlayer = SpeakerGreetingPlayer(applicationContext)
 
     /**
      * The remote speech detector is a conservative placeholder: it never reports an obvious auto-dialer,
@@ -36,7 +36,10 @@ class CallFilterApplication : Application() {
         MicPostAnswerTiming(applicationContext, microphone) { RemoteSpeechPattern.Other }
 
     /** One microphone for one call, shared by the silence window and the listener. The call owner closes it. */
-    fun newMicrophone(): SharedMicrophone = SharedMicrophone(::startedMicrophone)
+    fun newMicrophone(): SharedMicrophone =
+        SharedMicrophone(::startedMicrophone) { device, window ->
+            logStep("mic-pump", "${window.text()} silenced=${device.silenced()} ${captureStateText(this)}")
+        }
 
     fun newSpeechToText(microphone: SharedMicrophone): SpeechToTextPort =
         VoskSpeechToText(applicationContext, microphone)

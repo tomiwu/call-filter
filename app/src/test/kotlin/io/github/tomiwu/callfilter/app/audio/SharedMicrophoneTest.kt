@@ -22,7 +22,7 @@ class SharedMicrophoneTest {
     }
 
     private val devices = mutableListOf<FakeDevice>()
-    private val microphone = SharedMicrophone { FakeDevice().also(devices::add) }
+    private val microphone = SharedMicrophone(openDevice = { FakeDevice().also(devices::add) })
 
     @Test
     fun `the device opens on the first read and not before`() {
@@ -90,6 +90,16 @@ class SharedMicrophoneTest {
         microphone.lease().read(ShortArray(4))
 
         assertEquals(2, devices.size)
+        microphone.close()
+    }
+
+    @Test
+    fun `cancel makes the reads of an open microphone stop with the cancel code`() {
+        microphone.cancel()
+        microphone.open()
+        microphone.cancel()
+
+        assertEquals(MicrophonePump.CANCELLED, microphone.lease().read(ShortArray(4)))
         microphone.close()
     }
 }

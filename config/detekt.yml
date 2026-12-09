@@ -24,6 +24,9 @@ call-filter:
     tryAllowList:
       - '**/core/**/Eithers.kt'
       - '**/app/src/main/**'
+      # Declared edge files of :screening. Each one wraps one platform call that throws.
+      - '**/screening/src/main/**/audio/VoskModelLoader.kt'
+      - '**/screening/src/main/**/telegram/TelegramBotNotifier.kt'
   SideEffectsAtEdge:
     active: true
 

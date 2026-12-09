@@ -16,8 +16,8 @@ class CallFilterRulesTest {
 
     private val ruleConfig =
         TestConfig(
-            "call-filter>NoTryOutsideAllowList>tryAllowList" to
-                listOf("**/core/**/Eithers.kt", "**/app/src/main/**"),
+            "tryAllowList" to
+                listOf("**/core/**/Eithers.kt", "**/app/src/main/**", "**/screening/src/main/**/audio/Edge.kt"),
         )
 
     private fun write(
@@ -155,5 +155,45 @@ class CallFilterRulesTest {
             class A : Application()
             """.trimIndent()
         assertTrue(findings(rule, appFile(source)).isEmpty())
+    }
+
+    @Test
+    fun sideEffectsAtEdge_allowsAndroidImportInScreening() {
+        val rule = SideEffectsAtEdge(ruleConfig)
+        val file =
+            write(
+                "screening/src/main/kotlin/io/github/tomiwu/callfilter/app/audio/Sample.kt",
+                "package io.github.tomiwu.callfilter.app.audio\nimport android.os.Bundle\nfun f() {}",
+            )
+        assertTrue(findings(rule, file).isEmpty())
+    }
+
+    @Test
+    fun sideEffectsAtEdge_reportsPrintlnInScreening() {
+        val rule = SideEffectsAtEdge(ruleConfig)
+        val file =
+            write(
+                "screening/src/main/kotlin/io/github/tomiwu/callfilter/app/audio/Sample.kt",
+                "package io.github.tomiwu.callfilter.app.audio\nfun f() { println(1) }",
+            )
+        assertEquals(1, findings(rule, file).size)
+    }
+
+    @Test
+    fun noTryOutsideAllowList_usesTheConfiguredList() {
+        val rule = NoTryOutsideAllowList(ruleConfig)
+        val body = "fun f() {\n    try {\n        println(1)\n    } catch (_: Exception) {\n    }\n}"
+        val listed =
+            write(
+                "screening/src/main/kotlin/io/github/tomiwu/callfilter/app/audio/Edge.kt",
+                "package io.github.tomiwu.callfilter.app.audio\n$body",
+            )
+        val other =
+            write(
+                "screening/src/main/kotlin/io/github/tomiwu/callfilter/app/audio/Other.kt",
+                "package io.github.tomiwu.callfilter.app.audio\n$body",
+            )
+        assertTrue(findings(rule, listed).isEmpty())
+        assertEquals(1, findings(rule, other).size)
     }
 }

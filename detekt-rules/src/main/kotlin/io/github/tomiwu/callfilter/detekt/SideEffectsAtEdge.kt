@@ -23,7 +23,7 @@ class SideEffectsAtEdge(
 
     override fun visitImportDirective(importDirective: KtImportDirective) {
         super.visitImportDirective(importDirective)
-        if (!importDirective.offAppMainOutsideDetektRules()) return
+        if (!importDirective.offEdgeMain() || importDirective.filePath().contains("/detekt-rules/")) return
         val imported = importDirective.importPath?.pathStr ?: return
         if (
             imported.startsWith("android.") ||
@@ -34,7 +34,7 @@ class SideEffectsAtEdge(
                 CodeSmell(
                     issue,
                     Entity.from(importDirective),
-                    "Import $imported only from app/ edge code.",
+                    "Import $imported only from app/ or screening/ edge code.",
                 ),
             )
         }

@@ -12,7 +12,7 @@ import org.jetbrains.kotlin.psi.KtTryExpression
 class NoTryOutsideAllowList(
     config: Config,
 ) : Rule(config) {
-    private val allowGlobs = tryAllowList(config)
+    private val allowGlobs by lazy { valueOrDefault("tryAllowList", DEFAULT_TRY_ALLOW_LIST) }
 
     override val issue =
         Issue(

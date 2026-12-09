@@ -5,6 +5,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.view.Menu
 import androidx.activity.result.contract.ActivityResultContracts
+import io.github.tomiwu.callfilter.screening.ScreeningSettingsActivity
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import org.fossify.commons.activities.ManageBlockedNumbersActivity
@@ -95,6 +96,7 @@ class SettingsActivity : SimpleActivity() {
         setupUseEnglish()
         setupLanguage()
         setupManageBlockedNumbers()
+        setupCallFilter()
         setupManageSpeedDial()
         setupChangeDateTimeFormat()
         setupFontSize()
@@ -188,6 +190,12 @@ class SettingsActivity : SimpleActivity() {
                     startActivity(this)
                 }
             }
+        }
+    }
+
+    private fun setupCallFilter() {
+        binding.settingsCallFilterHolder.setOnClickListener {
+            startActivity(Intent(this, ScreeningSettingsActivity::class.java))
         }
     }
 

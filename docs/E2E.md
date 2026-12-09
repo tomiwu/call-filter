@@ -24,12 +24,12 @@ Symptom (issue #72, Mac, BlackHole 2ch as the host input, digital silence): the 
 Status: **cause not proved.** The sandbox that made this change has no emulator and no BlackHole, so no run could be measured here. What is known:
 
 - `SharedMicrophone.restart()` (stop, then start the capture) is **gone** since #82. The current build has no `restart()` and no second capture start. The #72 runs that showed the bursts were made before #82, so they still had it. A run of the current build is the "build with no restart()" test. It has not been done yet.
-- Looping of the greeting is not likely on the path we use: the harness plays audio into BlackHole only, and the emulator has no audio output into BlackHole. A looped greeting would also not give exactly 32767 or 32768.
+- Looping of the greeting is not proved or ruled out. This repo has no BlackHole set-up, so we do not know the audio route of the Mac runs. A looped greeting would not give exactly 32767 or 32768 in a read, so it is not the first suspect.
 - A level of exactly 32767 or 32768 in a read points to a driver or route glitch (a buffer that was not filled, or a stream restart) and not to speech. Android invalidates the capture record at the answer and at the route change, and it restores the record by itself (see `MicrophonePump`).
 
 Since #77 `CaptureStats` logs the first full-scale read once, with its read number, and adds `fullScaleReads` and `firstFullScaleRead` to the summary line (tags `stt` and `mic-timing`). Use it like this:
 
-1. Build the current debug APK and run one scenario with a silent caller (`silent_caller`) in real-mic mode, with BlackHole as the only input and no audio output.
+1. Build the current debug APK and run one scenario with a silent caller (`silent_caller`) with no `before.pcm` and no `after.pcm` in `files/e2e/` (the real microphone path), with BlackHole as the only input and no audio output.
 2. Read the `full-scale read #N` warning and the `closed after ... ms` line in the log. Compare read #N with the log lines `mic-ready`, `answer`, `route-speaker` and `greeting`. Each read is 100 ms, and each tag (`stt`, `mic-timing`) counts its own reads from its own start.
 3. If `fullScaleReads=0` in several runs, the bursts came from `restart()` and #77 is fixed by #82. Write this here.
 4. If bursts remain, repeat the run with the greeting muted (set the guest volume to zero before the call; a call without a greeting is not answered, so do not remove the greeting). If the bursts go away, the emulator loops the greeting back. If they stay, they come from the answer or the route change. Write the result here.

@@ -20,7 +20,6 @@
     <string name="action_save_telegram">Save Telegram settings</string>
     <string name="status_model_present">The offline Polish speech model is in this APK.</string>
     <string name="status_model_missing">The offline Polish speech model is not in this APK. Install the smoke-test APK from the GitHub Release, or build with scripts/fetch_vosk_model.sh first.</string>
-    <string name="accessibility_service_description">Lets Call Filter hear the caller during a call. It reads no screen and handles no event.</string>
     <string name="status_listen_on">Call listening is on. Call Filter can hear the caller after the greeting.</string>
     <string name="status_listen_off">Call listening is off. Android gives an ordinary app silence during a call. Open accessibility settings and turn on Call Filter. Without it, the app cannot hear the caller.</string>
     <string name="action_open_accessibility">Open accessibility settings</string>

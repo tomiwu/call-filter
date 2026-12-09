@@ -48,6 +48,19 @@ class DomainModelTest {
     }
 
     @Test
+    fun `each drop category has a short English label`() {
+        assertEquals(
+            listOf("marketing", "finance", "sales", "auto-dialer"),
+            listOf(
+                SalesCategory.Marketing,
+                SalesCategory.Finance,
+                SalesCategory.Sales,
+                SalesCategory.AutoDialer,
+            ).map { category -> category.label },
+        )
+    }
+
+    @Test
     fun `Transcript holds trimmed text from invented speech`() {
         val phrase = "Hello, courier here with a parcel for unit nine"
         assertEquals(Either.Right(Transcript(phrase)), transcript(phrase))

@@ -25,8 +25,8 @@ incoming call
 | Module | Role |
 | --- | --- |
 | `:core` | Pure Kotlin + Arrow. Classifier, state machine, typed errors. No Android APIs. |
-| `:app` | Android edges: `InCallService`, default dialer, Application guard. It uses `:screening` for the greeting, the microphone, Vosk, contacts and Telegram. Stays until the cut-over issue removes it. |
-| `:screening` | Android library (MIT). Our screening engine. It now holds the support code: greeting player, Vosk, mic capture, Telegram edge, contacts port. The packages stay `io.github.tomiwu.callfilter.app.*`, so the move has no rename in `:app`. The call flow moves in a later issue. The debug-only PCM test seam is in `screening/src/debug`. |
+| `:app` | Android edges: `InCallService`, default dialer, Application guard. The service forwards the Telecom events to `ScreeningCoordinator` and handles every call that the engine does not take (it rings, or opens the in-call screen). Stays until the cut-over issue removes it. |
+| `:screening` | Android library (MIT). Our screening engine. `ScreeningCoordinator` takes `onCallAdded(call): Boolean` (true for an unknown incoming caller, the filter on, and a greeting that exists), `onCallRemoved(call)` and `onAudioStateChanged(state)`. It reports `Screening`, `Passed` or `Dropped` with a reason label to a `ScreeningListener`. It holds the greeting player, Vosk, mic capture, the Telegram edge, the contacts port, the Telecom call control and `CallAudioAccessibilityService`. It has no UI class. The old packages stay `io.github.tomiwu.callfilter.app.*` for the support code, so the move has no rename in `:app`. The debug-only PCM test seam is in `screening/src/debug`. |
 | `:phone` | Planned. Android application (GPL-3.0). The Fossify Phone fork in `phone/`. Small patches call into `:screening`. |
 
 The app base is a fork of Fossify Phone. See [ADR 0006](adr/0006-fork-fossify-phone.md).

@@ -1,0 +1,52 @@
+package io.github.tomiwu.callfilter.screening
+
+import arrow.core.Either
+import io.github.tomiwu.callfilter.app.audio.CancellableGreeting
+import io.github.tomiwu.callfilter.core.CallControlPort
+import io.github.tomiwu.callfilter.core.CallDecision
+import io.github.tomiwu.callfilter.core.CallFilterError
+import io.github.tomiwu.callfilter.core.ContactsPort
+import io.github.tomiwu.callfilter.core.PhoneNumber
+
+/** Edge: what the coordinator needs from the device. A fake takes its place in a unit test. */
+internal interface ScreeningDeps {
+    val contacts: ContactsPort
+
+    fun filterEnabled(): Boolean
+
+    /** A new greeting player. The coordinator asks it whether a greeting exists before it takes a call. */
+    fun newGreeting(): CancellableGreeting
+
+    /** The microphone, the timing, the speech-to-text and the notifier for one call. Nothing opens yet. */
+    fun newSession(greeting: CancellableGreeting): ScreeningSession
+
+    fun newControl(call: ScreenedCall): ScreenControl
+
+    /** The last audio route that Telecom reported. The speaker check reads it. */
+    fun noteAudioRoute(route: Int)
+}
+
+/** The resources of one screened call. [close] must run when the flow ends. */
+internal interface ScreeningSession : AutoCloseable {
+    /** Runs the blocking flow of `:core`. Call it off the main thread. */
+    fun screen(
+        number: PhoneNumber,
+        contacts: ContactsPort,
+        control: CallControlPort,
+    ): Either<CallFilterError, CallDecision>
+
+    /** The call ended: the greeting wait and the microphone reads stop at once. It can run more than once. */
+    fun stopReads()
+}
+
+/** The call control of one screened call, with the reset that runs when the call leaves. */
+internal interface ScreenControl : CallControlPort {
+    /** Puts the call volume and the microphone mute back. */
+    fun restore()
+}
+
+/** The resources and the call control of one call that the engine took. */
+internal class TakenCall(
+    val session: ScreeningSession,
+    val control: ScreenControl,
+)

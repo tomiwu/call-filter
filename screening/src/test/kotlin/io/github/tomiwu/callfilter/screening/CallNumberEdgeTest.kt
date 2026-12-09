@@ -1,4 +1,4 @@
-package io.github.tomiwu.callfilter.app.dialer
+package io.github.tomiwu.callfilter.screening
 
 import arrow.core.left
 import arrow.core.right

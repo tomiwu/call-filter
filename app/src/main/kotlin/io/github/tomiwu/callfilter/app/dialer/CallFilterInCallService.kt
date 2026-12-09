@@ -1,50 +1,44 @@
 package io.github.tomiwu.callfilter.app.dialer
 
-import android.content.Context
 import android.content.Intent
-import android.media.AudioManager
-import android.os.SystemClock
 import android.telecom.Call
 import android.telecom.CallAudioState
 import android.telecom.InCallService
-import arrow.core.Either
-import arrow.core.flatMap
-import io.github.tomiwu.callfilter.app.CallFilterApplication
+import io.github.tomiwu.callfilter.BuildConfig
 import io.github.tomiwu.callfilter.app.InCallActivity
-import io.github.tomiwu.callfilter.app.audio.MicrophoneReady
-import io.github.tomiwu.callfilter.app.audio.SharedMicrophone
-import io.github.tomiwu.callfilter.app.audio.SpeakerGreetingPlayer
 import io.github.tomiwu.callfilter.app.contacts.ContactNameLookup
 import io.github.tomiwu.callfilter.app.logStep
 import io.github.tomiwu.callfilter.app.logWarn
-import io.github.tomiwu.callfilter.core.CallDecision
-import io.github.tomiwu.callfilter.core.CallFilterError
-import io.github.tomiwu.callfilter.core.DEFAULT_REQUIRED_SILENCE_MS
-import io.github.tomiwu.callfilter.core.ElapsedClockPort
-import io.github.tomiwu.callfilter.core.GreetingPlayerPort
-import io.github.tomiwu.callfilter.core.PhoneNumber
-import io.github.tomiwu.callfilter.core.PostAnswerTimingPort
 import io.github.tomiwu.callfilter.core.RingDecision
-import io.github.tomiwu.callfilter.core.ScreeningPorts
 import io.github.tomiwu.callfilter.core.catching
-import io.github.tomiwu.callfilter.core.ringDecision
-import io.github.tomiwu.callfilter.core.screenIncomingCall
+import io.github.tomiwu.callfilter.screening.ScreeningConfig
+import io.github.tomiwu.callfilter.screening.ScreeningCoordinator
+import io.github.tomiwu.callfilter.screening.ScreeningListener
+import io.github.tomiwu.callfilter.screening.TelecomActions
+import io.github.tomiwu.callfilter.screening.callStateName
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
 /**
- * Edge: wires an incoming call to the screening flow.
- * The flow blocks on the microphone and the speaker, so it runs on one background thread.
+ * Edge: the host of the screening engine. It forwards the Telecom events to [ScreeningCoordinator]
+ * and handles every call that the engine does not take: a contact or an unknown caller with no greeting rings,
+ * and an outgoing call opens the in-call screen.
  * Logs hold state names, counts and class names only: never a number, a transcript, or a token.
  */
 @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
 class CallFilterInCallService : InCallService() {
-    private val screeningThread: ExecutorService = Executors.newSingleThreadExecutor()
     private val lookupThread: ExecutorService = Executors.newSingleThreadExecutor()
-    private var control: TelecomCallControl? = null
+    private var coordinator: ScreeningCoordinator? = null
     private var notifier: InCallNotifier? = null
     private var ringer: IncomingRinger? = null
     private val onHubChange: () -> Unit = { notifier?.update(InCallHub.snapshot().current()) }
+
+    private val telecomActions =
+        object : TelecomActions {
+            override fun setMuted(muted: Boolean) = this@CallFilterInCallService.setMuted(muted)
+
+            override fun setAudioRoute(route: Int) = this@CallFilterInCallService.setAudioRoute(route)
+        }
 
     private val stateLogger =
         object : Call.Callback() {
@@ -62,12 +56,22 @@ class CallFilterInCallService : InCallService() {
         super.onCreate()
         notifier = InCallNotifier(this)
         ringer = IncomingRinger(this)
+        coordinator =
+            ScreeningCoordinator(
+                applicationContext,
+                ScreeningConfig(BuildConfig.DEBUG, BuildConfig.TELEGRAM_BOT_TOKEN, BuildConfig.TELEGRAM_CHAT_ID),
+                telecomActions,
+                ScreeningListener { _, state, reason ->
+                    logStep("screening-state", "${state.javaClass.simpleName} $reason")
+                },
+            )
         InCallAudio.attach(this)
         InCallHub.changes.subscribe(onHubChange)
     }
 
     override fun onCallAudioStateChanged(audioState: CallAudioState) {
         super.onCallAudioStateChanged(audioState)
+        coordinator?.onAudioStateChanged(audioState)
         InCallAudio.onAudioState(audioState)
     }
 
@@ -77,10 +81,11 @@ class CallFilterInCallService : InCallService() {
         logStep("call-added", "incoming=$incoming")
         call.registerCallback(stateLogger)
         trackForScreen(call)
-        if (incoming) {
-            startScreening(call)
-        } else {
-            openInCallScreen()
+        val taken = coordinator?.onCallAdded(call) == true
+        when {
+            taken -> Unit
+            incoming -> ringer?.ring(call, RingDecision.Ring)
+            else -> openInCallScreen()
         }
     }
 
@@ -108,24 +113,8 @@ class CallFilterInCallService : InCallService() {
         ringer?.stop(call)
         InCallHub.remove(call)
         logStep("call-removed", "calls left=${calls.size}")
-        if (calls.isEmpty()) {
-            control?.restore()
-            control = null
-        }
+        coordinator?.onCallRemoved(call)
         super.onCallRemoved(call)
-    }
-
-    private fun startScreening(call: Call) {
-        when (val parsed = dialHandleToPhoneNumber(call.details?.handle?.schemeSpecificPart)) {
-            is Either.Left -> {
-                logWarn("screening", "ignored: invalid dial handle, the call keeps ringing")
-                ringer?.ring(call, RingDecision.Ring)
-            }
-
-            is Either.Right -> {
-                screeningThread.execute { screen(parsed.value, call) }
-            }
-        }
     }
 
     override fun onDestroy() {
@@ -135,68 +124,9 @@ class CallFilterInCallService : InCallService() {
         notifier = null
         ringer?.stopAll()
         ringer = null
-        screeningThread.shutdown()
+        coordinator?.close()
+        coordinator = null
         lookupThread.shutdown()
         super.onDestroy()
     }
-
-    private fun screen(
-        number: PhoneNumber,
-        call: Call,
-    ) {
-        val app = application as CallFilterApplication
-        val greeting = app.newGreetingPlayer()
-        ringer?.ring(call, ringDecision(number, app.contactsPort, greeting))
-        val callControl = TelecomCallControl(this, call, getSystemService(Context.AUDIO_SERVICE) as AudioManager)
-        control = callControl
-        logStep("screening", "started")
-        app.newMicrophone().use { microphone ->
-            app.newPostAnswerTiming(microphone).use { timing ->
-                val result =
-                    untilCallEnds(telecomRegistrar(call), { stopOnCallEnd(greeting, microphone) }) {
-                        catching("call screening") {
-                            screenIncomingCall(
-                                number,
-                                app.contactsPort,
-                                DEFAULT_REQUIRED_SILENCE_MS,
-                                screeningPorts(app, callControl, greeting, microphone, timing),
-                            )
-                        }
-                    }
-                logResult(result.flatMap { inner -> inner })
-            }
-        }
-    }
-
-    private fun logResult(result: Either<CallFilterError, CallDecision>) {
-        when (result) {
-            is Either.Left -> logWarn("screening", "stopped: ${result.value.message}")
-            is Either.Right -> logStep("screening", "decision ${result.value.javaClass.simpleName}")
-        }
-    }
-}
-
-private fun screeningPorts(
-    app: CallFilterApplication,
-    callControl: TelecomCallControl,
-    greeting: GreetingPlayerPort,
-    microphone: SharedMicrophone,
-    timing: PostAnswerTimingPort,
-) = ScreeningPorts(
-    callControl,
-    timing,
-    greeting,
-    MicrophoneReady(app, microphone),
-    app.newSpeechToText(microphone),
-    app.newTelegramNotifier(),
-    ElapsedClockPort { SystemClock.elapsedRealtime() },
-)
-
-private fun stopOnCallEnd(
-    greeting: SpeakerGreetingPlayer,
-    microphone: SharedMicrophone,
-) {
-    logStep("screening", "call ended: stop the greeting and the microphone reads")
-    greeting.cancel()
-    microphone.cancel()
 }

@@ -2,7 +2,6 @@ package io.github.tomiwu.callfilter.app.dialer
 
 import android.telecom.CallAudioState
 import android.telecom.InCallService
-import io.github.tomiwu.callfilter.app.logStep
 import java.lang.ref.WeakReference
 import java.util.concurrent.atomic.AtomicReference
 
@@ -14,7 +13,7 @@ data class AudioToggles(
 
 /**
  * Edge: the mute and speaker state of the call audio, and the two toggles.
- * Each change from Telecom writes one log line: `audio: muted=<bool> route=<name>`.
+ * The screening engine writes the log line `audio: muted=<bool> route=<name>` for each change.
  */
 @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
 object InCallAudio {
@@ -35,7 +34,6 @@ object InCallAudio {
 
     fun onAudioState(state: CallAudioState) {
         toggles.set(AudioToggles(state.isMuted, state.route == CallAudioState.ROUTE_SPEAKER))
-        logStep("audio", "muted=${state.isMuted} route=${audioRouteName(state.route)}")
         InCallHub.changes.fire()
     }
 
@@ -48,13 +46,3 @@ object InCallAudio {
         service.get()?.get()?.setAudioRoute(route)
     }
 }
-
-private val AUDIO_ROUTE_NAMES: Map<Int, String> =
-    mapOf(
-        CallAudioState.ROUTE_EARPIECE to "EARPIECE",
-        CallAudioState.ROUTE_BLUETOOTH to "BLUETOOTH",
-        CallAudioState.ROUTE_WIRED_HEADSET to "WIRED_HEADSET",
-        CallAudioState.ROUTE_SPEAKER to "SPEAKER",
-    )
-
-private fun audioRouteName(route: Int): String = AUDIO_ROUTE_NAMES[route] ?: "OTHER($route)"

@@ -1,4 +1,4 @@
-package io.github.tomiwu.callfilter.app.dialer
+package io.github.tomiwu.callfilter.screening
 
 import android.telecom.Call
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -51,5 +51,15 @@ class CallEndWatcherTest {
         assertEquals(true, isEndedCallState(Call.STATE_DISCONNECTED))
         assertEquals(false, isEndedCallState(Call.STATE_ACTIVE))
         assertEquals(false, isEndedCallState(Call.STATE_RINGING))
+    }
+
+    @Test
+    fun `the end action runs for an ended state only`() {
+        val seen = mutableListOf<Int>()
+
+        endIfEnded(Call.STATE_ACTIVE) { seen.add(1) }
+        endIfEnded(Call.STATE_DISCONNECTED) { seen.add(2) }
+
+        assertEquals(listOf(2), seen)
     }
 }

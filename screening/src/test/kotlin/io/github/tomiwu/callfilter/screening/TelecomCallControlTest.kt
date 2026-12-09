@@ -129,6 +129,16 @@ class TelecomCallControlTest {
     }
 
     @Test
+    fun `the control reports a hand over only after one`() {
+        val control = control()
+        assertEquals(false, control.handedOver)
+
+        control.handOverToOwner()
+
+        assertEquals(true, control.handedOver)
+    }
+
+    @Test
     fun `restore puts the first volume back once and unmutes`() {
         val control = control(true, true)
         route.set(CallAudioState.ROUTE_SPEAKER)

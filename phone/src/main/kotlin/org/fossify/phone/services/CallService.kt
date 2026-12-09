@@ -16,6 +16,7 @@ import org.fossify.phone.helpers.CallNotificationManager
 import org.fossify.phone.helpers.NoCall
 import org.fossify.phone.models.Events
 import org.greenrobot.eventbus.EventBus
+import io.github.tomiwu.callfilter.screening.ScreeningHost
 
 class CallService : InCallService() {
     private val callNotificationManager by lazy { CallNotificationManager(this) }
@@ -25,7 +26,7 @@ class CallService : InCallService() {
             super.onStateChanged(call, state)
             if (state == Call.STATE_DISCONNECTED || state == Call.STATE_DISCONNECTING) {
                 callNotificationManager.cancelNotification()
-            } else {
+            } else if (!ScreeningHost.isScreening(call)) {
                 callNotificationManager.setupNotification()
             }
         }
@@ -36,6 +37,10 @@ class CallService : InCallService() {
         CallManager.onCallAdded(call)
         CallManager.inCallService = this
         call.registerCallback(callListener)
+
+        // The screening engine takes an unknown caller: no CallActivity and no full-screen notification now.
+        // It shows its own quiet notification and opens CallActivity when the call passes.
+        if (ScreeningHost.onCallAdded(call)) return
 
         // Incoming/Outgoing (locked): high priority (FSI)
         // Incoming (unlocked): if user opted in, low priority ➜ manual activity start, otherwise high priority (FSI)
@@ -67,6 +72,7 @@ class CallService : InCallService() {
 
     override fun onCallRemoved(call: Call) {
         super.onCallRemoved(call)
+        ScreeningHost.onCallRemoved(call)
         call.unregisterCallback(callListener)
         val wasPrimaryCall = call == CallManager.getPrimaryCall()
         CallManager.onCallRemoved(call)
@@ -86,6 +92,7 @@ class CallService : InCallService() {
     override fun onCallAudioStateChanged(audioState: CallAudioState?) {
         super.onCallAudioStateChanged(audioState)
         if (audioState != null) {
+            ScreeningHost.onAudioStateChanged(audioState)
             CallManager.onAudioStateChanged(audioState)
         }
     }

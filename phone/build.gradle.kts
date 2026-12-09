@@ -1,10 +1,22 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.serialization)
 }
+
+// Telegram settings come from the environment or from the gitignored local.properties, as in :app.
+// The secret name is telegramBotToken-callfilter. Never commit a value. CI sets none.
+fun localSetting(name: String): String {
+    val local = Properties()
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use { local.load(it) }
+    return providers.environmentVariable(name).orNull ?: local.getProperty(name, "")
+}
+
+fun quoted(value: String): String = "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 
 android {
     // The namespace stays as upstream. It keeps the R class and the package of the code.
@@ -17,6 +29,8 @@ android {
         targetSdk = 36
         versionCode = 3
         versionName = "0.2.0"
+        buildConfigField("String", "TELEGRAM_BOT_TOKEN", quoted(localSetting("telegramBotToken-callfilter")))
+        buildConfigField("String", "TELEGRAM_CHAT_ID", quoted(localSetting("telegramChatId-callfilter")))
     }
 
     buildFeatures {
@@ -40,6 +54,8 @@ android {
 
     sourceSets {
         getByName("main").java.directories.add("src/main/kotlin")
+        // The Vosk model is git-ignored (scripts/fetch_vosk_model.sh). It stays in :app until the cut-over (#50).
+        getByName("main").assets.directories.add(rootProject.file("app/src/main/assets").path)
     }
 
     compileOptions {
@@ -75,6 +91,7 @@ kotlin {
 }
 
 dependencies {
+    implementation(project(":screening"))
     implementation(libs.fossify.commons)
     implementation(libs.indicator.fast.scroll)
     implementation(libs.autofit.text.view)

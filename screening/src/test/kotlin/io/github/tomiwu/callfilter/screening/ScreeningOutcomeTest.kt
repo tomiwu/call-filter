@@ -29,9 +29,33 @@ class ScreeningOutcomeTest {
     }
 
     @Test
+    fun `a drop that the call control handed over gives HandedOver`() {
+        assertEquals(
+            Some(ScreeningUpdate(ScreeningState.HandedOver, "")),
+            finalUpdate(CallDecision.Drop(SalesCategory.AutoDialer).right(), handedOver = true),
+        )
+    }
+
+    @Test
+    fun `a pass stays Passed when the flag is set`() {
+        assertEquals(
+            Some(ScreeningUpdate(ScreeningState.Passed, "courier")),
+            finalUpdate(CallDecision.Pass(PassReason.Courier).right(), handedOver = true),
+        )
+    }
+
+    @Test
     fun `a ring and an error give no final state`() {
         assertEquals(None, finalUpdate(CallDecision.Ring.right()))
         assertEquals(None, finalUpdate(CallFilterError.CallEnded.left()))
+    }
+
+    @Test
+    fun `a microphone failure gives HandedOver`() {
+        assertEquals(
+            Some(ScreeningUpdate(ScreeningState.HandedOver, "")),
+            finalUpdate(CallFilterError.MicrophoneUnavailable("no samples").left()),
+        )
     }
 
     @Test

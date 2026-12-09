@@ -1,11 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!--
-        The class name stays io.github.tomiwu.callfilter.app.dialer.CallAudioAccessibilityService.
-        The component that the user turned on in Android settings keeps working.
-    -->
+    <!-- The Telegram edge sends the message on a pass. The host app may not declare it. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <application>
+        <!-- The first-run help screen. The host opens it once. See docs/SMOKE_TEST.md. -->
+        <activity
+            android:name="io.github.tomiwu.callfilter.screening.ScreeningSetupActivity"
+            android:exported="false"
+            android:label="@string/setup_title"
+            android:theme="@android:style/Theme.DeviceDefault.DayNight" />
+
+        <!--
+            The class name stays io.github.tomiwu.callfilter.app.dialer.CallAudioAccessibilityService.
+            The component that the user turned on in Android settings keeps working.
+        -->
         <service
             android:name="io.github.tomiwu.callfilter.app.dialer.CallAudioAccessibilityService"
             android:exported="true"

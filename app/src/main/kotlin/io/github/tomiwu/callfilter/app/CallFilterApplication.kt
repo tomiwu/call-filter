@@ -2,6 +2,7 @@ package io.github.tomiwu.callfilter.app
 
 import android.app.Application
 import android.util.Log
+import io.github.tomiwu.callfilter.BuildConfig
 import io.github.tomiwu.callfilter.app.audio.MicPostAnswerTiming
 import io.github.tomiwu.callfilter.app.audio.SharedMicrophone
 import io.github.tomiwu.callfilter.app.audio.SpeakerGreetingPlayer
@@ -42,14 +43,14 @@ class CallFilterApplication : Application() {
         }
 
     fun newSpeechToText(microphone: SharedMicrophone): SpeechToTextPort =
-        VoskSpeechToText(applicationContext, microphone)
+        VoskSpeechToText(applicationContext, microphone, debugBuild = BuildConfig.DEBUG)
 
     /**
      * Off by default. Only when the owner turns the setting on, the notifier uses the token and chat id
      * saved on the device. Build values are the fallback.
      */
     fun newTelegramNotifier(): TelegramNotifierPort =
-        TelegramDeviceSettings(this).let { settings ->
+        TelegramDeviceSettings(this, BuildConfig.TELEGRAM_BOT_TOKEN, BuildConfig.TELEGRAM_CHAT_ID).let { settings ->
             selectTelegramNotifier(settings.enabled(), TelegramOffNotifier()) {
                 TelegramBotNotifier(settings.config())
             }

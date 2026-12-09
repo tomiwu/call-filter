@@ -33,12 +33,14 @@ class CallAudioStorageTest(unittest.TestCase):
             self.assertEqual([root / "capture.pcm"], found)
 
 
-LISTEN_EDGE = REPO_ROOT / "app/src/main/kotlin/io/github/tomiwu/callfilter/app/audio/VoskSpeechToText.kt"
+LISTEN_EDGE_DIR = REPO_ROOT / "screening/src/main/kotlin/io/github/tomiwu/callfilter/app/audio"
+LISTEN_EDGES = [LISTEN_EDGE_DIR / "VoskSpeechToText.kt", LISTEN_EDGE_DIR / "SttSession.kt"]
 
 
 class ListenEdgeStorageTest(unittest.TestCase):
     def test_vosk_listen_edge_has_no_audio_sink(self):
-        self.assertEqual([], privacy_guard.audio_sink_violations(LISTEN_EDGE))
+        for edge in LISTEN_EDGES:
+            self.assertEqual([], privacy_guard.audio_sink_violations(edge))
 
     def test_scanner_finds_an_audio_sink(self):
         with tempfile.TemporaryDirectory() as tmp:

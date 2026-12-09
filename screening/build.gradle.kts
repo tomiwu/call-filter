@@ -18,6 +18,11 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    testOptions {
+        // The Android edge types can run in a unit test with a fake Context. Platform calls return defaults.
+        unitTests.isReturnDefaultValues = true
+    }
+
     lint {
         abortOnError = true
         warningsAsErrors = true

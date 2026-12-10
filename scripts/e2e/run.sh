@@ -105,6 +105,11 @@ ui_dump() { # file: the dump can fail while the screen moves, so try 3 times
   for i in 1 2 3; do
     adbs uiautomator dump /data/local/tmp/e2e-ui.xml >/dev/null 2>&1
     "$ADB" exec-out cat /data/local/tmp/e2e-ui.xml </dev/null > "$1" 2>/dev/null
+    if grep -q "fake version of the app" "$1" 2>/dev/null; then
+      # Fossify Commons shows this dialog on a first launch and on about 1 launch in 50, because the package is not org.fossify.*.
+      # BACK closes it. Tap OK would open a store link.
+      adbs input keyevent KEYCODE_BACK; sleep 1; continue
+    fi
     grep -q "<hierarchy" "$1" && return 0
     sleep 1
   done

@@ -21,6 +21,9 @@ interface CallControlPort {
     /**
      * Hands the answered call to the owner after a pass. The edge unmutes the uplink and puts back the
      * audio route and the call volume that were set before [routeToSpeaker]. It does not disconnect.
+     * The route is never the speaker that the app forced. The edge asks for it, waits for the confirmation
+     * and asks once more. It unmutes only when the route is not the speaker. When the route stays on the
+     * speaker the uplink stays muted: the owner unmutes it with one tap in the in-call screen.
      */
     fun releaseToOwner()
 

@@ -136,6 +136,8 @@ After the row, `scripts/e2e/uplink.py` cuts the samples into phases. It uses the
 | `pass` | `uplink: released` (or the decision `Pass` plus 1.5 s when the build has no such line) | the last sample | unmuted, route not speaker, call active |
 | `drop` | `hang-up:` | the last sample | call ended (the last sample of the phase is checked) |
 
+A row with the phase `pass` has one more rule (issue #113): from the first of `uplink: release` and `screening: decision`, no sample with an active call may show unmuted plus route speaker. This rule has no grace time. A release that Telecom blocks (`uplink: release blocked route=SPEAKER`) keeps the uplink muted, so the phase `pass` then fails with `muted=true`.
+
 The first 0.6 s of a phase and the last 0.3 s of a phase that ends with a change are not checked. Telecom needs a moment to apply a change.
 
 The rows that have the check are in `uplink.tsv` (scenario name, then its phases):

@@ -7,8 +7,12 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
-private class FakeTelecom : TelecomActions {
+/** Telecom that grants each route request, except the next [refuse] ones. A grant moves the shared [tracker]. */
+private class FakeTelecom(
+    private val tracker: RouteTracker,
+) : TelecomActions {
     val events = mutableListOf<String>()
+    var refuse = 0
 
     override fun setMuted(muted: Boolean) {
         events.add("muted=$muted")
@@ -16,8 +20,12 @@ private class FakeTelecom : TelecomActions {
 
     override fun setAudioRoute(route: Int) {
         events.add("route=$route")
+        if (refuse > 0) refuse-- else tracker.set(route)
     }
 }
+
+/** A waiter that checks the condition once and never sleeps. */
+private val immediateWaiter = Waiter { _, condition -> condition() }
 
 private class FakeVolume(
     var level: Int = 3,
@@ -52,13 +60,24 @@ private class ScriptedWaiter(
 }
 
 class TelecomCallControlTest {
-    private val telecom = FakeTelecom()
-    private val volume = FakeVolume()
     private val route = RouteTracker()
+    private val telecom = FakeTelecom(route)
+    private val volume = FakeVolume()
     private val call = FakeCall(state = Call.STATE_ACTIVE)
 
     private fun control(vararg answers: Boolean) =
         TelecomCallControl(call, telecom, route, volume, ScriptedWaiter(answers.toMutableList()))
+
+    private fun realControl() = TelecomCallControl(call, telecom, route, volume, immediateWaiter)
+
+    /** A control that did the speaker request, so a release has a route to put back. */
+    private fun controlOnSpeaker(before: Int? = null): TelecomCallControl =
+        realControl().also { control ->
+            before?.let { route.set(it) }
+            control.routeToSpeaker()
+            control.muteUplink()
+            telecom.events.clear()
+        }
 
     @Test
     fun `answer asks Telecom for an audio-only answer`() {
@@ -201,8 +220,81 @@ class TelecomCallControlTest {
     }
 
     @Test
-    fun `release to owner unmutes also when the route is not confirmed`() {
-        val control = control(false)
+    fun `release to owner unmutes when Telecom confirms the earpiece at the first request`() {
+        val control = controlOnSpeaker(CallAudioState.ROUTE_EARPIECE)
+
+        control.releaseToOwner()
+
+        assertEquals(listOf("route=${CallAudioState.ROUTE_EARPIECE}", "muted=false"), telecom.events)
+        assertEquals(CallAudioState.ROUTE_EARPIECE, route.current())
+    }
+
+    @Test
+    fun `release to owner asks for the route again once and unmutes when the retry is confirmed`() {
+        val control = controlOnSpeaker(CallAudioState.ROUTE_EARPIECE)
+        telecom.refuse = 1
+
+        control.releaseToOwner()
+
+        val earpiece = "route=${CallAudioState.ROUTE_EARPIECE}"
+        assertEquals(listOf(earpiece, earpiece, "muted=false"), telecom.events)
+        assertEquals(CallAudioState.ROUTE_EARPIECE, route.current())
+    }
+
+    @Test
+    fun `release to owner keeps the uplink muted when the route stays on the speaker after the retry`() {
+        val control = controlOnSpeaker(CallAudioState.ROUTE_EARPIECE)
+        telecom.refuse = 2
+
+        control.releaseToOwner()
+
+        val earpiece = "route=${CallAudioState.ROUTE_EARPIECE}"
+        assertEquals(listOf(earpiece, earpiece), telecom.events)
+        assertEquals(CallAudioState.ROUTE_SPEAKER, route.current())
+        assertEquals(0, call.disconnected)
+    }
+
+    @Test
+    fun `an unconfirmed earpiece request never ends unmuted on the speaker`() {
+        (0..3).forEach { refused ->
+            val control = controlOnSpeaker(CallAudioState.ROUTE_EARPIECE)
+            telecom.refuse = refused
+
+            control.releaseToOwner()
+
+            val unmuted = telecom.events.contains("muted=false")
+            assertFalse(unmuted && route.current() == CallAudioState.ROUTE_SPEAKER, "refused=$refused")
+            assertEquals(refused < 2, unmuted, "refused=$refused")
+            telecom.events.clear()
+            route.set(RouteTracker.UNKNOWN)
+        }
+    }
+
+    @Test
+    fun `release to owner restores the call volume also when the release is blocked`() {
+        val control = controlOnSpeaker()
+        telecom.refuse = 2
+
+        control.releaseToOwner()
+
+        assertEquals(3, volume.level)
+    }
+
+    @Test
+    fun `a blocked hand over keeps the uplink muted and the call up for the owner`() {
+        val control = controlOnSpeaker()
+        telecom.refuse = 2
+
+        control.handOverToOwner()
+
+        assertFalse(telecom.events.contains("muted=false"))
+        assertTrue(control.handedOver)
+        assertEquals(0, call.disconnected)
+    }
+
+    @Test
+    fun `release to owner unmutes when the route is not the speaker but Telecom never confirmed a route`() {
+        val control = control(false, false)
 
         control.releaseToOwner()
 

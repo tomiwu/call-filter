@@ -164,6 +164,26 @@ class VerdictTest(unittest.TestCase):
         self.assertIn("phase pass", result.message)
         self.assertIn("route=SPEAKER", result.message)
 
+    def test_a_short_unmuted_speaker_after_the_decision_fails_even_inside_the_grace_time(self) -> None:
+        # Issue #113: the unmute came before the route change. The state lasts 0.4 s only, the grace time hides it.
+        raw = raw_run((2.0, 6.0, "false", "SPEAKER", 2), (6.0, 10.0, "true", "SPEAKER", 2),
+                      (10.0, 10.4, "false", "SPEAKER", 2), (10.4, 13.0, "false", "EARPIECE", 2))
+        result = verdict(raw, PASS_LOG, "greeting,listen,pass")
+        self.assertFalse(result.ok)
+        self.assertIn("unmuted on the speaker after the decision", result.message)
+
+    def test_an_unmuted_speaker_after_the_call_ended_is_not_an_echo(self) -> None:
+        samples = uplink.parse_raw(GOOD_PASS + raw_run((13.0, 14.0, "false", "SPEAKER", 0)))
+        self.assertEqual(uplink.echo_after_decision(samples, PASS_LOG), "")
+
+    def test_a_blocked_release_ends_the_listen_phase_and_fails_the_pass_while_it_stays_muted(self) -> None:
+        log = PASS_LOG.replace("uplink: released route=EARPIECE confirmed=true", "uplink: release blocked route=SPEAKER")
+        raw = raw_run((2.0, 6.0, "false", "SPEAKER", 2), (6.0, 13.0, "true", "SPEAKER", 2))
+        result = verdict(raw, log, "greeting,listen,pass")
+        self.assertFalse(result.ok)
+        self.assertIn("phase pass", result.message)
+        self.assertIn("muted=true", result.message)
+
     def test_a_mute_that_stays_on_after_a_pass_fails(self) -> None:
         raw = raw_run((2.0, 6.0, "false", "SPEAKER", 2), (6.0, 10.0, "true", "SPEAKER", 2), (10.0, 13.0, "true", "EARPIECE", 2))
         self.assertIn("muted=true", verdict(raw, PASS_LOG, "greeting,listen,pass").message)

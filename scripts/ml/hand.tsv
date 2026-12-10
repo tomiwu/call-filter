@@ -1,0 +1,132 @@
+courier	dzień dobry kurier jestem pod pana domem proszę wyjść po odbiór
+courier	mam tu paczkę dla państwa ale furtka jest zamknięta
+courier	dpd dzwonię czy będzie pan dziś w domu po południu
+courier	halo przesyłka od inpostu paczkomat nie działa więc przywiozę do domu
+courier	dzwonię bo nie mogę trafić na wasze podwórko gdzie dokładnie skręcić
+courier	zostawiłem paczkę u pani z naprzeciwka bo nikt nie otwierał
+courier	proszę pana mam towar na paletę gdzie mogę rozładować
+courier	paczka z allegro dotarła będę za dziesięć minut
+courier	mam polecony do rąk własnych proszę mieć dowód przy sobie
+courier	czy mogę zostawić przesyłkę w skrzynce pocztowej bo się nie mieści
+courier	kurier z gls dostawa miała być rano ale jestem dopiero teraz
+courier	jest pan w domu bo mam duży karton na pana nazwisko
+courier	dzwonię z firmy kurierskiej adres na etykiecie jest nieczytelny
+courier	halo ja z dostawą mebli będziemy za pół godziny
+courier	wiozę zakupy z internetu domofon nie odpowiada
+courier	paczka dla państwa jest w punkcie na stacji do odbioru do jutra
+courier	przywiozłem pana przesyłkę stoję przed szlabanem proszę otworzyć
+known_person	cześć to ja mam nowy telefon zapisz ten numer
+known_person	mamo dzwonię z numeru taty bo komórka mi się wyłączyła
+known_person	hej mówi ola zmieniłam numer bo stary mi ukradli
+known_person	dzwoni twój brat od dziś mam inny numer
+known_person	dzień dobry ciociu to ja bartek dzwonię z nowej komórki
+known_person	to ja piotrek z osiedla mój numer się zmienił od wczoraj
+known_person	pamiętasz mnie dzwonię z innego numeru bo zgubiłam telefon na wakacjach
+known_person	tu kasia z biura proszę zapisać nowy numer służbowy
+known_person	zmieniłem operatora więc będę dzwonił z tego numeru
+known_person	stary telefon mi się zepsuł pożyczyłem od sąsiada żeby dać ci znać
+known_person	halo synku to mama dzwonię z cudzego telefonu
+known_person	to ja twój chrześniak mam nowy numer proszę zapisać
+known_person	dzwonię z domowego bo komórka wpadła mi do zlewu
+known_person	cześć wujku nowa karta nowy numer to ja tomek
+known_person	tu irek od wędkarzy jakbyś szukał mnie to już mam inny numer
+known_person	zapisz mnie pod tym numerem bo tamten wyrzuciłam do kosza
+known_person	dzwonię z telefonu żony mój poszedł do naprawy
+clinic_or_office	dzień dobry rejestracja przychodni dzwonię przypomnieć o jutrzejszej wizycie
+clinic_or_office	dzwonię z gabinetu pana doktora proszę przyjść piętnaście minut wcześniej
+clinic_or_office	tu sekretariat szkoły proszę o kontakt w sprawie wycieczki klasowej
+clinic_or_office	pani wyniki z tomografii są już do odebrania
+clinic_or_office	dzwonię z urzędu skarbowego chodzi o brakujący załącznik do rozliczenia
+clinic_or_office	w sprawie pana wniosku o paszport zapraszam do okienka numer trzy
+clinic_or_office	dzwonię z poradni dla dzieci mamy odwołany termin proszę wybrać nowy
+clinic_or_office	przychodnia rodzinna dzwoni lekarz przepisał pani receptę można odebrać
+clinic_or_office	tu urząd gminy referat podatków proszę o kontakt w sprawie decyzji
+clinic_or_office	dzwonię z fizjoterapii pani zabieg jest przesunięty na środę
+clinic_or_office	dzień dobry kancelaria prawna potwierdzam spotkanie z panem na czwartek
+clinic_or_office	mówi sekretarka dyrektora szkoły dyrektor prosi o rozmowę
+clinic_or_office	badania kontrolne w szpitalu odbędą się w przyszłym tygodniu proszę potwierdzić
+clinic_or_office	dzwonię z zakładu ubezpieczeń w sprawie pana zaświadczenia lekarskiego
+clinic_or_office	pani dentystka przypomina że pana wizyta jest w piątek rano
+clinic_or_office	z urzędu pracy dzwonię pana zasiłek wymaga potwierdzenia na wizycie
+clinic_or_office	przedszkole dzwoni córka źle się czuje prosimy o odbiór
+marketing	dzień dobry mamy dla pana świetną ofertę na ubezpieczenie samochodu
+marketing	czy może pan poświęcić kilka minut na rozmowę o nowym pakiecie internetowym
+marketing	wygrał pan wycieczkę wystarczy przyjść na prezentację
+marketing	dzwonię z salonu telefonów mamy promocję na smartfony dla stałych klientów
+marketing	oferujemy dofinansowanie do pieca i ocieplenia domu czy jest pan zainteresowany
+marketing	czy w domu ma pan panele słoneczne bo możemy zrobić darmową wycenę
+marketing	zapraszam na pokaz noży kuchennych z upominkiem dla każdego gościa
+marketing	ankieta dotyczy pana zakupów w supermarkecie zajmie to tylko chwilkę
+marketing	nowa oferta światłowodu w tej samej cenie co pana obecny internet
+marketing	mam promocję na okna z montażem gratis tylko do końca miesiąca
+marketing	proponuję kartę rabatową do sklepów z odzieżą dla całej rodziny
+marketing	czy rozważał pan zmianę dostawcy gazu u nas zapłaci pan mniej
+marketing	dzwonię w sprawie specjalnego pakietu badań w prywatnej klinice zniżka tylko dla pana
+marketing	chcemy zaproponować darmowy tydzień telewizji cyfrowej
+marketing	chciałabym opowiedzieć o suplementach na stawy w super cenie
+marketing	kupon na obiad dla dwóch osób wystarczy odpowiedzieć na pytania
+marketing	pana numer wylosował system do udziału w akcji promocyjnej
+finance	dzień dobry oferujemy pożyczkę gotówkową na dowolny cel bez zaświadczenia o dochodach
+finance	czy spłaca pan jakieś raty możemy zmniejszyć ich wysokość
+finance	mam informację o zaległej fakturze i muszę ustalić termin spłaty
+finance	dzwonię z kancelarii odzyskiwania należności pana dług wynosi kilka tysięcy
+finance	pożyczka pozabankowa pieniądze jeszcze dziś na pana konto
+finance	jest pan zadłużony u naszego klienta i musimy ustalić ratalną spłatę
+finance	oferta karty kredytowej bez opłaty za pierwszy rok
+finance	chcemy zaproponować konsolidację wszystkich pana kredytów w jeden
+finance	sprawa dotyczy niezapłaconego abonamentu telefonicznego sprzed roku
+finance	mamy produkt inwestycyjny z wysokim zyskiem i pełną gwarancją
+finance	proszę o kontakt w sprawie zaległości przed skierowaniem sprawy do komornika
+finance	pożyczamy gotówkę w domu klienta bez zbędnych formalności
+finance	mogę panu załatwić kredyt nawet jeśli bank odmówił
+finance	dzwonię w sprawie pana długu który został sprzedany naszej firmie
+finance	wydłużymy okres spłaty pana kredytu i obniżymy ratę miesięczną
+finance	kredyt dla firm na rozwój działalności z minimalnymi formalnościami
+finance	otwórz u nas konto a dostaniesz premię pieniężną oraz kartę kredytową
+bank_fraud	dzwonię z działu bezpieczeństwa banku ktoś próbował wypłacić pieniądze z pana konta
+bank_fraud	proszę podać kod który właśnie przyszedł na telefon
+bank_fraud	pana rachunek jest zagrożony proszę zainstalować program do zdalnej obsługi
+bank_fraud	mówi komendant policji proszę przelać oszczędności na konto zabezpieczone
+bank_fraud	dzwonię z banku nie rozłączaj się podaj numer swojej karty i trzy cyfry z tyłu
+bank_fraud	dzień dobry pracownik banku proszę natychmiast zalogować się i potwierdzić przelew
+bank_fraud	ktoś wziął pożyczkę na pana dowód żeby ją anulować potrzebuję pana kodów
+bank_fraud	twoje konto zostało zhakowane wejdź na stronę którą podam
+bank_fraud	mówi prokurator pana pieniądze trzeba schować w bezpiecznym miejscu i nikomu o tym nie mówić
+bank_fraud	proszę wypłacić wszystkie pieniądze z konta przyjedzie po nie pracownik banku
+bank_fraud	potrzebuję dostępu do pana bankowości mobilnej żeby cofnąć oszukańczą płatność
+bank_fraud	dziadku miałem wypadek samochodowy proszę o szybki przelew dla adwokata
+bank_fraud	ostatni raz proszę podać hasło do konta inaczej karta zostanie zablokowana
+bank_fraud	z banku dzwonię wykryto nietypowe logowanie proszę podać dane do przelewu
+bank_fraud	wszystkie pana środki muszą trafić na konto techniczne do zakończenia kontroli
+bank_fraud	to pilne konto jest atakowane proszę dyktować cyfry z aplikacji
+bank_fraud	jestem z centrum antyfraudowym proszę otworzyć aplikację i podać pin
+other	przepraszam chyba pomyliłem numery
+other	halo jest tam janek
+other	czy to numer pani krysi
+other	dzwonię do kolegi z pracy źle kliknąłem
+other	mogę prosić do telefonu pana andrzeja
+other	dzwonię w sprawie wynajmu mieszkania czy oferta jest aktualna
+other	cześć jak leci dawno się nie słyszeliśmy
+other	czy to pizzeria chciałbym zamówić dwie duże
+other	o której odjeżdża pociąg do łodzi
+other	proszę pana pytam o ogłoszenie z kanapą czy jest jeszcze aktualne
+other	kiedy wpadniesz po swoje narzędzia
+other	nie wiesz gdzie zostawiłem kluczyki
+other	dzwonię z pytaniem czy otwarte jest dziś
+other	czy mógłby pan mi pomóc dojechać na dworzec
+other	to ty dzwoniłeś do mnie wcześniej
+other	idziesz dziś na trening czy odpuszczasz
+other	chciałem zapytać o cenę usługi malowania ścian
+other	czy to prywatny numer pana sołtysa
+other	przepraszam numer mi się pomylił z numerem sąsiada
+other	kolego dasz mi namiar na tego mechanika
+other	halo słychać mnie bo coś trzeszczy
+other	sprzedaje pan jeszcze te jabłka z ogrodu
+other	czy to numer do weterynarza bo pies kuleje
+other	dzwonię bo wczoraj zostawiłem u pana szalik
+other	potrzebuję hydraulika czy pan się tym zajmuje
+other	dzień dobry szukam pani ewy czy dobrze trafiłem
+other	czy zostały jeszcze bilety na sobotni koncert
+other	ej gdzie jesteś już wszyscy czekają
+other	chciałabym zamówić taksówkę pod dworzec
+other	przepraszam czy dodzwoniłem się do pana zbyszka

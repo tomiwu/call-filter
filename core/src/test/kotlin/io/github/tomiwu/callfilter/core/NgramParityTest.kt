@@ -14,20 +14,17 @@ class NgramParityTest {
         val text: String,
     )
 
-    private fun resource(name: String): ByteArray =
-        NgramParityTest::class.java.getResourceAsStream("/$name")?.use { it.readBytes() }
-            ?: fail("test resource $name is missing")
-
     private fun goldenLines(): List<GoldenLine> =
-        String(resource("golden.tsv"), Charsets.UTF_8)
-            .split('\n')
-            .filter { it.isNotEmpty() }
-            .map { line ->
-                val cells = line.split('\t', limit = CELLS)
-                GoldenLine(cells[0], cells.subList(1, CELLS - 1).map { it.toDouble() }, cells[CELLS - 1])
-            }
+        goldenRows().map { cells ->
+            GoldenLine(
+                topClass = cells[0],
+                probabilities = cells.subList(1, GOLDEN_CELLS - 1).map { it.toDouble() },
+                text = cells.last(),
+            )
+        }
 
-    private val model = parseNgramModel(resource("callerclf.bin")).getOrElse { fail("model must parse: ${it.message}") }
+    private val model =
+        parseNgramModel(testResource("callerclf.bin")).getOrElse { fail("model must parse: ${it.message}") }
 
     @Test
     fun `the model file has the 7 classes of the ADR`() {
@@ -64,7 +61,6 @@ class NgramParityTest {
     }
 
     private companion object {
-        const val CELLS = 9
         const val GOLDEN_COUNT = 200
         const val TOLERANCE = 0.01
         const val EXPORT_PRECISION = 1e-5

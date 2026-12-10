@@ -11,21 +11,11 @@ import java.util.concurrent.atomic.AtomicInteger
  * It prints the model parse time, and the median and p95 time of one line, to the test log.
  */
 class NgramBenchmarkTest {
-    private fun resource(name: String): ByteArray =
-        NgramBenchmarkTest::class.java.getResourceAsStream("/$name")?.use { it.readBytes() }
-            ?: fail("test resource $name is missing")
-
-    private fun texts(): List<String> =
-        String(resource("golden.tsv"), Charsets.UTF_8)
-            .split('\n')
-            .filter { it.isNotEmpty() }
-            .map { it.split('\t', limit = CELLS).last() }
-
     @Test
     fun `print the parse time and the median and p95 time per line`() {
-        val bytes = resource("callerclf.bin")
+        val bytes = testResource("callerclf.bin")
         val model = parseNgramModel(bytes).getOrElse { fail("model must parse") }
-        val texts = texts()
+        val texts = goldenRows().map { it.last() }
         repeat(WARM_UP_ROUNDS) { texts.forEach { model.scoreNgram(it) } }
         val micros = (0 until ROUNDS).flatMap { texts.map { timeMicros { model.scoreNgram(it) } } }
         val parseMicros = (0 until PARSE_RUNS).map { timeMicros { parseNgramModel(bytes) } }
@@ -46,7 +36,6 @@ class NgramBenchmarkTest {
     }
 
     private companion object {
-        const val CELLS = 9
         const val WARM_UP_ROUNDS = 20
         const val ROUNDS = 20
         const val PARSE_RUNS = 10

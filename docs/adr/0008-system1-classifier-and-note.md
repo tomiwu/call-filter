@@ -25,6 +25,31 @@ The call note today is one fixed label, for example `Unknown caller: courier (pa
 - The model file is a local asset of the app. It holds no call data. The training data is invented text only. No real call text enters the repository.
 - Training and evaluation scripts go in `scripts/ml/`. They are not part of the app. They use no network in CI.
 
+### Tier A runtime (Kotlin, issue #63)
+
+`scripts/ml/clf_model.py` is the reference. The Kotlin code in `:core` (`NgramFeatures.kt`, `NgramModel.kt`, `NgramModelFile.kt`) must give the same probabilities. `NgramParityTest` reads `scripts/ml/model/golden.tsv` and fails when a probability differs by 0.01 or more, or when the top class differs. No library is used.
+
+Feature rules:
+
+1. Lower case the text (`String.lowercase()`, root locale). A token is a maximal run of Unicode letters (category `L*`). Digits, punctuation, spaces and combining marks split tokens.
+2. For each token `t`: the feature `w:t`.
+3. For each pair of next tokens `a b`: the feature `b:a b` (one space).
+4. For each token `t`, let `p` be `<` + `t` + `>`. For each `n` in 3, 4, 5 and each window of `n` code points of `p`: the feature `c:<window>`. A window counts code points, not UTF-16 units.
+
+Hash and weights:
+
+5. Hash of a feature: FNV-1a over the UTF-8 bytes, 32 bit, start value = the `seed` of the model file, prime 16777619. Then `h ^= h >>> 16` and `bucket = h & (2^hash_bits - 1)`.
+6. Count the features of each bucket. Weight of a bucket = `(1 + ln(count)) * idf`. A bucket that is not in the file is skipped. Scale the weights to unit length (L2). A text with no known bucket gets a zero vector, so the probabilities come from the bias only.
+7. `logit(class) = bias(class) + scale(class) * sum(weight * int8 weight)`. The probabilities are the softmax of the logits, in the class order of the file.
+
+File reader:
+
+- The layout is in the header of `clf_model.py` and in `NgramModelFile.kt`. Numbers are little endian. The idf is a half-precision float (`halfToDouble`).
+- `parseNgramModel` returns `Either<CallFilterError, NgramModel>`. A file that is too short, has a wrong magic, version, size, hash bits, a class that is not one of the 7 keys, a class twice, buckets that are not strictly ascending or outside the hash space, or a number that is not finite gives `CallFilterError.InvalidModelFile`.
+- The class names of the file are the keys of `CallerCategory` (`courier`, `known_person`, `clinic_or_office`, `marketing`, `finance`, `bank_fraud`, `other`).
+- The app reads the file from the asset `callerclf.bin`. The `:screening` build copies it from `scripts/ml/model/`. `NgramClassifierAdapter` reads it once, at the first `classify`.
+- `NgramBenchmarkTest` prints the parse time and the median and p95 time of one line to the test log. It is not a CI gate. The emulator load time (target: less than 50 ms) is measured on a device.
+
 ### Categories
 
 There are 7 categories.

@@ -17,6 +17,13 @@ kotlin {
     }
 }
 
+sourceSets {
+    test {
+        // The parity test reads the model file and golden.tsv that scripts/ml/export.py writes (issue #63).
+        resources.srcDir(rootProject.layout.projectDirectory.dir("scripts/ml/model"))
+    }
+}
+
 dependencies {
     implementation(libs.arrow.core)
     testImplementation(platform(libs.junit.bom))
@@ -30,6 +37,8 @@ jacoco {
 
 tasks.test {
     useJUnitPlatform()
+    // The n-gram micro-benchmark prints its numbers to the log (it is not a gate).
+    testLogging.showStandardStreams = true
     finalizedBy(tasks.jacocoTestReport)
 }
 

@@ -95,6 +95,13 @@ sealed interface CallFilterError {
         override val message: String get() = "speech-to-text $stage failed: $reason"
     }
 
+    /** The classifier model file is missing, corrupt, or not of a known version. [reason] holds no file content. */
+    data class InvalidModelFile(
+        val reason: String,
+    ) : CallFilterError {
+        override val message: String get() = "invalid model file: $reason"
+    }
+
     /** The Telegram bot token or chat id is not set. [setting] names the missing item. */
     data class TelegramNotConfigured(
         val setting: String,

@@ -1,16 +1,20 @@
 package io.github.tomiwu.callfilter.core
 
-/** The 7 caller categories of ADR 0008. The order is the order of the ADR table. */
+/**
+ * The 7 caller categories of ADR 0008. The order is the order of the ADR table.
+ * [key] is the class name in the model file (`scripts/ml/model/callerclf.bin`).
+ */
 enum class CallerCategory(
     val label: String,
+    val key: String,
 ) {
-    Courier("Courier"),
-    KnownPerson("Known person"),
-    ClinicOrOffice("Clinic or office"),
-    Marketing("Marketing"),
-    Finance("Finance offer"),
-    BankFraud("Bank fraud"),
-    Other("Other"),
+    Courier("Courier", "courier"),
+    KnownPerson("Known person", "known_person"),
+    ClinicOrOffice("Clinic or office", "clinic_or_office"),
+    Marketing("Marketing", "marketing"),
+    Finance("Finance offer", "finance"),
+    BankFraud("Bank fraud", "bank_fraud"),
+    Other("Other", "other"),
     ;
 
     /** True for a class that lets the call pass. */

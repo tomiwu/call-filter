@@ -80,9 +80,8 @@ def category_accuracy(items: Sequence[Scored]) -> float:
     return ratio(sum(i.truth == i.predicted for i in items), len(items))
 
 
-def action_accuracy(items: Sequence[Scored], action: Callable[[Scored], str] = None) -> float:
-    pick = action or argmax_action
-    return ratio(sum(pick(i) == clf_data.action_of(i.truth) for i in items), len(items))
+def action_accuracy(items: Sequence[Scored], action: Callable[[Scored], str] = argmax_action) -> float:
+    return ratio(sum(action(i) == clf_data.action_of(i.truth) for i in items), len(items))
 
 
 def policy_action_accuracy(items: Sequence[Scored]) -> float:

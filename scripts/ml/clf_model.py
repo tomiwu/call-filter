@@ -40,6 +40,7 @@ import math
 import struct
 from collections import Counter
 from dataclasses import dataclass
+from functools import cached_property
 from pathlib import Path
 from typing import Sequence
 
@@ -122,16 +123,20 @@ class Model:
     idf: tuple[float, ...]
     weights: tuple[tuple[int, ...], ...]  # one tuple of K int8 values for each feature
 
-    def idf_map(self) -> dict[int, float]:
+    @cached_property
+    def _idf_by_bucket(self) -> dict[int, float]:
         return dict(zip(self.buckets, self.idf))
+
+    @cached_property
+    def _row_by_bucket(self) -> dict[int, int]:
+        return {b: i for i, b in enumerate(self.buckets)}
 
     def logits(self, text: str) -> list[float]:
         counts = bucket_counts(text, self.seed, self.hash_bits)
-        vector = sparse_vector(counts, self.idf_map())
-        column = {b: i for i, b in enumerate(self.buckets)}
+        vector = sparse_vector(counts, self._idf_by_bucket)
         sums = [0.0] * len(self.classes)
         for b, value in vector.items():
-            for k, q in enumerate(self.weights[column[b]]):
+            for k, q in enumerate(self.weights[self._row_by_bucket[b]]):
                 sums[k] += value * q
         return [self.bias[k] + self.scale[k] * sums[k] for k in range(len(self.classes))]
 
@@ -204,8 +209,13 @@ def from_bytes(data: bytes) -> Model:
     pos = HEADER.size
     names: list[str] = []
     for _ in range(k):
+        if pos >= len(data):
+            raise ModelError("file ends inside the class names")
         length = data[pos]
-        names.append(data[pos + 1 : pos + 1 + length].decode("utf-8"))
+        try:
+            names.append(data[pos + 1 : pos + 1 + length].decode("utf-8"))
+        except UnicodeDecodeError as error:
+            raise ModelError("class name is not UTF-8") from error
         pos += 1 + length
     expected = pos + 8 * k + f * (4 + 2 + k)
     if len(data) != expected:

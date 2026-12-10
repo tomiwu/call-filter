@@ -88,6 +88,14 @@ class FormatTest(unittest.TestCase):
             with self.assertRaises(clf_model.ModelError):
                 clf_model.from_bytes(bad)
 
+    def test_cut_or_broken_class_names_are_rejected(self):
+        data = clf_model.to_bytes(tiny_model())
+        header = clf_model.HEADER.size
+        broken_name = data[: header + 1] + b"\xff" + data[header + 2 :]
+        for bad in (data[:header], data[: header + 3], broken_name):
+            with self.assertRaises(clf_model.ModelError):
+                clf_model.from_bytes(bad)
+
     def test_buckets_are_ascending(self):
         buckets = tiny_model().buckets
         self.assertEqual(sorted(buckets), list(buckets))

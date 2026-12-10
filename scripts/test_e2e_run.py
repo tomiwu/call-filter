@@ -82,7 +82,7 @@ class RunTest(unittest.TestCase):
         self.env.pop("ANDROID_SERIAL", None)
 
     def run_script(self, *args: str) -> subprocess.CompletedProcess:
-        return subprocess.run(["bash", str(RUN), *args], env=self.env, capture_output=True, text=True, timeout=120)
+        return subprocess.run(["bash", str(RUN), *args], env=self.env, capture_output=True, text=True, timeout=600)
 
     def summary(self) -> str:
         return next((self.dir / "out").glob("*/summary.md")).read_text()

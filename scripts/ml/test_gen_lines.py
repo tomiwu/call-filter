@@ -246,6 +246,15 @@ class CliTest(unittest.TestCase):
 
         self.assertEqual(set(), ids("train") & ids("holdout"))
 
+    def test_missing_hand_file_is_an_error(self):
+        result = subprocess.run(
+            [sys.executable, str(HERE / "gen_lines.py"), "--hand", str(HERE / "no_such_file.tsv")],
+            capture_output=True,
+            text=True,
+        )
+        self.assertNotEqual(0, result.returncode)
+        self.assertEqual("", result.stdout)
+
     def test_output_file_option_writes_the_same_rows(self):
         import tempfile
 

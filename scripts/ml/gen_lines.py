@@ -55,34 +55,40 @@ def digit_words(rng: random.Random, length: int) -> str:
     return " ".join(rng.choice(grammar_pl.DIGIT_WORDS) for _ in range(length))
 
 
+_SIMPLE_POOLS = {
+    "name": grammar_pl.NAMES,
+    "courier": grammar_pl.COURIERS,
+    "bank": grammar_pl.BANKS,
+    "telco": grammar_pl.TELCOS,
+    "hour": grammar_pl.HOURS,
+    "day": grammar_pl.DAYS,
+    "amount": grammar_pl.AMOUNTS,
+    "product": grammar_pl.PRODUCTS,
+    "street": grammar_pl.STREETS,
+}
+_OFFICE_FORMS = {"office": 0, "office_gen": 1, "office_loc": 2}
+
+
 def _slot_value(rng: random.Random, name: str, cache: dict[str, str]) -> str:
-    """One value per slot name for the whole line, so a name or an office repeats in the line."""
+    """One value per slot name for the whole line, so a name or an office repeats in the line.
+
+    The three office slots share one office, in three case forms.
+    """
+    if name in _OFFICE_FORMS:
+        index = int(_slot_value(rng, "office_index", cache))
+        return grammar_pl.OFFICES[index][_OFFICE_FORMS[name]]
     if name not in cache:
-        cache[name] = _draw(rng, name, cache)
+        cache[name] = _draw(rng, name)
     return cache[name]
 
 
-def _draw(rng: random.Random, name: str, cache: dict[str, str]) -> str:
-    simple = {
-        "name": grammar_pl.NAMES,
-        "courier": grammar_pl.COURIERS,
-        "bank": grammar_pl.BANKS,
-        "telco": grammar_pl.TELCOS,
-        "hour": grammar_pl.HOURS,
-        "day": grammar_pl.DAYS,
-        "amount": grammar_pl.AMOUNTS,
-        "product": grammar_pl.PRODUCTS,
-        "street": grammar_pl.STREETS,
-    }
-    if name in simple:
-        return rng.choice(simple[name])
+def _draw(rng: random.Random, name: str) -> str:
+    if name in _SIMPLE_POOLS:
+        return rng.choice(_SIMPLE_POOLS[name])
     if name == "digits":
         return digit_words(rng, rng.randint(6, 9))
-    office_forms = {"office": 0, "office_gen": 1, "office_loc": 2}
-    if name in office_forms:
-        if "office_index" not in cache:
-            cache["office_index"] = str(rng.randrange(len(grammar_pl.OFFICES)))
-        return grammar_pl.OFFICES[int(cache["office_index"])][office_forms[name]]
+    if name == "office_index":
+        return str(rng.randrange(len(grammar_pl.OFFICES)))
     raise KeyError(f"unknown slot {name}")  # a grammar bug; the tests catch it
 
 
@@ -105,7 +111,7 @@ def add_noise(rng: random.Random, text: str, level: float) -> str:
     words = text.split(" ")
     kept = [word for word in words if len(words) <= 2 or rng.random() >= P_WORD_DROP * level]
     out: list[str] = []
-    for word in map(lambda w: _noisy_word(rng, w, level), kept):
+    for word in (_noisy_word(rng, w, level) for w in kept):
         if out and rng.random() < P_MERGE * level:
             out[-1] = out[-1] + word
         else:
@@ -129,7 +135,6 @@ def _compose(rng: random.Random, split: str, body: str) -> str:
         + _maybe(rng, P_CLOSER, grammar_pl.CLOSERS[split])
     )
     return " ".join(fill(rng, " ".join(parts)).lower().split())
-
 
 
 def component_ids(split: str) -> frozenset[str]:
@@ -212,7 +217,7 @@ def _parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = _parse_args(argv)
-    exclude = frozenset(text for _, text in load_tsv(args.hand)) if args.hand.exists() else frozenset()
+    exclude = frozenset(text for _, text in load_tsv(args.hand))
     rows = generate(args.seed, args.split, args.per_category, args.noise, exclude)
     text = _format(rows, args.ids)
     if args.out:

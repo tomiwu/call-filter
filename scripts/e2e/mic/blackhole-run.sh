@@ -24,16 +24,33 @@ CFAUDIO="${CFAUDIO:-$HERE/.build/cfaudio}"
 
 # One run at a time: the default input is shared by the whole Mac. The lock names the emulator serial.
 LOCK="${CF_LOCK_DIR:-${TMPDIR:-/tmp}/callfilter-blackhole.lock}"
+read_lock_pid() {
+  sed -n 1p "$LOCK/info" 2>/dev/null | tr -d '[:space:]'
+}
+
 acquire_lock() {
-  mkdir "$LOCK" 2>/dev/null && return 0
-  local pid; pid="$(sed -n 1p "$LOCK/info" 2>/dev/null)"
-  # The owner writes "info" just after mkdir. Wait once before you call an empty lock stale.
-  if [ -z "$pid" ]; then sleep 1; pid="$(sed -n 1p "$LOCK/info" 2>/dev/null)"; fi
-  if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
-    die "another run (pid $pid, $(sed -n 2p "$LOCK/info" 2>/dev/null)) holds the lock $LOCK" 3
-  fi
+  if mkdir "$LOCK" 2>/dev/null; then return 0; fi
+  local waited=0 pid
+  # The owner writes "info" just after mkdir. Poll before you call an empty lock stale.
+  while [ "$waited" -lt 10 ]; do
+    pid="$(read_lock_pid)"
+    if [ -n "$pid" ]; then
+      if kill -0 "$pid" 2>/dev/null; then
+        die "another run (pid $pid, $(sed -n 2p "$LOCK/info" 2>/dev/null)) holds the lock $LOCK" 3
+      fi
+      break
+    fi
+    sleep 0.1
+    waited=$((waited + 1))
+  done
   rm -rf "$LOCK"
-  mkdir "$LOCK" 2>/dev/null || die "cannot take the lock $LOCK" 3
+  local tries=0
+  while [ "$tries" -lt 10 ]; do
+    if mkdir "$LOCK" 2>/dev/null; then return 0; fi
+    sleep 0.1
+    tries=$((tries + 1))
+  done
+  die "cannot take the lock $LOCK" 3
 }
 acquire_lock
 printf '%s\n%s\n' "$$" "$ANDROID_SERIAL" > "$LOCK/info"

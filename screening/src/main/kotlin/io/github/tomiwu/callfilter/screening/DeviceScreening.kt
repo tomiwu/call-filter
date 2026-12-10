@@ -28,6 +28,7 @@ import io.github.tomiwu.callfilter.core.PhoneNumber
 import io.github.tomiwu.callfilter.core.RemoteSpeechPattern
 import io.github.tomiwu.callfilter.core.ScreeningPorts
 import io.github.tomiwu.callfilter.core.TelegramNotifierPort
+import io.github.tomiwu.callfilter.core.answerDelayMillis
 import io.github.tomiwu.callfilter.core.screenIncomingCall
 import io.github.tomiwu.callfilter.core.selectTelegramNotifier
 
@@ -44,6 +45,12 @@ internal class DeviceScreeningDeps(
     override val notes: NoteSaver by lazy { ScreeningNoteStore(context) }
 
     override fun filterEnabled(): Boolean = allOn(config.filterEnabled, ScreeningSettings(context)::filterOn)
+
+    override fun answerDelayMs(): Long = answerDelayMillis(ScreeningSettings(context).answerDelaySeconds())
+
+    override val clock: ElapsedClockPort = ElapsedClockPort { SystemClock.elapsedRealtime() }
+
+    override fun sleep(ms: Long) = Thread.sleep(ms)
 
     override fun newGreeting(): CancellableGreeting = SpeakerGreetingPlayer(context)
 

@@ -138,6 +138,15 @@ rows_wait() { # number seconds: wait for the first row of the number; the rows s
 }
 clear_call_log() { adbs content delete --uri content://call_log/calls >/dev/null; }
 
+# The ring delay ("Answer after") in seconds. The debug provider stores it and answers with the stored value.
+# The rows of scenarios.tsv run with 0, so the filter answers at once as before.
+set_delay() { # seconds
+  local reply
+  reply="$("$ADB" shell content call --uri "$PROVIDER" --method answer_delay --arg "$1" </dev/null 2>&1 | tr -d '\r')"
+  case "$reply" in *"answer_delay_s=$1"*) return 0 ;; esac
+  log "ring delay not set to $1: $reply"; return 1
+}
+
 # --- Incoming call rows (scenarios.tsv) ---
 check() { # name expect number
   local L="$OUT/$1.log" got
@@ -179,6 +188,7 @@ start_incoming() { # name
   for part in before after; do
     if [ -f "$FIX/$name.$part.pcm" ]; then put_file "$FIX/$name.$part.pcm" files/e2e/$part.pcm; else rm_file files/e2e/$part.pcm; fi
   done
+  set_delay 0 || return 1
   "$ADB" logcat -c </dev/null
   "$ADB" emu gsm call "$S_NUMBER" >/dev/null </dev/null
   case "$S_EXPECT" in
@@ -276,6 +286,43 @@ kind_missed_contact() { # base
   GOT="missed-no-note"
 }
 
+# --- Ring delay rows. An unknown caller (no contact, a greeting) rings first and the filter answers later. ---
+# Place the call with a delay of $2 seconds and wait until the engine logs the start of the ring.
+ring_call() { # number delay_seconds
+  clear_call_log
+  put_file "$FIX/greeting.wav" files/greeting.wav
+  rm_file files/e2e/before.pcm; rm_file files/e2e/after.pcm
+  set_delay "$2" || { GOT="delay-not-set"; return 1; }
+  "$ADB" logcat -c </dev/null
+  "$ADB" emu gsm call "$1" >/dev/null </dev/null
+  wait_log "ring: decision Ring, answer after ${2}000 ms" 15 || { GOT="no-ring-line"; return 1; }
+}
+
+# The filter answers about $2 seconds after the ring began, and not before. The log has epoch times.
+kind_answer_delay() { # number delay_seconds
+  ring_call "$1" "$2" || return
+  wait_log "answer: requested" $(($2 + 15)) || { GOT="no-answer"; return; }
+  "$ADB" logcat -d -v epoch -s CallFilter:V </dev/null > "$OUT/answer_delay.log"
+  local gap; gap="$(ui gap "$OUT/answer_delay.log" "ring: decision Ring, answer after" "answer: requested")" || { GOT="no-gap"; return; }
+  # Not before the delay (0.2 s for the rounding of the log), and not later than 3 s after it.
+  if awk -v g="$gap" -v d="$2" 'BEGIN { exit !(g >= d - 0.2 && g <= d + 3) }'; then GOT="answered-after-delay"
+  else GOT="answered-at-${gap}s"; fi
+}
+
+# The caller hangs up after $3 seconds, before the delay of $2 seconds ends: no answer, no screening, no note.
+kind_hangup_during_delay() { # number delay_seconds hangup_seconds
+  ring_call "$1" "$2" || return
+  sleep "$3"
+  "$ADB" emu gsm cancel "$1" >/dev/null 2>&1 </dev/null
+  idle_wait 15 || { GOT="call-not-ended"; return; }
+  sleep "$2"
+  "$ADB" logcat -d -s CallFilter:V </dev/null > "$OUT/hangup_during_delay.log"
+  grep -qE "answer:|screening: started|greeting: playing" "$OUT/hangup_during_delay.log" && { GOT="answered"; return; }
+  rows_wait "$1" 20 || { GOT="no-log-row"; return; }
+  [ "$ROWS" = "$(printf 'missed\t')" ] || { GOT="bad-log-row($ROWS)"; return; }
+  GOT="no-answer-no-note"
+}
+
 while IFS=$'\t' read -r -u 3 name kind number base expect arg; do
   [[ -z "$name" || "$name" == \#* ]] && continue
   selected "$name" || continue
@@ -287,6 +334,8 @@ while IFS=$'\t' read -r -u 3 name kind number base expect arg; do
     incall_pass) kind_incall_pass "$base" ;;
     calllog_note) kind_calllog_note "$base" "$arg" ;;
     missed_contact) kind_missed_contact "$base" ;;
+    answer_delay) kind_answer_delay "$number" "$arg" ;;
+    hangup_during_delay) kind_hangup_during_delay "$number" "${arg%%,*}" "${arg##*,}" ;;
     *) GOT="unknown-kind" ;;
   esac
   record "$name" "$kind" "$expect" "$GOT" $t0
@@ -296,6 +345,7 @@ while IFS=$'\t' read -r -u 3 name kind number base expect arg; do
 done 3< "$HERE/scenarios-ui.tsv"
 
 rm_file files/e2e/before.pcm; rm_file files/e2e/after.pcm
+set_delay 0 >/dev/null 2>&1 || true
 ui summary "$RESULTS" > "$OUT/summary.md"
 echo; column -t -s $'\t' "$RESULTS"; echo "summary: $OUT/summary.md"; echo "logs: $OUT"
 [ "$ran" -gt 0 ] || { echo "E2E: no row ran (check the scenario names)" >&2; exit 1; }

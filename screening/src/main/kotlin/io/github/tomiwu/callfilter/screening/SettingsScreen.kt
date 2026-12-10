@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.AppOpsManager
 import android.content.Context
 import android.content.Intent
+import android.widget.SeekBar
 import io.github.tomiwu.callfilter.app.audio.ImportResult
 import io.github.tomiwu.callfilter.app.dialer.accessibilitySettingsIntent
 import io.github.tomiwu.callfilter.core.StatusKind
@@ -30,6 +31,21 @@ internal fun greetingRowText(
     noneText: String,
     summary: () -> String,
 ): String = if (stored) summary() else noneText
+
+/** The listener of the "Answer after" slider. It reports each position, so no branch is needed. */
+internal class AnswerDelayListener(
+    private val onChange: (Int) -> Unit,
+) : SeekBar.OnSeekBarChangeListener {
+    override fun onProgressChanged(
+        seekBar: SeekBar,
+        progress: Int,
+        fromUser: Boolean,
+    ) = onChange(progress)
+
+    override fun onStartTrackingTouch(seekBar: SeekBar) = Unit
+
+    override fun onStopTrackingTouch(seekBar: SeekBar) = Unit
+}
 
 internal const val REQUEST_PICK_GREETING = 2
 

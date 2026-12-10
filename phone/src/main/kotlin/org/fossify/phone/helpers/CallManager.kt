@@ -10,6 +10,7 @@ import org.fossify.phone.extensions.getStateCompat
 import org.fossify.phone.extensions.hasCapability
 import org.fossify.phone.extensions.isConference
 import org.fossify.phone.models.AudioRoute
+import io.github.tomiwu.callfilter.screening.ScreeningHost
 import java.util.concurrent.CopyOnWriteArraySet
 
 // inspired by https://github.com/Chooloo/call_manage
@@ -150,6 +151,8 @@ class CallManager {
         }
 
         fun accept() {
+            // Tell the screening engine first: Telecom can still report RINGING for a moment after the answer.
+            call?.let { ScreeningHost.onAnswerRequested(it) }
             call?.answer(VideoProfile.STATE_AUDIO_ONLY)
         }
 

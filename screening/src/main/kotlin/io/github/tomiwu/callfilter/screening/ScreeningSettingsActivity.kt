@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.widget.SeekBar
 import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
@@ -17,11 +18,13 @@ import io.github.tomiwu.callfilter.app.audio.removeGreeting
 import io.github.tomiwu.callfilter.app.ifPresent
 import io.github.tomiwu.callfilter.app.settings.ScreeningSettings
 import io.github.tomiwu.callfilter.app.settings.TelegramDeviceSettings
+import io.github.tomiwu.callfilter.core.MAX_ANSWER_DELAY_SECONDS
 import io.github.tomiwu.callfilter.core.greetingSummary
 import io.github.tomiwu.callfilter.core.statusRows
 
 /**
- * Edge: the settings of the call filter. Rows: the filter switch, the greeting (import, play, remove),
+ * Edge: the settings of the call filter. Rows: the filter switch, the ring delay ("Answer after", 0 to 30 s),
+ * the greeting (import, play, remove),
  * the Telegram notice (off by default; the token and the chat id only in masked fields) and a status block.
  * It has no branch: the pure helpers in SettingsScreen.kt and `:core` decide.
  * It never logs the token or the chat id, and it never fills a secret back into a field.
@@ -36,6 +39,15 @@ class ScreeningSettingsActivity : Activity() {
         setContentView(R.layout.activity_screening_settings)
         find<Switch>(R.id.settings_filter_switch).setOnCheckedChangeListener { _, on -> settings.setFilterOn(on) }
         find<Switch>(R.id.settings_telegram_switch).setOnCheckedChangeListener { _, on -> telegram.setEnabled(on) }
+        find<SeekBar>(R.id.settings_answer_delay).apply {
+            max = MAX_ANSWER_DELAY_SECONDS
+            setOnSeekBarChangeListener(
+                AnswerDelayListener { seconds ->
+                    settings.setAnswerDelaySeconds(seconds)
+                    showAnswerDelay(seconds)
+                },
+            )
+        }
         onClick(R.id.settings_greeting_import) { startActivityForResult(greetingPickerIntent(), REQUEST_PICK_GREETING) }
         onClick(R.id.settings_greeting_play) { player.play().onLeft { toast(R.string.settings_play_failed) } }
         onClick(R.id.settings_greeting_remove) { removeAndRender() }
@@ -68,6 +80,8 @@ class ScreeningSettingsActivity : Activity() {
     private fun render() {
         find<Switch>(R.id.settings_filter_switch).isChecked = settings.filterOn()
         find<Switch>(R.id.settings_telegram_switch).isChecked = telegram.enabled()
+        find<SeekBar>(R.id.settings_answer_delay).progress = settings.answerDelaySeconds()
+        showAnswerDelay(settings.answerDelaySeconds())
         renderGreeting()
         find<TextView>(R.id.settings_telegram_token_status).text =
             getString(R.string.settings_telegram_token_status, getString(secretStatusRes(telegram.hasToken())))
@@ -102,6 +116,10 @@ class ScreeningSettingsActivity : Activity() {
     }
 
     private fun toast(resId: Int) = Toast.makeText(this, resId, Toast.LENGTH_SHORT).show()
+}
+
+private fun Activity.showAnswerDelay(seconds: Int) {
+    find<TextView>(R.id.settings_answer_delay_label).text = getString(R.string.settings_answer_delay_label, seconds)
 }
 
 private fun <V : View> Activity.find(id: Int): V = findViewById(id)

@@ -6,7 +6,8 @@
         <!--
             Debug builds only. The test harness reads the call list with:
             adb shell content query, with the URI content://io.github.tomiwu.callfilter.debug.calllog/entries
-            The provider is read-only. It is exported so the adb shell can read it. A release build has no such file.
+            The provider has no insert, update or delete. Its one command, `call` with the method answer_delay, sets the
+            ring delay (0 to 30 s) for a test. It is exported so the adb shell can use it. A release build has no such file.
         -->
         <provider
             android:name="io.github.tomiwu.callfilter.screening.CallLogDebugProvider"

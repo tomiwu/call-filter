@@ -22,7 +22,7 @@ case "$1" in
   emu)
     [ "$2" = gsm ] && [ "$3" = list ] && [ -f "$D/outbound" ] && echo "outbound to  +48111000009 : active"
     echo OK; exit 0 ;;
-  logcat) exit 0 ;;
+  logcat) case "$*" in *" -d"*) [ -f "$D/logcat.txt" ] && cat "$D/logcat.txt" ;; esac; exit 0 ;;
   shell) shift ;;
   *) exit 0 ;;
 esac
@@ -33,7 +33,10 @@ case "$1 $2" in
     if [ "$3 $4" = "500 2100" ]; then touch "$D/outbound"; fi
     if [ "$3 $4" = "500 900" ]; then rm -f "$D/outbound"; [ -f "$D/no-row" ] || touch "$D/row"; fi ;;
   "dumpsys telephony.registry") echo "mCallState=0" ;;
-  "content query") [ -f "$D/row" ] && echo "Row: 0 direction=outgoing, number=+48111000009, started_at=1, duration=3, note=" || echo "No result found." ;;
+  "content call") echo "Result: Bundle[{answer_delay_s=${@: -1}}]" ;;
+  "content query")
+    if [ -f "$D/missed" ]; then echo "Row: 0 direction=missed, number=+48111000012, started_at=1, duration=0, note="; exit 0; fi
+    [ -f "$D/row" ] && echo "Row: 0 direction=outgoing, number=+48111000009, started_at=1, duration=3, note=" || echo "No result found." ;;
 esac
 exit 0
 """
@@ -45,6 +48,14 @@ DUMP = """<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>
   <node text="" resource-id="PKG:id/call_end" bounds="[400,800][600,1000]" />
 </hierarchy>
 """.replace("PKG", PKG)
+
+
+def ring_log(answer_after: float | None, extra: str = "") -> str:
+    """CallFilter lines in `logcat -v epoch` format. The ring starts at 1700000000.0."""
+    lines = ["1700000000.000  1  1 I CallFilter: ring: decision Ring, answer after 5000 ms"]
+    if answer_after is not None:
+        lines.append(f"{1700000000.0 + answer_after:.3f}  1  1 I CallFilter: answer: requested, state RINGING")
+    return "\n".join([*lines, extra]) + "\n"
 
 
 class RunTest(unittest.TestCase):
@@ -100,6 +111,37 @@ class RunTest(unittest.TestCase):
         result = self.run_script("dial_out")
         self.assertEqual(result.returncode, 1)
         self.assertIn("no-log-row", self.summary())
+
+    def test_answer_delay_passes_when_the_answer_comes_after_the_delay(self) -> None:
+        (self.dir / "logcat.txt").write_text(ring_log(5.12))
+        result = self.run_script("answer_delay")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("| answer_delay | answer_delay | answered-after-delay | answered-after-delay | PASS |", self.summary())
+        self.assertIn("--method answer_delay --arg 5", (self.dir / "calls.log").read_text())
+
+    def test_answer_delay_fails_when_the_answer_comes_before_the_delay(self) -> None:
+        (self.dir / "logcat.txt").write_text(ring_log(2.0))
+        result = self.run_script("answer_delay")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("answered-at-2.00s | FAIL", self.summary())
+
+    def test_answer_delay_fails_when_the_answer_comes_much_too_late(self) -> None:
+        (self.dir / "logcat.txt").write_text(ring_log(9.5))
+        self.assertEqual(self.run_script("answer_delay").returncode, 1)
+
+    def test_hangup_during_delay_passes_with_no_answer_and_a_missed_row_with_no_note(self) -> None:
+        (self.dir / "logcat.txt").write_text(ring_log(None, "1700000002.500  1  1 I CallFilter: delay: the call ended"))
+        (self.dir / "missed").touch()
+        result = self.run_script("hangup_during_delay")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("no-answer-no-note | no-answer-no-note | PASS |", self.summary())
+
+    def test_hangup_during_delay_fails_when_the_filter_answered(self) -> None:
+        (self.dir / "logcat.txt").write_text(ring_log(5.1))
+        (self.dir / "missed").touch()
+        result = self.run_script("hangup_during_delay")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("answered | FAIL", self.summary())
 
     def test_a_name_that_matches_no_row_exits_non_zero(self) -> None:
         self.assertEqual(self.run_script("no_such_row").returncode, 1)

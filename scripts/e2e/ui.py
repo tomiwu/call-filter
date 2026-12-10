@@ -6,6 +6,8 @@
   ui.py digits  DUMP.xml NUMBER    exit 0 when a node text has the digits of NUMBER (spaces and signs ignored)
   ui.py rows    ROWS.txt NUMBER    print "direction<TAB>note" for each provider row of NUMBER
   ui.py summary RESULTS.tsv        print the Markdown summary table
+  ui.py gap     LOG.txt START END  print the seconds between the first CallFilter log line with START and the first
+                                   with END (exit 1: a line is missing). LOG.txt comes from `logcat -d -v epoch`.
 
 DUMP.xml comes from `uiautomator dump`. ROWS.txt comes from `adb shell content query` on the debug call-log provider.
 """
@@ -17,6 +19,7 @@ import xml.etree.ElementTree as ET
 
 BOUNDS = re.compile(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]")
 ROW = re.compile(r"^Row: \d+ direction=(?P<direction>[^,]*), number=(?P<number>[^,]*),.*? note=(?P<note>.*)$")
+STAMP = re.compile(r"^\s*(?P<time>\d+\.\d+)\s.*?\bCallFilter\s*:\s(?P<text>.*)$")
 MIN_TAIL_DIGITS = 9
 
 
@@ -64,6 +67,18 @@ def rows_for(rows: str, number: str) -> list[tuple[str, str]]:
     ]
 
 
+def first_time(log: str, text: str) -> float | None:
+    """The epoch time of the first CallFilter line that contains TEXT."""
+    found = (STAMP.match(line) for line in log.splitlines())
+    return next((float(line["time"]) for line in found if line and text in line["text"]), None)
+
+
+def gap_seconds(log: str, start: str, end: str) -> float | None:
+    """The seconds from the first line with START to the first line with END. None when a line is missing."""
+    begin, finish = first_time(log, start), first_time(log, end)
+    return None if begin is None or finish is None else finish - begin
+
+
 def cell(value: str) -> str:
     return value.replace("|", "\\|")
 
@@ -96,6 +111,10 @@ def run(argv: list[str]) -> int:
         for direction, note in rows_for(read(args[0]), args[1]):
             print(f"{direction}\t{note}")
         return 0
+    if command == "gap" and len(args) == 3:
+        seconds = gap_seconds(read(args[0]), args[1], args[2])
+        print(f"{seconds:.2f}" if seconds is not None else "", end="\n" if seconds is not None else "")
+        return 0 if seconds is not None else 1
     if command == "summary" and len(args) == 1:
         print(summary(read(args[0])), end="")
         return 0

@@ -34,4 +34,27 @@ class ScreeningSettingsTest {
         settings.setGreetingName("")
         assertEquals("", settings.greetingName())
     }
+
+    @Test
+    fun `the answer delay is 10 seconds by default`() {
+        assertEquals(10, settings.answerDelaySeconds())
+    }
+
+    @Test
+    fun `the answer delay is kept`() {
+        settings.setAnswerDelaySeconds(25)
+        assertEquals(25, settings.answerDelaySeconds())
+
+        settings.setAnswerDelaySeconds(0)
+        assertEquals(0, settings.answerDelaySeconds())
+    }
+
+    @Test
+    fun `an answer delay outside 0 to 30 is kept inside the range`() {
+        settings.setAnswerDelaySeconds(45)
+        assertEquals(30, settings.answerDelaySeconds())
+
+        settings.setAnswerDelaySeconds(-3)
+        assertEquals(0, settings.answerDelaySeconds())
+    }
 }

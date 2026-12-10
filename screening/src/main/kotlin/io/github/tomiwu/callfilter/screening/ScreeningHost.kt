@@ -7,14 +7,20 @@ import java.util.concurrent.atomic.AtomicReference
 
 /** What an in-call service needs from the engine. [ScreeningCoordinator] is the real one. */
 interface ScreeningEngine {
-    /** True when the engine takes the call. Then the host must not ring and must not open its call screen. */
+    /**
+     * True when the engine takes the call with no ring. Then the host must not ring and must not open its call screen.
+     * False: the host handles the call as normal. An unknown caller rings first when a ring delay is set.
+     */
     fun onCallAdded(call: Call): Boolean
 
     fun onCallRemoved(call: Call)
 
     fun onAudioStateChanged(state: CallAudioState)
 
-    /** True while the engine waits for its decision on the call. */
+    /** The user tapped Answer on a call. The engine then does not answer it after the ring delay. */
+    fun onAnswerRequested(call: Call)
+
+    /** True while the engine screens the call with no ring, and the host must show nothing for it. */
     fun isScreening(call: Call): Boolean
 }
 
@@ -25,6 +31,8 @@ private object NoScreeningEngine : ScreeningEngine {
     override fun onCallRemoved(call: Call) = Unit
 
     override fun onAudioStateChanged(state: CallAudioState) = Unit
+
+    override fun onAnswerRequested(call: Call) = Unit
 
     override fun isScreening(call: Call): Boolean = false
 }
@@ -62,6 +70,8 @@ object ScreeningHost : ScreeningEngine {
     override fun onCallRemoved(call: Call) = engine.get().onCallRemoved(call)
 
     override fun onAudioStateChanged(state: CallAudioState) = engine.get().onAudioStateChanged(state)
+
+    override fun onAnswerRequested(call: Call) = engine.get().onAnswerRequested(call)
 
     override fun isScreening(call: Call): Boolean = engine.get().isScreening(call)
 }

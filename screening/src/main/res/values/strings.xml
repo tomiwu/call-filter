@@ -22,6 +22,8 @@
     <string name="setup_done_action">Done</string>
     <string name="settings_row">Call filter</string>
     <string name="settings_filter_switch">Call filter on</string>
+    <string name="settings_answer_delay_label">Answer after: %1$d s</string>
+    <string name="settings_answer_delay_help">An unknown call rings for this time. Then the filter answers it. You can answer or reject the call before. Then the filter does not screen it. 0 means no ring.</string>
     <string name="settings_greeting_title">Greeting</string>
     <string name="settings_greeting_none">No greeting imported. Without a greeting, the filter does not answer a call.</string>
     <string name="settings_greeting_import">Import</string>

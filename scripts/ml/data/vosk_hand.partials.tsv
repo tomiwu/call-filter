@@ -1,0 +1,3167 @@
+courier	darkman	1	1000	dzień dobry
+courier	darkman	1	1600	dzień dobry kurier
+courier	darkman	1	2000	dzień dobry kurier jestem
+courier	darkman	1	2400	dzień dobry kurier jestem pod pana
+courier	darkman	1	2600	dzień dobry kurier jestem pod pana domem
+courier	darkman	1	3200	dzień dobry kurier jestem pod pana domem proszę
+courier	darkman	1	3400	dzień dobry kurier jestem pod pana domem proszę wyjść
+courier	darkman	1	3600	dzień dobry kurier jestem pod pana domem proszę wyjść po
+courier	darkman	1	3800	dzień dobry kurier jestem pod pana domem proszę wyjść po odbiór
+courier	darkman	2	800	mam
+courier	darkman	2	1000	mam tu
+courier	darkman	2	1400	mam tu paczkę dla
+courier	darkman	2	2000	mam tu paczkę dla państwa
+courier	darkman	2	2200	mam tu paczkę dla państwa ale
+courier	darkman	2	2600	mam tu paczkę dla państwa ale furtkę
+courier	darkman	2	2800	mam tu paczkę dla państwa ale furtka jest
+courier	darkman	2	3200	mam tu paczkę dla państwa ale furtka jest dwanaście
+courier	darkman	2	3400	mam tu paczkę dla państwa ale furtka jest
+courier	darkman	2	3600	mam tu paczkę dla państwa ale furtka jest zamknięta
+courier	darkman	3	1000	dpd
+courier	darkman	3	1600	dpd działanie czy
+courier	darkman	3	2200	dpd działanie czy będzie pan
+courier	darkman	3	2600	dpd działanie czy będzie pan gdzieś w
+courier	darkman	3	2800	dpd działanie czy będzie pan gdzieś w domu
+courier	darkman	3	3600	dpd działanie czy będzie pan gdzieś w domu popołudnie
+courier	darkman	4	1000	halo czy
+courier	darkman	4	1200	halo trzy
+courier	darkman	4	1400	halo przesyłka
+courier	darkman	4	2000	halo przesyłka od
+courier	darkman	4	2200	halo przesyłka osiem stopni
+courier	darkman	4	2400	halo przesyłka o tym o stopach
+courier	darkman	4	2600	halo przesyłka od piętnaście do
+courier	darkman	4	2800	halo przesyłka od importu paczkomat
+courier	darkman	4	3200	halo przesyłka od importu paczkomat nie
+courier	darkman	4	3400	halo przesyłka od importu paczkomat nie działa więc
+courier	darkman	4	4000	halo przesyłka od importu paczkomat nie działa więc przywiozę
+courier	darkman	4	4400	halo przesyłka od importu paczkomat nie działa więc przywiozę do domu
+courier	darkman	5	1200	dzwonię bo
+courier	darkman	5	1400	dzwonię bo nie
+courier	darkman	5	1600	dzwonię bo nie mogę
+courier	darkman	5	2000	dzwonię bo nie mogę trafić
+courier	darkman	5	2400	dzwonię bo nie mogę trafić na
+courier	darkman	5	2600	dzwonię bo nie mogę trafić na wasze
+courier	darkman	5	3400	dzwonię bo nie mogę trafić na wasze podwórko
+courier	darkman	5	3600	dzwonię bo nie mogę trafić na wasze podwórko gdzie dokładnie
+courier	darkman	5	4600	dzwonię bo nie mogę trafić na wasze podwórko gdzie dokładnie kręci
+courier	darkman	6	1200	zostawiłem
+courier	darkman	6	1600	zostawiłem paczkę
+courier	darkman	6	2200	zostawiłem paczkę u pani
+courier	darkman	6	2400	zostawiłem paczkę u pani znaczyć
+courier	darkman	6	2600	zostawiłem paczkę u pani z naprzeciwka
+courier	darkman	6	2800	zostawiłem paczkę u pani z naprzeciwka bo
+courier	darkman	6	3200	zostawiłem paczkę u pani z naprzeciwka bo nikt
+courier	darkman	6	3400	zostawiłem paczkę u pani z naprzeciwka bo nikt nie
+courier	darkman	6	3800	zostawiłem paczkę u pani z naprzeciwka bo nikt nie otwierał
+courier	darkman	7	1000	proszę
+courier	darkman	7	1200	proszę pana
+courier	darkman	7	1400	proszę pana mam
+courier	darkman	7	2000	proszę pana mam towar na
+courier	darkman	7	2400	proszę pana mam towar na paletę
+courier	darkman	7	2600	proszę pana mam towar na paletę gdzie
+courier	darkman	7	2800	proszę pana mam towar na paletę gdzie mogę
+courier	darkman	7	3200	proszę pana mam towar na paletę gdzie mogę rozłożyć
+courier	darkman	7	3400	proszę pana mam towar na paletę gdzie mogę
+courier	darkman	7	3600	proszę pana mam towar na paletę gdzie mogę rozładować
+courier	darkman	8	1000	paczka
+courier	darkman	8	1400	paczka z
+courier	darkman	8	1600	paczka z allegro
+courier	darkman	8	2000	paczka z allegro do
+courier	darkman	8	2200	paczka z allegro dotarła
+courier	darkman	8	2400	paczka z allegro dotarła będę
+courier	darkman	8	2600	paczka z allegro dotarła będę za dziesięć
+courier	darkman	8	3200	paczka z allegro dotarła będę za dziesięć minut
+courier	darkman	9	800	mam
+courier	darkman	9	1400	mam polecane do
+courier	darkman	9	2000	mam polecane do rąk własnych
+courier	darkman	9	2600	mam polecane do rąk własnych proszę
+courier	darkman	9	2800	mam polecane do rąk własnych proszę mieć
+courier	darkman	9	3200	mam polecane do rąk własnych proszę mieć dowód
+courier	darkman	9	3600	mam polecane do rąk własnych proszę mieć dowód przedstawia
+courier	darkman	10	800	czy
+courier	darkman	10	1000	czy mogę
+courier	darkman	10	1200	czy mogę dostać
+courier	darkman	10	1400	czy mogę wystawić
+courier	darkman	10	1600	czy mogę wystawić przez
+courier	darkman	10	2000	czy mogę wystawić
+courier	darkman	10	2200	czy mogę wystawić przesyłkę
+courier	darkman	10	2600	czy mogę wystawić przesyłkę w skrzynce
+courier	darkman	10	2800	czy mogę wystawić przesyłkę w skrzynce pocztowej
+courier	darkman	10	3600	czy mogę wystawić przesyłkę w skrzynce pocztowej w
+courier	darkman	10	3800	czy mogę wystawić przesyłkę w skrzynce pocztowej bo się nie
+courier	darkman	11	1000	kurier
+courier	darkman	11	1400	kurier wiele
+courier	darkman	11	2000	kurier wiele z dostawą
+courier	darkman	11	2200	kurier wiele dostawa miała
+courier	darkman	11	2400	kurier wiele dostawa miała być
+courier	darkman	11	2800	kurier wiele dostawa miała być rano
+courier	darkman	11	3200	kurier wiele dostawa miała być rano ale
+courier	darkman	11	3400	kurier wiele dostawa miała być rano ale jestem
+courier	darkman	11	3600	kurier wiele dostawa miała być rano ale jestem dopiero
+courier	darkman	11	4000	kurier wiele dostawa miała być rano ale jestem dopiero teraz
+courier	darkman	12	1000	jest
+courier	darkman	12	1200	jest pan w
+courier	darkman	12	1400	jest pan w domu
+courier	darkman	12	1600	jest pan w domu bo
+courier	darkman	12	2000	jest pan w domu bo mam
+courier	darkman	12	2200	jest pan w domu bo mam duży
+courier	darkman	12	2600	jest pan w domu bo mam duży karton
+courier	darkman	12	2800	jest pan w domu bo mam duży karton na
+courier	darkman	12	3200	jest pan w domu bo mam duży karton na pana
+courier	darkman	12	3400	jest pan w domu bo mam duży karton na pana nazwisko
+courier	darkman	13	1200	dzwonię
+courier	darkman	13	1400	dzwonię z
+courier	darkman	13	1600	dzwonię z firm kurierskich
+courier	darkman	13	2200	dzwonię z firmy kurierskiej
+courier	darkman	13	2600	dzwonię z firmy kurierskiej adres na
+courier	darkman	13	3200	dzwonię z firmy kurierskiej adres na etykiecie
+courier	darkman	13	3400	dzwonię z firmy kurierskiej adres na etykiecie jest
+courier	darkman	14	1000	halo
+courier	darkman	14	1200	halo jest
+courier	darkman	14	1400	halo ja z dostawą
+courier	darkman	14	2000	halo jest dostawa mebli
+courier	darkman	14	2200	halo jest dostawa mebli będziemy
+courier	darkman	14	2600	halo jest dostawa mebli będziemy za pół godziny
+courier	darkman	15	1000	wiozę
+courier	darkman	15	1400	wiozę zakupy
+courier	darkman	15	1600	wiozę zakupy w internecie
+courier	darkman	15	2200	wiozę zakupy z internetu
+courier	darkman	15	2600	wiozę zakupy z internetu domofon
+courier	darkman	15	3400	wiozę zakupy z internetu domofon nie
+courier	darkman	16	1000	paczka dla
+courier	darkman	16	1600	paczka dla państwa
+courier	darkman	16	2000	paczka dla państwa jest
+courier	darkman	16	2200	paczka dla państwa jest w punkcie
+courier	darkman	16	2400	paczka dla państwa jest w punkcie na
+courier	darkman	16	2800	paczka dla państwa jest w punkcie na stacji
+courier	darkman	16	3200	paczka dla państwa jest w punkcie na stacji do ładowania
+courier	darkman	16	3400	paczka dla państwa jest w punkcie na stacji do
+courier	darkman	16	3600	paczka dla państwa jest w punkcie na stacji do odbioru do
+courier	darkman	16	3800	paczka dla państwa jest w punkcie na stacji do odbioru do jutra
+courier	darkman	17	800	czy
+courier	darkman	17	1200	przywiozłem
+courier	darkman	17	1400	przywiozłem pana
+courier	darkman	17	2000	przywiozłem pana przesyłkę
+courier	darkman	17	2400	przywiozłem pana przesyłkę staje
+courier	darkman	17	2600	przywiozłem pana przesyłkę stoję przed
+courier	darkman	17	2800	przywiozłem pana przesyłkę stoję przed szlabanem
+courier	darkman	17	3400	przywiozłem pana przesyłkę stoję przed szlabanem proszę o
+courier	darkman	17	3600	przywiozłem pana przesyłkę stoję przed szlabanem proszę otworzyć
+known_person	darkman	18	1000	cześć to
+known_person	darkman	18	1200	cześć to ja
+known_person	darkman	18	1400	cześć to ja mam
+known_person	darkman	18	1600	cześć to ja mam nowy
+known_person	darkman	18	2000	cześć to ja mam nowy telefon
+known_person	darkman	18	2400	cześć to ja mam nowy telefon za
+known_person	darkman	18	2600	cześć to ja mam nowy telefon zapisz ten
+known_person	darkman	18	2800	cześć to ja mam nowy telefon zapisz ten numer
+known_person	darkman	19	1000	mamo
+known_person	darkman	19	1200	mama
+known_person	darkman	19	1400	mamo dłonie
+known_person	darkman	19	1600	mamo dłonie z numerem
+known_person	darkman	19	2000	mam oddzwonię zd
+known_person	darkman	19	2200	mamo dłonie z numeru taty bo
+known_person	darkman	19	2400	mamo dłonie numer utraty
+known_person	darkman	19	2600	mamo dłonie z numeru taty bo
+known_person	darkman	19	2800	mamo dłonie z numeru taty bo komórkami
+known_person	darkman	19	3200	mamo dłonie z numeru taty bo komórkami się
+known_person	darkman	20	800	hej
+known_person	darkman	20	1200	hej mówi o
+known_person	darkman	20	1400	hej mówi ola
+known_person	darkman	20	2000	hej mówi ola zmienią
+known_person	darkman	20	2200	hej mówi ola zmienią numer
+known_person	darkman	20	2400	hej mówi ola zmienią numer bo
+known_person	darkman	20	2600	hej mówi ola zmienią numer bo stary
+known_person	darkman	20	2800	hej mówi ola zmienią numer bo starymi
+known_person	darkman	21	1200	dzwoni twój
+known_person	darkman	21	1600	dzwoni twój brat
+known_person	darkman	21	2200	dzwoni twój brat od dziś
+known_person	darkman	21	2400	dzwoni twój brat od dziś mam
+known_person	darkman	21	2800	dzwoni twój brat od dziś mam inną
+known_person	darkman	21	3200	dzwoni twój brat od dziś mam inny numer
+known_person	darkman	22	1000	dzień dobry
+known_person	darkman	22	1600	dzień dobry ciociu to
+known_person	darkman	22	2000	dzień dobry ciociu to ja
+known_person	darkman	22	2200	dzień dobry ciociu to ja bardzo
+known_person	darkman	22	2400	dzień dobry ciociu to ja bartek
+known_person	darkman	22	2800	dzień dobry ciociu to ja bartek dzwonię znowu
+known_person	darkman	22	3200	dzień dobry ciociu to ja bartek dzwonię z nowej
+known_person	darkman	22	3400	dzień dobry ciociu to ja bartek dzwonię z nowej komórki
+known_person	darkman	23	800	to
+known_person	darkman	23	1000	to ja
+known_person	darkman	23	1400	to ja piotr został
+known_person	darkman	23	1600	to ja piotr
+known_person	darkman	23	2000	to ja piotr jezus
+known_person	darkman	23	2200	to ja piotr jezus osiedla mój
+known_person	darkman	23	2400	to ja piotr jezus osiedla mój numer
+known_person	darkman	23	2800	to ja piotr jezus osiedla mój numer się
+known_person	darkman	23	3200	to ja piotr jezus osiedla mój numer się zmieniło
+known_person	darkman	23	3400	to ja piotr jezus osiedla mój numer się zmienił od
+known_person	darkman	23	3600	to ja piotr jezus osiedla mój numer się zmienił od wczoraj
+known_person	darkman	24	1200	pamiętasz mnie
+known_person	darkman	24	1400	pamiętasz mieć
+known_person	darkman	24	1600	pamiętasz mnie
+known_person	darkman	24	2000	pamiętasz mnie dzwonię z
+known_person	darkman	24	2200	pamiętasz mnie dzwonię z innego
+known_person	darkman	24	2400	pamiętasz mnie dzwonię z innego numeru
+known_person	darkman	24	3200	pamiętasz mnie dzwonię z innego numeru bo
+known_person	darkman	24	3400	pamiętasz mnie dzwonię z innego numeru bo zgubiłem telefon
+known_person	darkman	24	4000	pamiętasz mnie dzwonię z innego numeru bo zgubiłem telefon na
+known_person	darkman	24	4400	pamiętasz mnie dzwonię z innego numeru bo zgubiłem telefon na wakacjach
+known_person	darkman	25	800	tu
+known_person	darkman	25	1000	ducha
+known_person	darkman	25	1200	tu kasia
+known_person	darkman	25	1400	tu kasia z biura
+known_person	darkman	25	1600	tu kasia z biura prasowego
+known_person	darkman	25	2000	tu kasia z biura proszę
+known_person	darkman	25	2200	tu kasia z biura proszę zapisać
+known_person	darkman	25	2800	tu kasia z biura proszę zapisać nowy numer
+known_person	darkman	25	3400	tu kasia z biura proszę zapisać nowy numer służbowy
+known_person	darkman	26	1000	żyjemy
+known_person	darkman	26	1200	zmieniłem
+known_person	darkman	26	2000	zmieniłem operatora
+known_person	darkman	26	2200	zmieniłem operatora więc
+known_person	darkman	26	2400	zmieniłem operatora więc będę
+known_person	darkman	26	2800	zmieniłem operatora więc będę dzwonił z
+known_person	darkman	26	3200	zmieniłem operatora więc będę dzwonił z tego
+known_person	darkman	26	3400	zmieniłem operatora więc będę dzwonił z tego numeru
+known_person	darkman	27	1000	na
+known_person	darkman	27	1200	stary telefon
+known_person	darkman	27	1400	stary telefon nie
+known_person	darkman	27	1600	stary telefon się
+known_person	darkman	27	2200	stary telefon się zepsuł
+known_person	darkman	27	2800	stary telefon się zepsuł pożyczyłem od
+known_person	darkman	27	3400	stary telefon się zepsuł pożyczyłem od sąsiada
+known_person	darkman	27	3600	stary telefon się zepsuł pożyczyłem od sąsiada żeby
+known_person	darkman	27	3800	stary telefon się zepsuł pożyczyłem od sąsiada żeby dać
+known_person	darkman	27	4000	stary telefon się zepsuł pożyczyłem od sąsiada żeby dać ci znać
+known_person	darkman	28	1000	halo
+known_person	darkman	28	1200	halo synku
+known_person	darkman	28	1400	halo synku to
+known_person	darkman	28	1600	halo synku to mama
+known_person	darkman	28	2000	halo synku to mama dzwoni
+known_person	darkman	28	2200	halo synku to mama dzwonię codziennie
+known_person	darkman	28	2600	halo synku to mama dzwonię sądzie do
+known_person	darkman	29	800	to
+known_person	darkman	29	1000	to ja twój
+known_person	darkman	29	1400	to ja twój wcześniejszy
+known_person	darkman	29	1600	to ja twój chrześniak
+known_person	darkman	29	2000	to ja twój chrześniak mam
+known_person	darkman	29	2200	to ja twój chrześniak mam nowy
+known_person	darkman	29	2400	to ja twój chrześniak mam nowy numer
+known_person	darkman	29	2800	to ja twój chrześniak mam nowy numer proszę o
+known_person	darkman	29	3200	to ja twój chrześniak mam nowy numer proszę zapisać
+known_person	darkman	30	1200	dzwonię
+known_person	darkman	30	1400	dzwonię z
+known_person	darkman	30	1600	dzwonię z domowego
+known_person	darkman	30	2000	dzwonię z domowego bo
+known_person	darkman	30	2400	dzwonię z domowego bo komórka
+known_person	darkman	30	2800	dzwonię z domowego bo komórka wpadła mi do
+known_person	darkman	30	3200	dzwonię z domowego bo komórka wpadła mi do wglądu
+known_person	darkman	30	3400	dzwonię z domowego bo komórka wpadła mi do zlewu
+known_person	darkman	31	1000	cześć wujku
+known_person	darkman	31	1600	cześć wujku nowa
+known_person	darkman	31	2000	cześć wujku nowa karta
+known_person	darkman	31	2200	cześć wujku nowa karta nowy
+known_person	darkman	31	2400	cześć wujku nowa karta nowy numer
+known_person	darkman	31	2600	cześć wujku nowa karta nowy numer to
+known_person	darkman	31	2800	cześć wujku nowa karta nowy numer pojadą
+known_person	darkman	31	3200	cześć wujku nowa karta nowy numer kojarzone
+known_person	darkman	32	800	to
+known_person	darkman	32	1200	to jest
+known_person	darkman	32	1400	to ile
+known_person	darkman	32	1600	to jest on
+known_person	darkman	32	2000	to jest on wędkarze
+known_person	darkman	32	2400	to jest on wędkarze jakby
+known_person	darkman	32	2600	to jest on wędkarze jakbyś szukał
+known_person	darkman	32	2800	to jest on wędkarze jakbyś szukał mnie to
+known_person	darkman	32	3200	to jest on wędkarze jakbyś szukał mnie to już
+known_person	darkman	32	3400	to jest on wędkarze jakbyś szukał mnie to już mam
+known_person	darkman	32	3800	to jest on wędkarze jakbyś szukał mnie to już mam inny numer
+known_person	darkman	33	1200	zapisz mnie
+known_person	darkman	33	1600	zapisz mnie pod tym
+known_person	darkman	33	2000	zapisz mnie pod tym numerem
+known_person	darkman	33	2400	zapisz mnie pod tym numerem bo
+known_person	darkman	33	2600	zapisz mnie pod tym numerem bo tamten
+known_person	darkman	33	3400	zapisz mnie pod tym numerem bo tamten wyrzuciłam
+known_person	darkman	33	3800	zapisz mnie pod tym numerem bo tamten wyrzuciłem do kosza
+known_person	darkman	34	1000	dłonie
+known_person	darkman	34	1600	dłonie telefonu
+known_person	darkman	34	2000	dłonie telefonu żony
+known_person	darkman	34	2200	dłonie telefonu żony moje
+known_person	darkman	34	2400	dłonie telefonu żony moje poszukiwania
+known_person	darkman	34	2600	dłonie telefonu żony moje poszedł do
+clinic_or_office	darkman	35	1000	dzień dobry
+clinic_or_office	darkman	35	2000	dzień dobry rejestracja
+clinic_or_office	darkman	35	2600	dzień dobry rejestracja przewodnim
+clinic_or_office	darkman	35	2800	dzień dobry rejestracja przeważnie gronie
+clinic_or_office	darkman	35	3200	dzień dobry rejestracja przewodnim była nietypowa
+clinic_or_office	darkman	35	3400	dzień dobry rejestracja przeważnie gronie
+clinic_or_office	darkman	35	3600	dzień dobry rejestracja przeważnie gronie przypomnieć o
+clinic_or_office	darkman	35	4000	dzień dobry rejestracja przeważnie gronie przypomnieć o jutrzejszym
+clinic_or_office	darkman	35	4400	dzień dobry rejestracja przeważnie gronie przypomnieć o jutrzejszej
+clinic_or_office	darkman	36	1200	dzwonię
+clinic_or_office	darkman	36	1400	dzwonię z
+clinic_or_office	darkman	36	1600	dzwonię z gabinetu
+clinic_or_office	darkman	36	2000	dzwonię z gabinetu pana
+clinic_or_office	darkman	36	2200	dzwonię z gabinetu pana doktora
+clinic_or_office	darkman	36	2800	dzwonię z gabinetu pana doktora proszę przejść
+clinic_or_office	darkman	36	3400	dzwonię z gabinetu pana doktora proszę przejść piętnaście
+clinic_or_office	darkman	36	3800	dzwonię z gabinetu pana doktora proszę przejść piętnaście minut
+clinic_or_office	darkman	36	4000	dzwonię z gabinetu pana doktora proszę przejść piętnaście minut wcześniej
+clinic_or_office	darkman	37	800	w
+clinic_or_office	darkman	37	1400	sekretariat
+clinic_or_office	darkman	37	1600	sekretariat szkoły
+clinic_or_office	darkman	37	2200	sekretariat szkoły proszę o
+clinic_or_office	darkman	37	2600	sekretariat szkoły proszę o kontakt
+clinic_or_office	darkman	37	3200	sekretariat szkoły proszę o kontakt w sprawie
+clinic_or_office	darkman	37	3800	sekretariat szkoły proszę o kontakt w sprawie wycieczki
+clinic_or_office	darkman	38	1000	panie
+clinic_or_office	darkman	38	1200	panie wyniki
+clinic_or_office	darkman	38	1400	panie wyniki są
+clinic_or_office	darkman	38	1600	panie wyniki tomografii
+clinic_or_office	darkman	38	2400	panie wyniki tomografii są już
+clinic_or_office	darkman	38	2600	panie wyniki tomografii są już do
+clinic_or_office	darkman	38	2800	panie wyniki tomografii są już do odebrania
+clinic_or_office	darkman	39	1200	dzwonię z
+clinic_or_office	darkman	39	1600	dzwonię z urzędu
+clinic_or_office	darkman	39	2000	dzwonię z urzędu skarbowego
+clinic_or_office	darkman	39	2600	dzwonię z urzędu skarbowego podział
+clinic_or_office	darkman	39	2800	dzwonię z urzędu skarbowego chodzi o
+clinic_or_office	darkman	39	3400	dzwonię z urzędu skarbowego chodzi o brakujące dane
+clinic_or_office	darkman	39	3600	dzwonię z urzędu skarbowego chodzi o brakujące
+clinic_or_office	darkman	39	3800	dzwonię z urzędu skarbowego chodzi o brakujące wyłącznie
+clinic_or_office	darkman	39	4000	dzwonię z urzędu skarbowego chodzi o brakujące wyłącznie do
+clinic_or_office	darkman	39	4600	dzwonię z urzędu skarbowego chodzi o brakujące wyłącznie do rozliczenia
+clinic_or_office	darkman	40	1000	prawie
+clinic_or_office	darkman	40	1200	prawie pana
+clinic_or_office	darkman	40	1600	prawie pana wniosku
+clinic_or_office	darkman	40	2000	prawie pana wniosku o
+clinic_or_office	darkman	40	2200	prawie pana wniosku o paszport
+clinic_or_office	darkman	40	2400	prawie pana wniosku o paszport dla
+clinic_or_office	darkman	40	2600	prawie pana wniosku o paszport
+clinic_or_office	darkman	40	2800	prawie pana wniosku o paszport zapraszam
+clinic_or_office	darkman	40	3200	prawie pana wniosku o paszport zapraszam do
+clinic_or_office	darkman	40	3600	prawie pana wniosku o paszport zapraszam do okienka
+clinic_or_office	darkman	40	3800	prawie pana wniosku o paszport zapraszam do okienka numer
+clinic_or_office	darkman	40	4000	prawie pana wniosku o paszport zapraszam do okienka numer trzy
+clinic_or_office	darkman	41	1200	dzwonię po
+clinic_or_office	darkman	41	1400	dłonie
+clinic_or_office	darkman	41	1600	dłonie poradni zdrowia
+clinic_or_office	darkman	41	2000	dłonie poradni dla
+clinic_or_office	darkman	41	2200	dłonie poradni dla dzieci
+clinic_or_office	darkman	41	2400	dłonie poradni dla dzieci mamy
+clinic_or_office	darkman	41	2800	dłonie poradni dla dzieci mamy odwołany
+clinic_or_office	darkman	41	3400	dłonie poradni dla dzieci mamy odwołany termin
+clinic_or_office	darkman	41	3800	dłonie poradni dla dzieci mamy odwołany termin proszę
+clinic_or_office	darkman	41	4000	dłonie poradni dla dzieci mamy odwołany termin proszę wybrać
+clinic_or_office	darkman	42	1200	przychodnia
+clinic_or_office	darkman	42	1600	przychodnia rodzinna
+clinic_or_office	darkman	42	2000	przychodnia rodzinna dzwoni
+clinic_or_office	darkman	42	2400	przychodnia rodzinna dzwoni lekarz
+clinic_or_office	darkman	42	2800	przychodnia rodzinna dzwoni lekarz przepisał
+clinic_or_office	darkman	42	3200	przychodnia rodzinna dzwoni lekarz przepisał panie
+clinic_or_office	darkman	42	3600	przychodnia rodzinna dzwoni lekarz przepisał panie receptę
+clinic_or_office	darkman	42	4000	przychodnia rodzinna dzwoni lekarz przepisał panie receptę można
+clinic_or_office	darkman	42	4400	przychodnia rodzinna dzwoni lekarz przepisał panie receptę można odebrać
+clinic_or_office	darkman	43	800	w
+clinic_or_office	darkman	43	1000	tu
+clinic_or_office	darkman	43	1200	urząd
+clinic_or_office	darkman	43	1400	urząd gminy
+clinic_or_office	darkman	43	2000	urząd gminy referat
+clinic_or_office	darkman	43	2400	urząd gminy referat podatku
+clinic_or_office	darkman	43	2600	urząd gminy referat podatków
+clinic_or_office	darkman	43	2800	urząd gminy referat podatków proszę o
+clinic_or_office	darkman	43	3200	urząd gminy referat podatków proszę o kontakt
+clinic_or_office	darkman	43	3800	urząd gminy referat podatków proszę o kontakt w sprawie
+clinic_or_office	darkman	43	4400	urząd gminy referat podatków proszę o kontakt w sprawie decyzji
+clinic_or_office	darkman	44	1200	dłonie są
+clinic_or_office	darkman	44	1400	dłonie są wizytówką
+clinic_or_office	darkman	44	1600	dzwonię z
+clinic_or_office	darkman	44	2000	dzwonię z fizjoterapii
+clinic_or_office	darkman	44	2200	dzwonię z fizjoterapii pani
+clinic_or_office	darkman	44	2600	dzwonię z fizjoterapii pani zabieg jest
+clinic_or_office	darkman	44	2800	dzwonię z fizjoterapii pani zabieg jest szefem
+clinic_or_office	darkman	44	3200	dzwonię z fizjoterapii pani zabieg jest
+clinic_or_office	darkman	44	3400	dzwonię z fizjoterapii pani zabieg jest przesunięty na
+clinic_or_office	darkman	45	1000	dzień dobry
+clinic_or_office	darkman	45	1400	dzień dobry kantor
+clinic_or_office	darkman	45	1600	dzień dobry
+clinic_or_office	darkman	45	2000	dzień dobry kancelaria
+clinic_or_office	darkman	45	2200	dzień dobry kancelaria prawna
+clinic_or_office	darkman	45	2800	dzień dobry kancelaria prawna potwierdzam
+clinic_or_office	darkman	45	3400	dzień dobry kancelaria prawna potwierdzam spotkanie z
+clinic_or_office	darkman	45	3600	dzień dobry kancelaria prawna potwierdzam spotkanie z panem
+clinic_or_office	darkman	45	4000	dzień dobry kancelaria prawna potwierdzam spotkanie z panem na
+clinic_or_office	darkman	45	4400	dzień dobry kancelaria prawna potwierdzam spotkanie z panem na czwarte
+clinic_or_office	darkman	46	1000	mówi się
+clinic_or_office	darkman	46	1200	mówi sekretarz
+clinic_or_office	darkman	46	1600	mówi sekretarka
+clinic_or_office	darkman	46	2200	mówi sekretarka dyrektora
+clinic_or_office	darkman	46	2400	mówi sekretarka dyrektora szkoły
+clinic_or_office	darkman	46	2800	mówi sekretarka dyrektora szkoły dyrektor
+clinic_or_office	darkman	46	3200	mówi sekretarka dyrektora szkoły dyrektor poinformował
+clinic_or_office	darkman	46	3400	mówi sekretarka dyrektora szkoły dyrektor
+clinic_or_office	darkman	46	3600	mówi sekretarka dyrektora szkoły dyrektor prosi o rozmowę
+clinic_or_office	darkman	47	1200	badania
+clinic_or_office	darkman	47	1600	badania kontrolne w
+clinic_or_office	darkman	47	2200	badania kontrolne w szpitalu
+clinic_or_office	darkman	47	2600	badania kontrolne w szpitalu odbędą
+clinic_or_office	darkman	47	2800	badania kontrolne w szpitalu odbędą się
+clinic_or_office	darkman	47	3200	badania kontrolne w szpitalu odbędą się w
+clinic_or_office	darkman	47	3400	badania kontrolne w szpitalu odbędą się w przyszłym
+clinic_or_office	darkman	47	3600	badania kontrolne w szpitalu odbędą się w przyszłym tygodniu
+clinic_or_office	darkman	47	4400	badania kontrolne w szpitalu odbędą się w przyszłym tygodniu proszę
+clinic_or_office	darkman	47	4600	badania kontrolne w szpitalu odbędą się w przyszłym tygodniu proszę potwierdzić
+clinic_or_office	darkman	48	1000	zieloni
+clinic_or_office	darkman	48	1200	udzielanie
+clinic_or_office	darkman	48	1600	udzielanie zakład ubezpieczeń
+clinic_or_office	darkman	48	2200	udzielanie zakład ubezpieczeń społecznych
+clinic_or_office	darkman	48	2400	udzielanie zakład ubezpieczeń w
+clinic_or_office	darkman	48	2600	udzielanie zakład ubezpieczeń stary
+clinic_or_office	darkman	48	2800	udzielanie zakład ubezpieczeń stary pana
+clinic_or_office	darkman	48	3600	udzielanie zakład ubezpieczeń stary pana zaświadczenia
+clinic_or_office	darkman	48	4000	udzielanie zakład ubezpieczeń stary pana zaświadczenia lekarskiego
+clinic_or_office	darkman	49	1000	pani
+clinic_or_office	darkman	49	1400	pani dentystka
+clinic_or_office	darkman	49	2000	pani dentystka przypomina że
+clinic_or_office	darkman	49	2400	pani dentystka przypomina że pana widzę
+clinic_or_office	darkman	49	2600	pani dentystka przypomina że pana
+clinic_or_office	darkman	49	2800	pani dentystka przypomina że pana wizyta jest
+clinic_or_office	darkman	49	3400	pani dentystka przypomina że pana wizyta jest piątek
+clinic_or_office	darkman	49	3600	pani dentystka przypomina że pana wizyta jest piątek rano
+clinic_or_office	darkman	50	1200	może
+clinic_or_office	darkman	50	1400	urzędy
+clinic_or_office	darkman	50	1600	urzędy pracy działają
+clinic_or_office	darkman	50	2000	urzędy pracy działanie
+clinic_or_office	darkman	50	2200	urzędy pracy gronie pana
+clinic_or_office	darkman	50	2600	urzędy pracy gronie pana zasiłek
+clinic_or_office	darkman	50	3200	urzędy pracy gronie pana zasiłek wymaga
+clinic_or_office	darkman	50	3600	urzędy pracy gronie pana zasiłek wymaga potwierdzenia
+clinic_or_office	darkman	50	4400	urzędy pracy gronie pana zasiłek wymaga potwierdzenia na
+clinic_or_office	darkman	51	1000	przedszkole
+clinic_or_office	darkman	51	1400	przedszkole dłoni
+clinic_or_office	darkman	51	1600	przedszkole dłonie
+clinic_or_office	darkman	51	2000	przedszkole dłonie córka
+clinic_or_office	darkman	51	2200	przedszkole dłonie córka źle
+clinic_or_office	darkman	51	2400	przedszkole dłonie córka źle się
+clinic_or_office	darkman	51	2600	przedszkole dłonie córka źle się czuje
+clinic_or_office	darkman	51	3200	przedszkole dłonie córka źle się czuje prosimy o
+clinic_or_office	darkman	51	3600	przedszkole dłonie córka źle się czuje prosimy o odbiór
+marketing	darkman	52	1000	dzień dobry
+marketing	darkman	52	1400	dzień dobry mamy dla
+marketing	darkman	52	2000	dzień dobry mamy dla pana
+marketing	darkman	52	2400	dzień dobry mamy dla pana świetną
+marketing	darkman	52	2800	dzień dobry mamy dla pana świetną ofertę na
+marketing	darkman	52	3600	dzień dobry mamy dla pana świetną ofertę na ubezpieczenie
+marketing	darkman	52	4000	dzień dobry mamy dla pana świetną ofertę na ubezpieczenie samochodu
+marketing	darkman	53	800	czy
+marketing	darkman	53	1000	czy może
+marketing	darkman	53	1200	czy może pan
+marketing	darkman	53	1600	czy może pan poświęcić
+marketing	darkman	53	2200	czy może pan poświęcić kilka minut
+marketing	darkman	53	2600	czy może pan poświęcić kilka minut na rozmowę
+marketing	darkman	53	3200	czy może pan poświęcić kilka minut na rozmowę o
+marketing	darkman	53	3400	czy może pan poświęcić kilka minut na rozmowę o nowym
+marketing	darkman	53	3600	czy może pan poświęcić kilka minut na rozmowę o nowym papieżem
+marketing	darkman	53	3800	czy może pan poświęcić kilka minut na rozmowę o nowym pakiecie
+marketing	darkman	53	4600	czy może pan poświęcić kilka minut na rozmowę o nowym pakiecie internetowym
+marketing	darkman	54	1200	wygrał pan
+marketing	darkman	54	2000	wygrał pan wycieczkę
+marketing	darkman	54	2400	wygrał pan wycieczkę wystarczy
+marketing	darkman	54	2600	wygrał pan wycieczkę wystarczy przejść
+marketing	darkman	54	2800	wygrał pan wycieczkę wystarczy przejść na
+marketing	darkman	55	1200	dzwonię
+marketing	darkman	55	1400	dzwonię celami
+marketing	darkman	55	1600	dzwonię przelano
+marketing	darkman	55	2200	dzwonię przelano telefonów
+marketing	darkman	55	2400	dzwonię przelano telefonów mamy
+marketing	darkman	55	2800	dzwonię przelano telefonów mamy promocje na
+marketing	darkman	55	3600	dzwonię przelano telefonów mamy promocje na smartfony dla
+marketing	darkman	55	4000	dzwonię przelano telefonów mamy promocje na smartfony dla stałych klientów
+marketing	darkman	56	1200	oferujemy
+marketing	darkman	56	2200	oferujemy dofinansowanie do
+marketing	darkman	56	2600	oferujemy dofinansowanie do pieca
+marketing	darkman	56	2800	oferujemy dofinansowanie do pieca i
+marketing	darkman	56	3400	oferujemy dofinansowanie do pieca i ocieplenia
+marketing	darkman	56	3600	oferujemy dofinansowanie do pieca i ocieplenia domu
+marketing	darkman	56	3800	oferujemy dofinansowanie do pieca i ocieplenia domu czy
+marketing	darkman	56	4000	oferujemy dofinansowanie do pieca i ocieplenia domu czy jest pan
+marketing	darkman	56	4400	oferujemy dofinansowanie do pieca i ocieplenia domu czy jest pan zainteresowany
+marketing	darkman	57	800	czym
+marketing	darkman	57	1000	czy w domu
+marketing	darkman	57	1200	czy w domu ma pan
+marketing	darkman	57	1400	czy w domu ma pan pani
+marketing	darkman	57	1600	czy w domu ma pan panele
+marketing	darkman	57	2000	czy w domu ma pan panele słoneczne
+marketing	darkman	57	2400	czy w domu ma pan panele słoneczne bo
+marketing	darkman	57	2600	czy w domu ma pan panele słoneczne bo możemy
+marketing	darkman	57	2800	czy w domu ma pan panele słoneczne bo możemy zrobić
+marketing	darkman	57	3600	czy w domu ma pan panele słoneczne bo możemy zrobić darmową
+marketing	darkman	57	3800	czy w domu ma pan panele słoneczne bo możemy zrobić darmową wycenę
+marketing	darkman	58	1200	zapraszam
+marketing	darkman	58	1400	zapraszam na
+marketing	darkman	58	1600	zapraszamy na pokaz
+marketing	darkman	58	2200	zapraszamy na pokaz noży kuchennych
+marketing	darkman	58	3600	zapraszamy na pokaz noży kuchennych upominkiem
+marketing	darkman	58	3800	zapraszamy na pokaz noży kuchennych upominkiem dla
+marketing	darkman	58	4400	zapraszamy na pokaz noży kuchennych upominkiem dla każdego
+marketing	darkman	58	4600	zapraszamy na pokaz noży kuchennych upominkiem dla każdego gościa
+marketing	darkman	59	1000	ankieta
+marketing	darkman	59	1200	ankieta dotycząca
+marketing	darkman	59	1600	ankieta dotyczy pana
+marketing	darkman	59	2200	ankieta dotyczy pana zakupów
+marketing	darkman	59	2400	ankieta dotyczy pana zakupów w
+marketing	darkman	59	2800	ankieta dotyczy pana zakupów w supermarkecie
+marketing	darkman	59	3400	ankieta dotyczy pana zakupów w supermarkecie zajmie
+marketing	darkman	59	3600	ankieta dotyczy pana zakupów w supermarkecie zajmie to tylko
+marketing	darkman	59	4000	ankieta dotyczy pana zakupów w supermarkecie zajmie to tylko kilka
+marketing	darkman	60	1200	nowa oferta
+marketing	darkman	60	2000	nowa oferta światłowodów
+marketing	darkman	60	2200	nowa oferta światłowodów tej
+marketing	darkman	60	2400	nowa oferta światłowodów tej samej
+marketing	darkman	60	2600	nowa oferta światłowodów tej samej cenie
+marketing	darkman	60	2800	nowa oferta światłowodów tej samej cenie to
+marketing	darkman	60	3400	nowa oferta światłowodów tej samej cenie to pana
+marketing	darkman	60	3600	nowa oferta światłowodów tej samej cenie to pana obecność
+marketing	darkman	60	3800	nowa oferta światłowodów tej samej cenie to pana obecny
+marketing	darkman	61	800	mam
+marketing	darkman	61	1000	mam problem
+marketing	darkman	61	1200	mam
+marketing	darkman	61	1400	mam promocje na
+marketing	darkman	61	2000	mam promocje na okna z
+marketing	darkman	61	2400	mam promocje na okna z montażem
+marketing	darkman	61	2800	mam promocje na okna z montażem racji w tym
+marketing	darkman	61	3200	mam promocje na okna z montażem rację tylko
+marketing	darkman	61	3400	mam promocje na okna z montażem rację tylko do
+marketing	darkman	61	3600	mam promocje na okna z montażem rację tylko do końca
+marketing	darkman	61	3800	mam promocje na okna z montażem rację tylko do końca miesiąca
+marketing	darkman	62	1200	proponuję
+marketing	darkman	62	1600	proponuję karty
+marketing	darkman	62	2000	proponuję kartę rabatową
+marketing	darkman	62	2400	proponuję kartę rabatową do
+marketing	darkman	62	2600	proponuję kartę rabatową do sklepów z
+marketing	darkman	62	2800	proponuję kartę rabatową do sklepów
+marketing	darkman	62	3200	proponuję kartę rabatową do sklepów dowody że
+marketing	darkman	62	3400	proponuję kartę rabatową do sklepów dowody
+marketing	darkman	62	3600	proponuję kartę rabatową do sklepów dowody że dla
+marketing	darkman	62	3800	proponuję kartę rabatową do sklepów dowody że dla całej rodziny
+marketing	darkman	63	1000	czy
+marketing	darkman	63	1200	czy rozważał
+marketing	darkman	63	1400	czy rozważał pan
+marketing	darkman	63	2000	czy rozważał pan zmianę
+marketing	darkman	63	2200	czy rozważał pan zmianę dostawcy
+marketing	darkman	63	2400	czy rozważał pan zmianę dostawcy gazu
+marketing	darkman	63	2800	czy rozważał pan zmianę dostawcy gazu u nas
+marketing	darkman	63	3400	czy rozważał pan zmianę dostawcy gazu u nas zapłaci
+marketing	darkman	63	3600	czy rozważał pan zmianę dostawcy gazu u nas zapłaci pan
+marketing	darkman	63	3800	czy rozważał pan zmianę dostawcy gazu u nas zapłaci pan nie
+marketing	darkman	64	1200	dzwonię
+marketing	darkman	64	1400	dzwonię w sprawie
+marketing	darkman	64	2200	dzwonię w sprawie specjalnego
+marketing	darkman	64	2600	dzwonię w sprawie specjalnego pakietu
+marketing	darkman	64	2800	dzwonię w sprawie specjalnego pakietu badań
+marketing	darkman	64	3600	dzwonię w sprawie specjalnego pakietu badań prywatnej
+marketing	darkman	64	3800	dzwonię w sprawie specjalnego pakietu badań prywatnej klinice
+marketing	darkman	64	4000	dzwonię w sprawie specjalnego pakietu badań prywatnej klinice w
+marketing	darkman	64	4600	dzwonię w sprawie specjalnego pakietu badań prywatnej klinice w mieszka tylko
+marketing	darkman	64	5000	dzwonię w sprawie specjalnego pakietu badań prywatnej klinice w mieszka tylko dla
+marketing	darkman	64	5200	dzwonię w sprawie specjalnego pakietu badań prywatnej klinice w mieszka tylko dla pana
+marketing	darkman	65	1000	chcemy
+marketing	darkman	65	1400	chcemy zaproponować
+marketing	darkman	65	2400	chcemy zaproponować darmowy
+marketing	darkman	65	2600	chcemy zaproponować darmowy tydzień
+marketing	darkman	65	3400	chcemy zaproponować darmowy tydzień telewizji cyfrowej
+marketing	darkman	66	1200	chciałabym
+marketing	darkman	66	1400	chciałabym opowiedzieć
+marketing	darkman	66	1600	chciałabym opowiedzieć o
+marketing	darkman	66	2000	chciałabym opowiedzieć osób
+marketing	darkman	66	2200	chciałabym opowiedzieć o
+marketing	darkman	66	2600	chciałabym opowiedzieć o suplementach na
+marketing	darkman	66	3200	chciałabym opowiedzieć o suplementach na stałe w
+marketing	darkman	66	3600	chciałabym opowiedzieć o suplementach na stałe w super
+marketing	darkman	66	3800	chciałabym opowiedzieć o suplementach na stałe w super cenie
+marketing	darkman	67	1000	kupon na
+marketing	darkman	67	1400	kupon na obiad dla
+marketing	darkman	67	2000	kupon na obiad dla dwóch osób
+marketing	darkman	67	2800	kupon na obiad dla dwóch osób wystarczy
+marketing	darkman	67	3400	kupon na obiad dla dwóch osób wystarczy odpowiedzieć
+marketing	darkman	67	3600	kupon na obiad dla dwóch osób wystarczy odpowiedzieć na
+marketing	darkman	68	1000	pana
+marketing	darkman	68	1200	pana numer
+marketing	darkman	68	1600	pana numer wylosował
+marketing	darkman	68	2200	pana numer wylosował system
+marketing	darkman	68	2400	pana numer wylosował system do
+marketing	darkman	68	2600	pana numer wylosował system do udziału w
+marketing	darkman	68	3200	pana numer wylosował system do udziału w akcji
+marketing	darkman	68	3800	pana numer wylosował system do udziału w akcji promocyjnej
+finance	darkman	69	1000	dzień dobry
+finance	darkman	69	1400	dzień dobry oferuję
+finance	darkman	69	2400	dzień dobry oferuję pożyczkę gotówkową
+finance	darkman	69	3400	dzień dobry oferuję pożyczkę gotówkową na dowolny
+finance	darkman	69	3600	dzień dobry oferuję pożyczkę gotówkową na dowolny cel
+finance	darkman	69	3800	dzień dobry oferuję pożyczkę gotówkową na dowolny cel bez
+finance	darkman	69	4600	dzień dobry oferuję pożyczkę gotówkową na dowolny cel bez zaświadczenia
+finance	darkman	69	4800	dzień dobry oferuję pożyczkę gotówkową na dowolny cel bez zaświadczenia o dochodach
+finance	darkman	70	1000	czy
+finance	darkman	70	1200	czy płaca
+finance	darkman	70	1400	czy łatwe ponieważ
+finance	darkman	70	1600	czy płaca pan jakieś
+finance	darkman	70	2200	czy płaca pan jakieś raty może
+finance	darkman	70	2400	czy płaca pan jakieś raty możemy
+finance	darkman	70	2800	czy płaca pan jakieś raty możemy zmniejszyć
+finance	darkman	70	3400	czy płaca pan jakieś raty możemy zmniejszyć wysokość
+finance	darkman	71	800	mam
+finance	darkman	71	1600	mam informację o
+finance	darkman	71	2200	mam informację o zaległe faktury
+finance	darkman	71	2600	mam informację o zaległej fakturze
+finance	darkman	71	2800	mam informację o zaległej fakturze i
+finance	darkman	71	3400	mam informację o zaległej fakturze i muszą
+finance	darkman	71	3600	mam informację o zaległej fakturze i muszą ustalić
+finance	darkman	71	4000	mam informację o zaległej fakturze i muszą ustalić termin
+finance	darkman	71	4400	mam informację o zaległej fakturze i muszą ustalić termin płatności
+finance	darkman	72	1200	dłonie są
+finance	darkman	72	1400	dzwonię stan
+finance	darkman	72	1600	dzwonię z
+finance	darkman	72	2000	dzwonię z kancelarii do
+finance	darkman	72	2200	dzwonię z kancelarii lodówki
+finance	darkman	72	2400	dzwonię z kancelarii do dysponowania
+finance	darkman	72	3200	dzwonię z kancelarii do dysponowania należności
+finance	darkman	72	3400	dzwonię z kancelarii do dysponowania należności pana
+finance	darkman	72	3600	dzwonię z kancelarii do dysponowania należności ponad
+finance	darkman	72	3800	dzwonię z kancelarii do dysponowania należności pana dług wynosi
+finance	darkman	72	4600	dzwonię z kancelarii do dysponowania należności pana dług wynosi kilka
+finance	darkman	72	4800	dzwonię z kancelarii do dysponowania należności pana dług wynosi kilka tysięcy
+finance	darkman	73	1000	pożyczka
+finance	darkman	73	1200	pożyczka pod zastaw
+finance	darkman	73	1400	pożyczka pozabankowa
+finance	darkman	73	2400	pożyczka pozabankowa pieniądze
+finance	darkman	73	2600	pożyczka pozabankowa pieniądze jeszcze dziesięć
+finance	darkman	73	2800	pożyczka pozabankowa pieniądze jeszcze dziś na
+finance	darkman	73	3200	pożyczka pozabankowa pieniądze jeszcze dziś na pana
+finance	darkman	74	1000	jest
+finance	darkman	74	1200	jest pan zadowolony
+finance	darkman	74	1400	jest pan za dużo
+finance	darkman	74	1600	jest pan zadowolony
+finance	darkman	74	2000	jest pan zadowolony u
+finance	darkman	74	2200	jest pan zadowolony bo nasze
+finance	darkman	74	2400	jest pan zadowolony u naszego klienta
+finance	darkman	74	2800	jest pan zadowolony u naszego klienta i
+finance	darkman	74	3600	jest pan zadowolony u naszego klienta i musimy
+finance	darkman	74	3800	jest pan zadowolony u naszego klienta i musimy ustalić
+finance	darkman	74	4400	jest pan zadowolony u naszego klienta i musimy ustalić ratalną
+finance	darkman	74	4800	jest pan zadowolony u naszego klienta i musimy ustalić ratalną spłatę
+finance	darkman	75	1000	oferta
+finance	darkman	75	1200	oferta kancelarii
+finance	darkman	75	1400	oferta
+finance	darkman	75	1600	oferta karty
+finance	darkman	75	2200	oferta karty kredytowej
+finance	darkman	75	2400	oferta karty kredytowej by
+finance	darkman	75	2600	oferta karty kredytowej bez opłaty
+finance	darkman	75	2800	oferta karty kredytowej bez opłaty za
+finance	darkman	75	3200	oferta karty kredytowej bez opłaty za pierwszy
+finance	darkman	75	3600	oferta karty kredytowej bez opłaty za pierwszy rok
+finance	darkman	76	1000	chcemy
+finance	darkman	76	1400	chcemy zaproponować
+finance	darkman	76	2000	chcemy zaproponować konsumentom
+finance	darkman	76	2200	chcemy zaproponować
+finance	darkman	76	2600	chcemy zaproponować konsolidację
+finance	darkman	76	3200	chcemy zaproponować konsolidację wszystkich pana
+finance	darkman	76	3800	chcemy zaproponować konsolidację wszystkich pana kredytu
+finance	darkman	76	4000	chcemy zaproponować konsolidację wszystkich pana kredytowy jeden
+finance	darkman	77	1200	prawo do
+finance	darkman	77	1400	prawo dotyczy
+finance	darkman	77	2200	prawo dotyczy niezapłaconego
+finance	darkman	77	2800	prawo dotyczy niezapłaconego abonamentu
+finance	darkman	77	3200	prawo dotyczy niezapłaconego abonamentu telefonicznego
+finance	darkman	77	3800	prawo dotyczy niezapłaconego abonamentu telefonicznego z
+finance	darkman	77	4000	prawo dotyczy niezapłaconego abonamentu telefonicznego
+finance	darkman	77	4400	prawo dotyczy niezapłaconego abonamentu telefonicznego sprzed roku
+finance	darkman	78	1000	mamy
+finance	darkman	78	1400	mamy produkt
+finance	darkman	78	1600	mamy produkt inwestycyjny
+finance	darkman	78	2600	mamy produkt inwestycyjny wysokie
+finance	darkman	78	3200	mamy produkt inwestycyjny wysokim zyskiem
+finance	darkman	78	3400	mamy produkt inwestycyjny wysokim zyskiem i
+finance	darkman	78	3800	mamy produkt inwestycyjny wysokim zyskiem i pełną
+finance	darkman	79	1000	proszę
+finance	darkman	79	1200	proszę o
+finance	darkman	79	1400	proszę o kontakt
+finance	darkman	79	1600	proszę o sądach
+finance	darkman	79	2000	proszę o kontakt w sprawie
+finance	darkman	79	2600	proszę o kontakt w sprawie zaległości
+finance	darkman	79	3200	proszę o kontakt w sprawie zaległości przez
+finance	darkman	79	3400	proszę o kontakt w sprawie zaległości przed kierowaniem
+finance	darkman	79	3600	proszę o kontakt w sprawie zaległości przed skierowaniem sprawy
+finance	darkman	79	3800	proszę o kontakt w sprawie zaległości czy skierowanie sprawy do
+finance	darkman	79	4000	proszę o kontakt w sprawie zaległości czy skierowanie sprawy do ponownego
+finance	darkman	79	4400	proszę o kontakt w sprawie zaległości czy skierowanie sprawy do komornika
+finance	darkman	80	1200	pożyczamy
+finance	darkman	80	1600	pożyczamy gotówkę
+finance	darkman	80	2000	pożyczamy gotówkę w domu
+finance	darkman	80	2200	pożyczamy gotówkę w domu klienta
+finance	darkman	80	2600	pożyczamy gotówkę w domu klienta bez
+finance	darkman	80	3200	pożyczamy gotówkę w domu klienta bez zbędnych
+finance	darkman	80	3400	pożyczamy gotówkę w domu klienta bez zbędnych formalności
+finance	darkman	81	1000	mogę
+finance	darkman	81	1200	mogę panu
+finance	darkman	81	1600	mogę panu załatwić
+finance	darkman	81	2000	mogę panu załatwić kredyt
+finance	darkman	81	2400	mogę panu załatwić kredyt na
+finance	darkman	81	2600	mogę panu załatwić kredyt nawet
+finance	darkman	81	3200	mogę panu załatwić kredyt nawet jeśli
+finance	darkman	81	3600	mogę panu załatwić kredyt nawet jeśli bank
+finance	darkman	81	3800	mogę panu załatwić kredyt nawet jeśli bank odmówił
+finance	darkman	82	1200	dzwonię w sprawie
+finance	darkman	82	1600	dzwonię w sprawie pana
+finance	darkman	82	2000	dzwonię w sprawie pana do
+finance	darkman	82	2200	dzwonię w sprawie pana domu który
+finance	darkman	82	2400	dzwonię w sprawie pana domu który dopiero
+finance	darkman	82	2600	dzwonię w sprawie pana domu który
+finance	darkman	82	2800	dzwonię w sprawie pana domu który został sprzedany
+finance	darkman	82	3600	dzwonię w sprawie pana domu który został sprzedany naszej
+finance	darkman	82	4000	dzwonię w sprawie pana domu który został sprzedany naszej firmie
+finance	darkman	83	1200	wydłużyły
+finance	darkman	83	1400	wydłużenie
+finance	darkman	83	2000	wydłużony okres spłaty
+finance	darkman	83	2400	wydłużony okres spłaty pana
+finance	darkman	83	2800	wydłużony okres spłaty pana kredytu i
+finance	darkman	83	3400	wydłużony okres spłaty pana kredytu i obniżymy
+finance	darkman	83	3800	wydłużony okres spłaty pana kredytu i obniżymy ratę miesięczną
+finance	darkman	84	1000	kredyt dla
+finance	darkman	84	1400	kredyt dla firm
+finance	darkman	84	2000	kredyt dla firm na rozwój
+finance	darkman	84	2200	kredyt dla firm na rozwój działalności
+finance	darkman	84	3400	kredyt dla firm na rozwój działalności z minimalnymi
+finance	darkman	84	4400	kredyt dla firm na rozwój działalności z minimalnymi formalnościami
+finance	darkman	85	1000	otwórz
+finance	darkman	85	1200	otwórz u
+finance	darkman	85	1400	otwórz u nas
+finance	darkman	85	1600	otwórz u nas konto
+finance	darkman	85	2000	otwórz u nas konto a
+finance	darkman	85	2200	otwórz u nas konto a dostaniesz
+finance	darkman	85	2600	otwórz u nas konto a dostaniesz premię pieniężną
+finance	darkman	85	3400	otwórz u nas konto a dostaniesz premię pieniężną oraz
+finance	darkman	85	3800	otwórz u nas konto a dostaniesz premię pieniężną oraz kartę kredytową
+bank_fraud	darkman	86	1200	dzwonię z
+bank_fraud	darkman	86	1400	dzwonię z działów
+bank_fraud	darkman	86	1600	dzwonię z działu bezpieczeństwa
+bank_fraud	darkman	86	2600	dzwonię z działu bezpieczeństwa banku
+bank_fraud	darkman	86	2800	dzwonię z działu bezpieczeństwa banku ktoś
+bank_fraud	darkman	86	3400	dzwonię z działu bezpieczeństwa banku ktoś próbował
+bank_fraud	darkman	86	4000	dzwonię z działu bezpieczeństwa banku ktoś próbował wypłacić
+bank_fraud	darkman	86	4400	dzwonię z działu bezpieczeństwa banku ktoś próbował wypłacić pieniądze
+bank_fraud	darkman	86	4800	dzwonię z działu bezpieczeństwa banku ktoś próbował wypłacić pieniądze pana
+bank_fraud	darkman	87	1000	proszę
+bank_fraud	darkman	87	1200	proszę podać
+bank_fraud	darkman	87	1400	proszę podać kod
+bank_fraud	darkman	87	1600	proszę podać kod który
+bank_fraud	darkman	87	2200	proszę podać kod który właśnie
+bank_fraud	darkman	87	2400	proszę podać kod który właśnie przyszedł
+bank_fraud	darkman	87	2600	proszę podać kod który właśnie przyszedł na
+bank_fraud	darkman	88	800	pana
+bank_fraud	darkman	88	1200	pana rachunek
+bank_fraud	darkman	88	1400	pana rachunek jest
+bank_fraud	darkman	88	2000	pana rachunek jest zagrożone
+bank_fraud	darkman	88	2200	pana rachunek jest zagrożony
+bank_fraud	darkman	88	2400	pana rachunek jest zagrożony proszę
+bank_fraud	darkman	88	3200	pana rachunek jest zagrożony proszę zainstalować
+bank_fraud	darkman	88	3400	pana rachunek jest zagrożony proszę zainstalować program
+bank_fraud	darkman	88	3600	pana rachunek jest zagrożony proszę zainstalować program do
+bank_fraud	darkman	88	4000	pana rachunek jest zagrożony proszę zainstalować program do zdalnej
+bank_fraud	darkman	88	4400	pana rachunek jest zagrożony proszę zainstalować program do zdalnej obsługi
+bank_fraud	darkman	89	1000	mówi
+bank_fraud	darkman	89	1200	mówi komendant
+bank_fraud	darkman	89	1600	mówi komendant policji
+bank_fraud	darkman	89	2400	mówi komendant policji proszę
+bank_fraud	darkman	89	2600	mówi komendant policji proszę przelać
+bank_fraud	darkman	89	3600	mówi komendant policji proszę przelać oszczędności na
+bank_fraud	darkman	89	3800	mówi komendant policji proszę przelać oszczędności na koncie
+bank_fraud	darkman	89	4000	mówi komendant policji proszę przelać oszczędności na konto
+bank_fraud	darkman	89	4400	mówi komendant policji proszę przelać oszczędności na konto zabezpieczenia
+bank_fraud	darkman	89	4800	mówi komendant policji proszę przelać oszczędności na konto zabezpieczony
+bank_fraud	darkman	90	1200	dzwonię
+bank_fraud	darkman	90	1400	dzwonię z banku
+bank_fraud	darkman	90	1600	dzwonię w banku nie
+bank_fraud	darkman	90	2000	dzwonię z banku
+bank_fraud	darkman	90	2200	dzwonię w banku nie rozłączy
+bank_fraud	darkman	90	2400	dzwonię w banku nie rozłączy się
+bank_fraud	darkman	90	2800	dzwonię w banku nie rozłączy się podaj numer
+bank_fraud	darkman	90	3400	dzwonię w banku nie rozłączy się podaj numer swojej
+bank_fraud	darkman	90	3600	dzwonię w banku nie rozłączy się podaj numer swojej karty
+bank_fraud	darkman	90	3800	dzwonię w banku nie rozłączy się podaj numer swojej karty i
+bank_fraud	darkman	90	4000	dzwonię w banku nie rozłączy się podaj numer swojej karty i trzy
+bank_fraud	darkman	90	4600	dzwonię w banku nie rozłączy się podaj numer swojej karty i trzy cyfry
+bank_fraud	darkman	90	4800	dzwonię w banku nie rozłączy się podaj numer swojej karty i trzy cyfry z
+bank_fraud	darkman	91	1000	dzień dobry
+bank_fraud	darkman	91	1600	dzień dobry pracownik
+bank_fraud	darkman	91	2000	dzień dobry pracownik banku
+bank_fraud	darkman	91	2400	dzień dobry pracownik banku proszę
+bank_fraud	darkman	91	2600	dzień dobry pracownik banku proszę o
+bank_fraud	darkman	91	3200	dzień dobry pracownik banku proszę natychmiast
+bank_fraud	darkman	91	3600	dzień dobry pracownik banku proszę natychmiast zalogować
+bank_fraud	darkman	91	3800	dzień dobry pracownik banku proszę natychmiast zalogować się
+bank_fraud	darkman	91	4000	dzień dobry pracownik banku proszę natychmiast zalogować się i
+bank_fraud	darkman	91	4800	dzień dobry pracownik banku proszę natychmiast zalogować się i potwierdzić
+bank_fraud	darkman	92	800	ktoś
+bank_fraud	darkman	92	1200	ktoś wziął pożyczkę
+bank_fraud	darkman	92	1600	ktoś wziął pożyczkę na
+bank_fraud	darkman	92	2000	ktoś wziął pożyczkę na pana
+bank_fraud	darkman	92	2400	ktoś wziął pożyczkę na pana dowód żeby
+bank_fraud	darkman	92	2600	ktoś wziął pożyczkę na pana dowód żeby ją
+bank_fraud	darkman	92	2800	ktoś wziął pożyczkę na pana dowód żeby ją anulować
+bank_fraud	darkman	92	3800	ktoś wziął pożyczkę na pana dowód żeby ją anulować potrzebuję pana
+bank_fraud	darkman	93	1000	twoje
+bank_fraud	darkman	93	1200	twoje konto
+bank_fraud	darkman	93	1400	twoje konto zostanie
+bank_fraud	darkman	93	1600	twoje konto zostało
+bank_fraud	darkman	93	2000	twoje konto zostało zhakowane
+bank_fraud	darkman	93	2600	twoje konto zostało zhakowane wejdź na
+bank_fraud	darkman	93	2800	twoje konto zostało zhakowane wejdź na stronę
+bank_fraud	darkman	93	3400	twoje konto zostało zhakowane wejdź na stronę którą
+bank_fraud	darkman	93	3800	twoje konto zostało zhakowane wejdź na stronę którą podam
+bank_fraud	darkman	94	1000	mówi
+bank_fraud	darkman	94	1200	mówi profesor
+bank_fraud	darkman	94	1400	mówi prokurator
+bank_fraud	darkman	94	2000	mówi prokurator pana
+bank_fraud	darkman	94	2400	mówi prokurator pana pieniądze trzeba
+bank_fraud	darkman	94	2800	mówi prokurator pana pieniądze trzeba schować
+bank_fraud	darkman	94	3600	mówi prokurator pana pieniądze trzeba schować w bezpieczne
+bank_fraud	darkman	94	4000	mówi prokurator pana pieniądze trzeba schować w bezpieczne miejsce
+bank_fraud	darkman	94	4400	mówi prokurator pana pieniądze trzeba schować w bezpiecznym miejscu i
+bank_fraud	darkman	94	4800	mówi prokurator pana pieniądze trzeba schować w bezpiecznym miejscu i nikomu
+bank_fraud	darkman	94	5000	mówi prokurator pana pieniądze trzeba schować w bezpiecznym miejscu i nikomu o tym
+bank_fraud	darkman	94	5200	mówi prokurator pana pieniądze trzeba schować w bezpiecznym miejscu i nikomu o tym nie
+bank_fraud	darkman	94	5600	mówi prokurator pana pieniądze trzeba schować w bezpiecznym miejscu i nikomu o tym nie mówi
+bank_fraud	darkman	95	1000	proszę o
+bank_fraud	darkman	95	1200	proszę o wypłacie
+bank_fraud	darkman	95	1400	proszę wypłacić
+bank_fraud	darkman	95	2000	proszę wypłacić wszystkie
+bank_fraud	darkman	95	2200	proszę wypłacić wszystkie pieniądze
+bank_fraud	darkman	95	2400	proszę wypłacić wszystkie pieniądze z
+bank_fraud	darkman	95	2600	proszę wypłacić wszystkie pieniądze z konta
+bank_fraud	darkman	95	3200	proszę wypłacić wszystkie pieniądze z konta przyjedzie
+bank_fraud	darkman	95	3400	proszę wypłacić wszystkie pieniądze z konta przyjedzie panie
+bank_fraud	darkman	95	3600	proszę wypłacić wszystkie pieniądze z konta przyjedzie po nią pracować
+bank_fraud	darkman	95	3800	proszę wypłacić wszystkie pieniądze z konta przyjedzie po nią pracownik
+bank_fraud	darkman	95	4000	proszę wypłacić wszystkie pieniądze z konta przyjedzie po nią pracownik banku
+bank_fraud	darkman	96	1200	potrzebuję
+bank_fraud	darkman	96	1600	potrzebuje dostępu do
+bank_fraud	darkman	96	2000	potrzebuje dostępu do panelu
+bank_fraud	darkman	96	2200	potrzebuje dostępu do pana
+bank_fraud	darkman	96	2600	potrzebuje dostępu do pana bankowości
+bank_fraud	darkman	96	2800	potrzebuje dostępu do pana bankowości mobilnej
+bank_fraud	darkman	96	3400	potrzebuje dostępu do pana bankowości mobilnej że
+bank_fraud	darkman	96	3600	potrzebuje dostępu do pana bankowości mobilnej żeby
+bank_fraud	darkman	96	3800	potrzebuje dostępu do pana bankowości mobilnej żeby cofnąć
+bank_fraud	darkman	96	4600	potrzebuje dostępu do pana bankowości mobilnej żeby cofnąć oszukańcze
+bank_fraud	darkman	97	1000	dziadku
+bank_fraud	darkman	97	1400	dziadku miałem wypadek
+bank_fraud	darkman	97	2000	dziadku miałem wypadek samochodowy
+bank_fraud	darkman	97	2800	dziadku miałem wypadek samochodowy proszę o
+bank_fraud	darkman	97	3400	dziadku miałem wypadek samochodowy proszę o szybki
+bank_fraud	darkman	97	3600	dziadku miałem wypadek samochodowy proszę o szybki przelew
+bank_fraud	darkman	97	3800	dziadku miałem wypadek samochodowy proszę o szybki przelew dla
+bank_fraud	darkman	98	1200	ostatnie
+bank_fraud	darkman	98	1400	ostatni raz
+bank_fraud	darkman	98	1600	ostatni raz proszę
+bank_fraud	darkman	98	2200	ostatni raz proszę podać hasło
+bank_fraud	darkman	98	2600	ostatni raz proszę podać hasło do konta
+bank_fraud	darkman	98	3400	ostatni raz proszę podać hasło do konta inaczej
+bank_fraud	darkman	98	3800	ostatni raz proszę podać hasło do konta inaczej karta
+bank_fraud	darkman	98	4000	ostatni raz proszę podać hasło do konta inaczej karta zostanie
+bank_fraud	darkman	99	1000	dbamy o
+bank_fraud	darkman	99	1200	w banku
+bank_fraud	darkman	99	1600	w banku dłonie
+bank_fraud	darkman	99	2200	w banku dłonie wykryto
+bank_fraud	darkman	99	2600	w banku dłonie wykryto nietypowe
+bank_fraud	darkman	99	3200	w banku dłonie wykryto nietypowe logowania
+bank_fraud	darkman	99	3600	w banku dłonie wykryto nietypowe logowania proszę
+bank_fraud	darkman	99	3800	w banku dłonie wykryto nietypowe logowania proszę podać
+bank_fraud	darkman	99	4000	w banku dłonie wykryto nietypowe logowania proszę podać dane
+bank_fraud	darkman	99	4400	w banku dłonie wykryto nietypowe logowania proszę podać dane do przelewu
+bank_fraud	darkman	100	1000	wszystkie
+bank_fraud	darkman	100	1200	wszystkie pana
+bank_fraud	darkman	100	1600	wszystkie pana środki
+bank_fraud	darkman	100	2000	wszystkie pana środki muszą
+bank_fraud	darkman	100	2400	wszystkie pana środki muszą trafić
+bank_fraud	darkman	100	2600	wszystkie pana środki muszą trafić na
+bank_fraud	darkman	100	2800	wszystkie pana środki muszą trafić na konto
+bank_fraud	darkman	100	3600	wszystkie pana środki muszą trafić na konto techniczne
+bank_fraud	darkman	100	4000	wszystkie pana środki muszą trafić na konto techniczne do zakończenia
+bank_fraud	darkman	100	4600	wszystkie pana środki muszą trafić na konto techniczne do zakończenia kontroli
+bank_fraud	darkman	101	800	dopiero
+bank_fraud	darkman	101	1000	to pilne
+bank_fraud	darkman	101	1400	to pilne konto
+bank_fraud	darkman	101	1600	to pilne konto jest
+bank_fraud	darkman	101	2200	to pilne konto jest atakowane przez
+bank_fraud	darkman	101	2400	to pilne konto jest atakowane
+bank_fraud	darkman	101	2600	to pilne konto jest atakowane proszę
+bank_fraud	darkman	101	3200	to pilne konto jest atakowane proszę dyktować
+bank_fraud	darkman	101	3800	to pilne konto jest atakowane proszę dyktować cyfryzacji
+bank_fraud	darkman	101	4000	to pilne konto jest atakowane proszę dyktować cytryn
+bank_fraud	darkman	102	1000	jestem
+bank_fraud	darkman	102	1400	jestem sędzią
+bank_fraud	darkman	102	1600	jestem sędzią andy
+bank_fraud	darkman	102	2400	jestem sędzią andy sądowym
+bank_fraud	darkman	102	2800	jestem sędzią andy sądowym proszę otworzyć
+bank_fraud	darkman	102	3400	jestem sędzią andy sądowym proszę otworzyć aplikację
+bank_fraud	darkman	102	4000	jestem sędzią andy sądowym proszę otworzyć aplikację i
+bank_fraud	darkman	102	4600	jestem sędzią andy sądowym proszę otworzyć aplikację i podać
+other	darkman	103	1200	przepraszam
+other	darkman	103	1400	przepraszam chyba
+other	darkman	103	2000	przepraszam chyba pomyliłem
+other	darkman	103	2400	przepraszam chyba pomyliłem numer
+other	darkman	104	1000	halo
+other	darkman	104	1200	halo jest tam
+other	darkman	104	1600	halo jest tam jane
+other	darkman	105	1000	czyj to numer
+other	darkman	105	1400	czyj to numer pani
+other	darkman	106	1200	dzwonię do
+other	darkman	106	1600	dzwonię do kolegi
+other	darkman	106	2000	dzwonię do kolegi z pracy
+other	darkman	106	2400	dzwonię do kolegi z pracy i
+other	darkman	106	2600	dzwonię do kolegi z pracy i lepiej
+other	darkman	107	1000	mogę
+other	darkman	107	1200	mogę prosić
+other	darkman	107	1600	mogę prosić do
+other	darkman	107	2000	mogę prosić do telefonu
+other	darkman	107	2400	mogę prosić do telefonu pana andrzeja
+other	darkman	108	1200	o nie
+other	darkman	108	1400	o
+other	darkman	108	1600	o nie w sprawie
+other	darkman	108	2000	o nie w sprawie wynajmu
+other	darkman	108	2400	o nie w sprawie wynajmu mieszkania
+other	darkman	108	2800	o nie w sprawie wynajmu mieszkania czy
+other	darkman	108	3400	o nie w sprawie wynajmu mieszkania czy oferta jest
+other	darkman	108	3600	o nie w sprawie wynajmu mieszkania czy oferta jest aktualna
+other	darkman	109	1000	cześć jak
+other	darkman	109	1200	cześć jak leci
+other	darkman	109	1600	cześć jak leci dawna
+other	darkman	109	2000	cześć jak leci dawna się
+other	darkman	109	2200	cześć jak leci dawno się nie
+other	darkman	109	2600	cześć jak leci dawno się nie słyszeliśmy
+other	darkman	110	800	czy to
+other	darkman	110	1200	czy to piszę
+other	darkman	110	1400	czy to pisze ja
+other	darkman	110	1600	czy to pisze ja chciałbym
+other	darkman	110	2200	czy to pisze ja chciałbym zamówić
+other	darkman	110	2600	czy to pisze ja chciałbym zamówić dwie
+other	darkman	110	2800	czy to pisze ja chciałbym zamówić dwie duże
+other	darkman	111	800	ok
+other	darkman	111	1000	o
+other	darkman	111	1200	o której
+other	darkman	111	1400	o której odjeżdża
+other	darkman	111	2000	o której odjeżdża pociąg
+other	darkman	111	2200	o której odjeżdża pociąg do
+other	darkman	111	2400	o której odjeżdża pociąg do łodzi
+other	darkman	112	1000	proszę
+other	darkman	112	1200	proszę pana
+other	darkman	112	1400	proszę pana pytam
+other	darkman	112	1600	proszę pana pytam o
+other	darkman	112	2200	proszę pana pytam o ogłoszenie
+other	darkman	112	2600	proszę pana pytam o ogłoszenie z kanapą
+other	darkman	112	2800	proszę pana pytam o ogłoszenie z kanapą czy
+other	darkman	112	3200	proszę pana pytam o ogłoszenie z kanapą czy jest
+other	darkman	112	3400	proszę pana pytam o ogłoszenie z kanapą czy jest jeszcze
+other	darkman	112	3600	proszę pana pytam o ogłoszenie z kanapą czy jest jeszcze aktualna
+other	darkman	113	800	kiedy
+other	darkman	113	1200	kiedy wpadniesz
+other	darkman	113	1600	kiedy wpadniesz po swojemu
+other	darkman	113	2000	kiedy wpadniesz po swoje
+other	darkman	113	2200	kiedy wpadniesz po swoje narzędzia
+other	darkman	114	1000	nie
+other	darkman	114	1200	nie wiesz gdzie
+other	darkman	114	2000	nie wiesz gdzie zostawiłem
+other	darkman	114	2400	nie wiesz gdzie zostawiłem krótszy
+other	darkman	114	2600	nie wiesz gdzie zostawiłem kluczyki
+other	darkman	115	1200	dzwonię z
+other	darkman	115	1400	dzwonię z pytaniem
+other	darkman	115	1600	dzwonię z pytaniem czy
+other	darkman	115	2400	dzwonię z pytaniem czy otwarta jest
+other	darkman	116	1000	czy
+other	darkman	116	1200	czy mógłby pan
+other	darkman	116	1400	czy mógłby pan mi
+other	darkman	116	1600	czy mógłby pan mi pomóc
+other	darkman	116	2000	czy mógłby pan mi pomóc dojść
+other	darkman	116	2200	czy mógłby pan mi pomóc dojechać
+other	darkman	116	2400	czy mógłby pan mi pomóc dojechać na
+other	darkman	116	2800	czy mógłby pan mi pomóc dojechać na dworze
+other	darkman	117	1000	dosyć
+other	darkman	117	1400	dosyć goniłeś
+other	darkman	117	1600	dosyć goniły i do
+other	darkman	117	2000	dosyć goniły i do mnie wczoraj
+other	darkman	117	2200	dosyć goniły i do mnie wcześniej
+other	darkman	118	1000	idziesz
+other	darkman	118	1400	idziesz dziś na
+other	darkman	118	2000	idziesz dziś na trening
+other	darkman	118	2200	idziesz dziś na trening czy
+other	darkman	118	2600	idziesz dziś na trening czy odpuszczasz
+other	darkman	119	1000	chciałem
+other	darkman	119	1200	chciałem zapytać
+other	darkman	119	1400	chciałem zapytać o
+other	darkman	119	1600	chciałem zapytać o cenę
+other	darkman	119	2200	chciałem zapytać o cenę usługi
+other	darkman	119	2800	chciałem zapytać o cenę usługi malowania
+other	darkman	119	3200	chciałem zapytać o cenę usługi malowania ścian
+other	darkman	120	800	czy to
+other	darkman	120	1200	czy to prywatnie
+other	darkman	120	1400	czy to prywatny numer
+other	darkman	120	2000	czy to prywatny numer pana
+other	darkman	121	1000	przepraszam
+other	darkman	121	1400	przepraszam numer miesięcznika
+other	darkman	121	1600	przepraszam numer mi się
+other	darkman	121	2200	przepraszam numer mi się pomyliło
+other	darkman	121	2400	przepraszam numer mi się pomyliło z
+other	darkman	121	2600	przepraszam numer mi się pomyliło z numerem
+other	darkman	122	1000	kolego
+other	darkman	122	1200	kolego dasz
+other	darkman	122	1400	kolego dasz mi na
+other	darkman	122	1600	kolego dasz mi namiar na
+other	darkman	122	2200	kolego dasz mi namiar na tego mężczyznę
+other	darkman	122	2400	kolego dasz mi namiar na tego
+other	darkman	122	2800	kolego dasz mi namiar na tego mechanika
+other	darkman	123	1000	halo
+other	darkman	123	1200	halo słychać
+other	darkman	123	1400	halo słychać u
+other	darkman	123	2000	halo słychać mnie bo coś
+other	darkman	123	2200	halo słychać mnie bo cześć cześć
+other	darkman	123	2400	halo słychać mnie łatwość czyszczenia
+other	darkman	124	1200	sprzedaję
+other	darkman	124	1400	sprzedaje pan
+other	darkman	124	1600	sprzedaje pan jeszcze
+other	darkman	124	2000	sprzedaje pan jeszcze tę
+other	darkman	124	2200	sprzedaje pan jeszcze te jabłka
+other	darkman	124	2400	sprzedaje pan jeszcze te jabłka z
+other	darkman	124	2800	sprzedaje pan jeszcze te jabłka z ogrodu
+other	darkman	125	800	czy to
+other	darkman	125	1000	czy to numer
+other	darkman	125	1200	czy to numer dowodu
+other	darkman	125	1400	czy to numer do weterynarza
+other	darkman	125	2000	czy to numer do weterynarza bo
+other	darkman	125	2200	czy to numer do weterynarza bukiet kwiatów
+other	darkman	125	2400	czy to numer do weterynarza bukiet
+other	darkman	126	1200	dzwonię bo w
+other	darkman	126	1400	dzwonię bo wczoraj
+other	darkman	126	2200	dzwonię bo wczoraj zostawiłem
+other	darkman	126	2400	dzwonię bo wczoraj zostawiłem u
+other	darkman	126	2600	dzwonię bo wczoraj zostawiłem u pana
+other	darkman	126	2800	dzwonię bo wczoraj zostawiłem u pana szali
+other	darkman	127	1200	potrzebuję
+other	darkman	127	2000	potrzebuję hydraulika czy
+other	darkman	127	2200	potrzebuję hydraulika czy pan
+other	darkman	127	2400	potrzebuję hydraulika czy pan się
+other	darkman	127	2600	potrzebuję hydraulika czy pan się tym
+other	darkman	128	1000	dzień dobry
+other	darkman	128	1400	dzień dobry szukam
+other	darkman	128	2000	dzień dobry szukam pani
+other	darkman	128	2200	dzień dobry szukam pani ewy
+other	darkman	128	2400	dzień dobry szukam pani ewy czy
+other	darkman	128	2600	dzień dobry szukam pani ewy czy dobrze
+other	darkman	128	3200	dzień dobry szukam pani ewy czy dobrze trafiłem
+other	darkman	129	1200	zostały
+other	darkman	129	1400	zostały jeszcze
+other	darkman	129	2000	zostały jeszcze bilety na
+other	darkman	129	2600	zostały jeszcze bilety na sobotni
+other	darkman	129	2800	zostały jeszcze bilety na sobotni koncert
+other	darkman	130	1000	hej gdzie
+other	darkman	130	1600	hej gdzie jesteś już w
+other	darkman	130	2000	hej gdzie jesteś już
+other	darkman	130	2200	hej gdzie jesteś już wszyscy
+other	darkman	130	2600	hej gdzie jesteś już wszyscy czekają
+other	darkman	131	1200	chciałabym
+other	darkman	131	1400	chciałabym zamówić
+other	darkman	131	2000	chciałabym zamówić taksówkę
+other	darkman	131	2600	chciałabym zamówić taksówkę pod
+other	darkman	131	2800	chciałabym zamówić taksówkę po dworze
+other	darkman	132	1000	przepraszam
+other	darkman	132	1200	przepraszam czy
+other	darkman	132	1600	przepraszam czy dowodziłem
+other	darkman	132	2000	przepraszam się dodzwonić się
+other	darkman	132	2200	przepraszam się dodzwonić się do
+other	darkman	132	2400	przepraszam się dodzwonić się do pana
+other	darkman	132	2600	przepraszam się dodzwonić się do pana zbyszka
+courier	gosia	1	1000	dzień dobry
+courier	gosia	1	1600	dzień dobry kurier
+courier	gosia	1	2000	dzień dobry kurier jestem
+courier	gosia	1	2200	dzień dobry kurier jestem pod
+courier	gosia	1	2400	dzień dobry kurier jestem pod pana
+courier	gosia	1	2800	dzień dobry kurier jestem pod pana domem
+courier	gosia	1	3200	dzień dobry kurier jestem pod pana domem proszę
+courier	gosia	1	3400	dzień dobry kurier jestem pod pana domem proszę wyjść
+courier	gosia	1	3600	dzień dobry kurier jestem pod pana domem proszę wyjść po
+courier	gosia	1	4000	dzień dobry kurier jestem pod pana domem proszę wyjść po odbiór
+courier	gosia	2	1000	mam tu
+courier	gosia	2	1400	mam tu paczkę
+courier	gosia	2	1600	mam tu paczkę dla
+courier	gosia	2	2200	mam tu paczkę dla państwa
+courier	gosia	2	2400	mam tu paczkę dla państwa ale
+courier	gosia	2	2800	mam tu paczkę dla państwa ale furtka
+courier	gosia	2	3200	mam tu paczkę dla państwa ale furtka jest
+courier	gosia	3	1000	b
+courier	gosia	3	1200	dpd
+courier	gosia	3	1400	dpd dzwonię
+courier	gosia	3	1600	dpd dzwonię czy
+courier	gosia	3	2000	dpd dzwonię czy będzie
+courier	gosia	3	2200	dpd dzwonię czy będzie pan wiedział
+courier	gosia	3	2400	dpd dzwonię czy będzie pan i w
+courier	gosia	3	2600	dpd dzwonię czy będzie pan i w domu
+courier	gosia	4	800	halo
+courier	gosia	4	1400	halo przesyłka
+courier	gosia	4	2000	halo przesyłka od
+courier	gosia	4	2200	halo przesyłka od importu
+courier	gosia	4	2800	halo przesyłka od importu paczkomat
+courier	gosia	4	3200	halo przesyłka od importu paczkomat nie
+courier	gosia	4	3400	halo przesyłka od importu paczkomat nie działa więc
+courier	gosia	4	4000	halo przesyłka od importu paczkomat nie działa więc przywiozę
+courier	gosia	4	4400	halo przesyłka od importu paczkomat nie działa więc przywiozę do
+courier	gosia	4	4600	halo przesyłka od importu paczkomat nie działa więc przywiozę do domu
+courier	gosia	5	1000	nie bądź
+courier	gosia	5	1200	dzwonię bo
+courier	gosia	5	1400	dzwonię bo nie
+courier	gosia	5	1600	dzwonię bo nie mogę
+courier	gosia	5	2000	dzwonię bo nie mogę trafić
+courier	gosia	5	2400	dzwonię bo nie mogę trafić na
+courier	gosia	5	2600	dzwonię bo nie mogę trafić na wasze
+courier	gosia	5	3400	dzwonię bo nie mogę trafić na wasze podwórko gdzie
+courier	gosia	5	3600	dzwonię bo nie mogę trafić na wasze podwórko gdzie dokładnie
+courier	gosia	6	1200	zostawiłem
+courier	gosia	6	1600	zostawiłem paczkę
+courier	gosia	6	2000	zostawiłem paczką
+courier	gosia	6	2200	zostawiłem paczką u pani
+courier	gosia	6	2600	zostawiłem paczką u pani zna przecież
+courier	gosia	6	2800	zostawiłem paczką u pani z naprzeciwka
+courier	gosia	6	3400	zostawiłem paczką u pani z naprzeciwka bo nikt
+courier	gosia	6	3600	zostawiłem paczką u pani z naprzeciwka bo nikt nie
+courier	gosia	6	4000	zostawiłem paczką u pani z naprzeciwka bo nikt nie otwierał
+courier	gosia	7	1000	proszę
+courier	gosia	7	1200	proszę pana
+courier	gosia	7	1400	proszę pana mam
+courier	gosia	7	2200	proszę pana mam towar na
+courier	gosia	7	2600	proszę pana mam towar na paletę
+courier	gosia	7	3200	proszę pana mam towar na paletę gdzie
+courier	gosia	7	3400	proszę pana mam towar na paletę gdzie mogę
+courier	gosia	7	4000	proszę pana mam towar na paletę gdzie mogę rozładować
+courier	gosia	8	1000	paczka z
+courier	gosia	8	1200	paczka
+courier	gosia	8	1400	paczka z allegro
+courier	gosia	8	2000	paczka z allegro dotarła do
+courier	gosia	8	2200	paczka z allegro dotarła
+courier	gosia	8	2400	paczka z allegro dotarła będę
+courier	gosia	8	2600	paczka z allegro dotarła będę za dziesięć
+courier	gosia	8	3200	paczka z allegro dotarła będę za dziesięć minut
+courier	gosia	9	800	mam
+courier	gosia	9	1400	mam polecane
+courier	gosia	9	1600	mam polecane do
+courier	gosia	9	2000	mam polecane do rąk własnych
+courier	gosia	9	2800	mam polecane do rąk własnych proszę mieć
+courier	gosia	9	3400	mam polecane do rąk własnych proszę mieć dowód
+courier	gosia	9	3600	mam polecane do rąk własnych proszę mieć dowód przy
+courier	gosia	9	3800	mam polecane do rąk własnych proszę mieć dowód przy sobie
+courier	gosia	10	800	czy
+courier	gosia	10	1000	czy mogę
+courier	gosia	10	1400	czy mogę zostawić
+courier	gosia	10	2200	czy mogę zostawić przesyłkę
+courier	gosia	10	2600	czy mogę zostawić przesyłkę w skrzynce
+courier	gosia	10	3200	czy mogę zostawić przesyłkę w skrzynce pocztowej
+courier	gosia	10	3800	czy mogę zostawić przesyłkę w skrzynce pocztowej po się
+courier	gosia	10	4000	czy mogę zostawić przesyłkę w skrzynce pocztowej po się nie mieć
+courier	gosia	10	4400	czy mogę zostawić przesyłkę w skrzynce pocztowej po się nie mieści
+courier	gosia	11	1000	kurier
+courier	gosia	11	1400	kurier wiele
+courier	gosia	11	2200	kurier wiele dostawa miała
+courier	gosia	11	2400	kurier wiele dostawa miała być
+courier	gosia	11	2800	kurier wiele dostawa miała być rano
+courier	gosia	11	3200	kurier wiele dostawa miała być rano ale
+courier	gosia	11	3400	kurier wiele dostawa miała być rano ale jestem
+courier	gosia	11	3600	kurier wiele dostawa miała być rano ale jestem dopiero
+courier	gosia	11	4000	kurier wiele dostawa miała być rano ale jestem dopiero teraz
+courier	gosia	12	1000	jest pan
+courier	gosia	12	1200	jest pan w
+courier	gosia	12	1400	jest pan w domu
+courier	gosia	12	2000	jest pan w domu bo mam
+courier	gosia	12	2200	jest pan w domu bo mam duży
+courier	gosia	12	2400	jest pan w domu bo mam duże
+courier	gosia	12	2600	jest pan w domu bo mam duże kartą na
+courier	gosia	12	2800	jest pan w domu bo mam duże kartą na pana
+courier	gosia	12	3200	jest pan w domu bo mam duże kartą na pana nazwisko
+courier	gosia	13	1000	dywaniki
+courier	gosia	13	1200	dywanie
+courier	gosia	13	1400	dywan jest firmy
+courier	gosia	13	2200	dywan jest firmy kurierskiej
+courier	gosia	13	2600	dywan jest firmy kurierskiej adres
+courier	gosia	13	2800	dywan jest firmy kurierskiej adres na
+courier	gosia	13	3400	dywan jest firmy kurierskiej adres na etykiecie
+courier	gosia	13	3600	dywan jest firmy kurierskiej adres na etykiecie jest
+courier	gosia	14	800	halo
+courier	gosia	14	1200	halo ja ze
+courier	gosia	14	1400	halo ja z ustawą
+courier	gosia	14	1600	halo ja z ustawą medialną
+courier	gosia	14	2000	halo ja z ustawą mebli
+courier	gosia	14	2400	halo ja z ustawą mebli będziemy
+courier	gosia	14	2600	halo ja z ustawą mebli będziemy za
+courier	gosia	14	2800	halo ja z ustawą mebli będziemy za pół godziny
+courier	gosia	15	1000	wiozę
+courier	gosia	15	1200	wiedzę z zakresu
+courier	gosia	15	1400	wiozę zakupy
+courier	gosia	15	1600	wiozę zakupy w internecie
+courier	gosia	15	2200	wiozę zakupy z internetu
+courier	gosia	15	2800	wiozę zakupy z internetu domofon
+courier	gosia	15	3400	wiozę zakupy z internetu domofon nie
+courier	gosia	16	1000	paczka dla
+courier	gosia	16	1400	paczka dla państwa
+courier	gosia	16	1600	paczka dla państwa jest
+courier	gosia	16	2400	paczka dla państwa jest punkcie
+courier	gosia	16	2600	paczka dla państwa jest punkcie na
+courier	gosia	16	2800	paczka dla państwa jest punkcie na stacji
+courier	gosia	16	3200	paczka dla państwa jest punkcie na stacji do
+courier	gosia	16	3600	paczka dla państwa jest punkcie na stacji do odbioru do
+courier	gosia	16	3800	paczka dla państwa jest punkcie na stacji do odbioru do jutra
+courier	gosia	17	1200	przywiozłem
+courier	gosia	17	1400	przywiozłem pana
+courier	gosia	17	2000	przywiozłem pana przesyłkę
+courier	gosia	17	2400	przywiozłem pana przesyłkę swoje
+courier	gosia	17	2600	przywiozłem pana przesyłkę stoję przed
+courier	gosia	17	3200	przywiozłem pana przesyłkę stoję przed szlabanem
+courier	gosia	17	3600	przywiozłem pana przesyłkę stoję przed szlabanem proszę o
+courier	gosia	17	3800	przywiozłem pana przesyłkę stoję przed szlabanem proszę
+courier	gosia	17	4000	przywiozłem pana przesyłkę stoję przed szlabanem proszę otworzyć
+known_person	gosia	18	1000	cześć
+known_person	gosia	18	1200	cześć to ja
+known_person	gosia	18	1400	cześć to ja mam
+known_person	gosia	18	1600	cześć to ja mamy
+known_person	gosia	18	2000	cześć to ja mamy nowy
+known_person	gosia	18	2200	cześć to ja mamy nowy telefon
+known_person	gosia	18	2600	cześć to ja mamy nowy telefon zapisz
+known_person	gosia	18	3200	cześć to ja mamy nowy telefon zapisz ten numer
+known_person	gosia	19	1000	mamo
+known_person	gosia	19	1200	mamo bądź
+known_person	gosia	19	1600	mamo bądź numeru
+known_person	gosia	19	2200	mamo bądź numeru tacy
+known_person	gosia	19	2600	mamo bądź numeru tacy po komórkę
+known_person	gosia	19	2800	mamo bądź numeru tacy po komórkami
+known_person	gosia	19	3400	mamo bądź numeru tacy po komórkami się
+known_person	gosia	20	800	hej
+known_person	gosia	20	1200	hej mówi
+known_person	gosia	20	1400	hej mówi ola
+known_person	gosia	20	1600	hej mówi o lat
+known_person	gosia	20	2000	hej mówi ola
+known_person	gosia	20	2200	hej mówi ola zmieniłam
+known_person	gosia	20	2600	hej mówi ola zmieniłam numer
+known_person	gosia	20	3200	hej mówi ola zmieniłam numer po starym
+known_person	gosia	20	3400	hej mówi ola zmieniłam numer po starymi
+known_person	gosia	20	3800	hej mówi ola zmieniłam numer po starymi ukradli
+known_person	gosia	21	1200	dbanie o
+known_person	gosia	21	1400	dzwoni twój
+known_person	gosia	21	1600	dzwoni twój brat
+known_person	gosia	21	2200	dzwoni twój brat od dziś
+known_person	gosia	21	2400	dzwoni twój brat od dziś mam
+known_person	gosia	21	2600	dzwoni twój brat od dziś mam inne
+known_person	gosia	21	2800	dzwoni twój brat od dziś mam inny numer
+known_person	gosia	22	1000	dzień dobry
+known_person	gosia	22	1600	dzień dobry ciociu to
+known_person	gosia	22	2000	dzień dobry ciociu to ja
+known_person	gosia	22	2200	dzień dobry ciociu twoja partnerka
+known_person	gosia	22	2400	dzień dobry ciociu to ja bartek
+known_person	gosia	22	2800	dzień dobry ciociu to ja bartek dzwonię znowu
+known_person	gosia	22	3200	dzień dobry ciociu to ja bartek dzwonię z nowej
+known_person	gosia	22	3400	dzień dobry ciociu to ja bartek dzwonię z nowej komórki
+known_person	gosia	23	800	to ja
+known_person	gosia	23	1000	twoja piosenka
+known_person	gosia	23	1400	to ja piątek
+known_person	gosia	23	1600	to jaki aspekt
+known_person	gosia	23	2000	to jaki aspekt osiedla
+known_person	gosia	23	2200	to jaki aspekt osiedla mój
+known_person	gosia	23	2400	to jaki aspekt osiedla mój numer
+known_person	gosia	23	2800	to jaki aspekt osiedla mój numer się
+known_person	gosia	23	3400	to jaki aspekt osiedla mój numer się zmienił od
+known_person	gosia	23	3800	to jaki aspekt osiedla mój numer się zmienił od wczoraj
+known_person	gosia	24	1200	pamiętasz
+known_person	gosia	24	1400	pamiętasz mnie
+known_person	gosia	24	2000	pamiętasz mnie dzwonię
+known_person	gosia	24	2200	pamiętasz mnie dzwonię z
+known_person	gosia	24	2400	pamiętasz mnie bo nic innego
+known_person	gosia	24	2600	pamiętasz mnie bo nic innego numeru
+known_person	gosia	24	2800	pamiętasz mnie bo nic innego numeru pesel
+known_person	gosia	24	3200	pamiętasz mnie bo nic innego numeru podatkowego
+known_person	gosia	24	3400	pamiętasz mnie bo nic innego numeru pod
+known_person	gosia	24	3600	pamiętasz mnie bo nic innego numeru pod kupiłam
+known_person	gosia	24	4000	pamiętasz mnie bo nic innego numeru pod kupiłam telefon
+known_person	gosia	24	4400	pamiętasz mnie bo nic innego numeru pod kupiłam telefon na
+known_person	gosia	24	5000	pamiętasz mnie bo nic innego numeru pod kupiłam telefon na wakacjach
+known_person	gosia	25	1400	szukasz biura
+known_person	gosia	25	2000	szukasz biura proszę
+known_person	gosia	25	2400	szukasz biura proszę zapisać
+known_person	gosia	25	2800	szukasz biura proszę zapisać nowy
+known_person	gosia	25	3200	szukasz biura proszę zapisać nowy numer
+known_person	gosia	25	3600	szukasz biura proszę zapisać nowy numer służbowy
+known_person	gosia	26	1200	zmieniłem
+known_person	gosia	26	2000	zmieniłem operatora w
+known_person	gosia	26	2200	zmieniłem operatora
+known_person	gosia	26	2400	zmieniłem operatora więc
+known_person	gosia	26	2600	zmieniłem operatora więc będę
+known_person	gosia	26	3200	zmieniłem operatora więc będę dzwonił z
+known_person	gosia	26	3400	zmieniłem operatora więc będę dzwonił z tego
+known_person	gosia	26	3600	zmieniłem operatora więc będę dzwonił z tego numeru
+known_person	gosia	27	1000	stary
+known_person	gosia	27	1200	stary telefon
+known_person	gosia	27	1600	stary telefon mi się
+known_person	gosia	27	2200	stary telefon mi się zepsuł
+known_person	gosia	27	2600	stary telefon mi się zepsuł pożyczyłem od
+known_person	gosia	27	3400	stary telefon mi się zepsuł pożyczyłem od sąsiada
+known_person	gosia	27	3600	stary telefon mi się zepsuł pożyczyłem od sąsiada żeby
+known_person	gosia	27	3800	stary telefon mi się zepsuł pożyczyłem od sąsiada żeby dać
+known_person	gosia	27	4000	stary telefon mi się zepsuł pożyczyłem od sąsiada żeby dać ci
+known_person	gosia	27	4400	stary telefon mi się zepsuł pożyczyłem od sąsiada żeby dać ci znać
+known_person	gosia	28	1000	halo
+known_person	gosia	28	1400	halo synku to
+known_person	gosia	28	2000	halo synku to mama
+known_person	gosia	28	2200	halo synku to mama dbanie
+known_person	gosia	28	2600	halo synku to mama dwoje w jego
+known_person	gosia	28	2800	halo synku to mama dwoje w jego telefonie
+known_person	gosia	29	800	to
+known_person	gosia	29	1000	to jak
+known_person	gosia	29	1200	to jak twój
+known_person	gosia	29	1400	to jak mój chrześniak
+known_person	gosia	29	2000	to jak mój chrześniak mamy
+known_person	gosia	29	2200	to jak mój chrześniak mam
+known_person	gosia	29	2400	to jak mój chrześniak mam nowy numer
+known_person	gosia	29	3200	to jak mój chrześniak mam nowy numer proszę
+known_person	gosia	29	3400	to jak mój chrześniak mam nowy numer proszę zapisać
+known_person	gosia	30	1200	dzwonię do
+known_person	gosia	30	1400	dzwonię to
+known_person	gosia	30	1600	dzwonię domowego
+known_person	gosia	30	2200	dzwonię domowego po
+known_person	gosia	30	2600	dzwonię domowego po komórkach
+known_person	gosia	30	2800	dzwonię domowego po komórka
+known_person	gosia	30	3200	dzwonię domowego po komórka wpadła mi do
+known_person	gosia	30	3600	dzwonię domowego po komórka wpadła mi do zlewu
+known_person	gosia	31	1000	cześć
+known_person	gosia	31	1200	cześć wujku
+known_person	gosia	31	1600	cześć wujku nowa
+known_person	gosia	31	2000	cześć wujku nowa karta
+known_person	gosia	31	2200	cześć wujku nowa karta nowy
+known_person	gosia	31	2400	cześć wujku nowa karta nowy numer
+known_person	gosia	31	2800	cześć wujku nowa karta nowy numer to
+known_person	gosia	31	3200	cześć wujku nowa karta nowy numer twoja
+known_person	gosia	32	800	tu i
+known_person	gosia	32	1200	irek
+known_person	gosia	32	1600	irek od
+known_person	gosia	32	2000	irek od wędkarze
+known_person	gosia	32	2200	irek od wędkarze jakbyś
+known_person	gosia	32	2400	irek od wędkarze jakbyś szukał
+known_person	gosia	32	2800	irek od wędkarze jakbyś szukał mnie to już
+known_person	gosia	32	3400	irek od wędkarze jakbyś szukał mnie to już mam i
+known_person	gosia	32	3600	irek od wędkarze jakbyś szukał mnie to już mam inne
+known_person	gosia	32	3800	irek od wędkarze jakbyś szukał mnie to już mam inny numer
+known_person	gosia	33	1000	zapisz
+known_person	gosia	33	1200	zapisz mnie
+known_person	gosia	33	1400	zapisz nie
+known_person	gosia	33	1600	zapisz mnie pod tym
+known_person	gosia	33	2000	zapisz mnie pod tym numerem
+known_person	gosia	33	2400	zapisz mnie pod tym numerem bo
+known_person	gosia	33	2800	zapisz mnie pod tym numerem bo tamten
+known_person	gosia	33	3400	zapisz mnie pod tym numerem bo tamten wyrzuciłam
+known_person	gosia	33	3800	zapisz mnie pod tym numerem bo tamten wyrzuciłem do kosza
+known_person	gosia	34	1000	nie bądź
+known_person	gosia	34	1200	używanie
+known_person	gosia	34	1600	używanie telefonu
+known_person	gosia	34	2200	używanie telefonu żonę mój
+known_person	gosia	34	2600	używanie telefonu żonę mój poszedł
+known_person	gosia	34	2800	używanie telefonu żonę mój poszedł do
+known_person	gosia	34	3400	używanie telefonu żonę mój poszedł do naprawy
+clinic_or_office	gosia	35	1000	dzień dobry
+clinic_or_office	gosia	35	2000	dzień dobry rejestracja
+clinic_or_office	gosia	35	2400	dzień dobry rejestracja przychodni
+clinic_or_office	gosia	35	2800	dzień dobry rejestracja przychodni bo nie
+clinic_or_office	gosia	35	3400	dzień dobry rejestracja przychodni bo nie przypomnieć
+clinic_or_office	gosia	35	3600	dzień dobry rejestracja przychodni bo nie przypomnieć o
+clinic_or_office	gosia	35	4000	dzień dobry rejestracja przychodni bo nie przypomnieć o jutrzejszym
+clinic_or_office	gosia	35	4400	dzień dobry rejestracja przychodni bo nie przypomnieć o jutrzejszej
+clinic_or_office	gosia	35	4600	dzień dobry rejestracja przychodni bo nie przypomnieć o jutrzejszej wizycie
+clinic_or_office	gosia	36	1200	dzwonię z
+clinic_or_office	gosia	36	1600	dzwonię z gabinetu
+clinic_or_office	gosia	36	2000	dzwonię z gabinetu pana
+clinic_or_office	gosia	36	2400	dzwonię z gabinetu pana doktora
+clinic_or_office	gosia	36	2800	dzwonię z gabinetu pana doktora proszę
+clinic_or_office	gosia	36	3200	dzwonię z gabinetu pana doktora proszę przyjść
+clinic_or_office	gosia	36	3600	dzwonię z gabinetu pana doktora proszę przyjść piętnaście
+clinic_or_office	gosia	36	4000	dzwonię z gabinetu pana doktora proszę przyjść piętnaście minut
+clinic_or_office	gosia	36	4400	dzwonię z gabinetu pana doktora proszę przyjść piętnaście minut wcześniej
+clinic_or_office	gosia	37	800	cóż
+clinic_or_office	gosia	37	1200	w
+clinic_or_office	gosia	37	1400	sekretariat szkoły
+clinic_or_office	gosia	37	2400	sekretariat szkoły proszę o
+clinic_or_office	gosia	37	2600	sekretariat szkoły proszę o kontakt
+clinic_or_office	gosia	37	3400	sekretariat szkoły proszę o kontakt w sprawie
+clinic_or_office	gosia	37	3600	sekretariat szkoły proszę o kontakt w sprawie wycieku
+clinic_or_office	gosia	37	3800	sekretariat szkoły proszę o kontakt w sprawie wycieczki
+clinic_or_office	gosia	38	1000	fani byli
+clinic_or_office	gosia	38	1200	pani wyniki
+clinic_or_office	gosia	38	1400	pani wyniki są
+clinic_or_office	gosia	38	1600	pani wyniki tomografii
+clinic_or_office	gosia	38	2400	pani wyniki tomografii są już
+clinic_or_office	gosia	38	2600	pani wyniki tomografii są już do
+clinic_or_office	gosia	38	2800	pani wyniki tomografii są już do odebrania
+clinic_or_office	gosia	39	1200	dzwonię z
+clinic_or_office	gosia	39	1600	dzwonię z urzędu
+clinic_or_office	gosia	39	2000	dzwonię z urzędu skarbowego
+clinic_or_office	gosia	39	2600	dzwonię z urzędu skarbowego chodzi o
+clinic_or_office	gosia	39	3400	dzwonię z urzędu skarbowego chodzi o brakujące
+clinic_or_office	gosia	39	4000	dzwonię z urzędu skarbowego chodzi o brakujące załącznik do
+clinic_or_office	gosia	39	4800	dzwonię z urzędu skarbowego chodzi o brakujące załącznik do rozliczenia
+clinic_or_office	gosia	40	1000	prawie
+clinic_or_office	gosia	40	1400	prawie pana
+clinic_or_office	gosia	40	1600	prawie pana wniosku
+clinic_or_office	gosia	40	2200	prawie pana wniosku o paszport
+clinic_or_office	gosia	40	2800	prawie pana wniosku o paszport zapraszamy
+clinic_or_office	gosia	40	3200	prawie pana wniosku o paszport zapraszam do
+clinic_or_office	gosia	40	3600	prawie pana wniosku o paszport zapraszam do okienka
+clinic_or_office	gosia	40	4000	prawie pana wniosku o paszport zapraszam do okienka numer
+clinic_or_office	gosia	41	1000	nie bądź
+clinic_or_office	gosia	41	1200	wzywanie
+clinic_or_office	gosia	41	1400	wzywanie do
+clinic_or_office	gosia	41	1600	wzywanie do poradni dla
+clinic_or_office	gosia	41	2200	wzywanie do poradni dla dzieci
+clinic_or_office	gosia	41	2400	wzywanie do poradni dla dzieci mamy
+clinic_or_office	gosia	41	2800	wzywanie do poradni dla dzieci mamy odwołany
+clinic_or_office	gosia	41	3400	wzywanie do poradni dla dzieci mamy odwołany termin
+clinic_or_office	gosia	41	3600	wzywanie do poradni dla dzieci mamy odwołany termin proszę
+clinic_or_office	gosia	41	4000	wzywanie do poradni dla dzieci mamy odwołany termin proszę wybrać
+clinic_or_office	gosia	42	1200	przychodnia
+clinic_or_office	gosia	42	1600	przychodnia rodzinne adwokat
+clinic_or_office	gosia	42	2000	przychodnia rodzinne dwa
+clinic_or_office	gosia	42	2200	przychodnia rodzinne woni lekarz
+clinic_or_office	gosia	42	2600	przychodnia rodzinne woni lekarz przepisał
+clinic_or_office	gosia	42	3200	przychodnia rodzinne woni lekarz przepisał panie
+clinic_or_office	gosia	42	3400	przychodnia rodzinne woni lekarz przepisał pani recepcjonistka
+clinic_or_office	gosia	42	3600	przychodnia rodzinne woni lekarz przepisał pani receptę
+clinic_or_office	gosia	42	4000	przychodnia rodzinne woni lekarz przepisał pani receptę można
+clinic_or_office	gosia	42	4400	przychodnia rodzinne woni lekarz przepisał pani receptę można odebrać
+clinic_or_office	gosia	43	1000	to urządzenie
+clinic_or_office	gosia	43	1200	tu urząd gminy
+clinic_or_office	gosia	43	2000	tu urząd gminy referat
+clinic_or_office	gosia	43	2400	tu urząd gminy referat podatków
+clinic_or_office	gosia	43	2800	tu urząd gminy referat podatków proszę o
+clinic_or_office	gosia	43	3400	tu urząd gminy referat podatków proszę o kontakt
+clinic_or_office	gosia	43	3800	tu urząd gminy referat podatków proszę o kontakt w sprawie
+clinic_or_office	gosia	43	4600	tu urząd gminy referat podatków proszę o kontakt w sprawie decyzji
+clinic_or_office	gosia	44	1000	wzywanie
+clinic_or_office	gosia	44	1200	używanie
+clinic_or_office	gosia	44	1600	używanie z
+clinic_or_office	gosia	44	2000	używanie z fizjoterapii
+clinic_or_office	gosia	44	2200	używanie z fizjoterapii pani
+clinic_or_office	gosia	44	2400	używanie z fizjoterapii pani zabieg jest
+clinic_or_office	gosia	44	3200	używanie z fizjoterapii pani zabieg jest przesunięty
+clinic_or_office	gosia	44	3400	używanie z fizjoterapii pani zabieg jest przesunięty na
+clinic_or_office	gosia	44	3800	używanie z fizjoterapii pani zabieg jest przesunięty na środę
+clinic_or_office	gosia	45	1000	dzień dobry
+clinic_or_office	gosia	45	2000	dzień dobry kancelaria
+clinic_or_office	gosia	45	2200	dzień dobry kancelaria prawna
+clinic_or_office	gosia	45	3200	dzień dobry kancelaria prawna potwierdzam to
+clinic_or_office	gosia	45	3400	dzień dobry kancelaria prawna potwierdzam
+clinic_or_office	gosia	45	3600	dzień dobry kancelaria prawna potwierdzam spotkanie z
+clinic_or_office	gosia	45	3800	dzień dobry kancelaria prawna potwierdzam spotkanie z panem
+clinic_or_office	gosia	45	4400	dzień dobry kancelaria prawna potwierdzam spotkanie z panem na
+clinic_or_office	gosia	46	1000	mówi się
+clinic_or_office	gosia	46	1200	mówi sekretarz
+clinic_or_office	gosia	46	1400	mówi
+clinic_or_office	gosia	46	1600	mówi sekretarka
+clinic_or_office	gosia	46	2200	mówi sekretarka dyrektora
+clinic_or_office	gosia	46	2400	mówi sekretarka dyrektora szkoły
+clinic_or_office	gosia	46	2600	mówi sekretarka dyrektora szkoły dyrektor
+clinic_or_office	gosia	46	3400	mówi sekretarka dyrektora szkoły dyrektor poprosił
+clinic_or_office	gosia	46	3600	mówi sekretarka dyrektora szkoły dyrektor prosi o radę
+clinic_or_office	gosia	46	3800	mówi sekretarka dyrektora szkoły dyrektor prosi o rozmowę
+clinic_or_office	gosia	47	1000	madame
+clinic_or_office	gosia	47	1200	badania
+clinic_or_office	gosia	47	2000	badania kontrolne w
+clinic_or_office	gosia	47	2600	badania kontrolne w szpitalu
+clinic_or_office	gosia	47	3200	badania kontrolne w szpitalu odbędą się
+clinic_or_office	gosia	47	3400	badania kontrolne w szpitalu odbędą się w
+clinic_or_office	gosia	47	3800	badania kontrolne w szpitalu odbędą się w przyszłym tygodniu
+clinic_or_office	gosia	47	4800	badania kontrolne w szpitalu odbędą się w przyszłym tygodniu proszę
+clinic_or_office	gosia	47	5000	badania kontrolne w szpitalu odbędą się w przyszłym tygodniu proszę potwierdzić
+clinic_or_office	gosia	48	1200	używanie
+clinic_or_office	gosia	48	1600	używanie zakładu
+clinic_or_office	gosia	48	2400	używanie zakładu ubezpieczeń społecznych
+clinic_or_office	gosia	48	2600	używanie zakładu ubezpieczeń
+clinic_or_office	gosia	48	2800	używanie zakładu ubezpieczeń sprawie
+clinic_or_office	gosia	48	3200	używanie zakładu ubezpieczeń sprawie pana
+clinic_or_office	gosia	48	3800	używanie zakładu ubezpieczeń sprawie pana zaświadczenia
+clinic_or_office	gosia	48	4600	używanie zakładu ubezpieczeń sprawie pana zaświadczenia lekarskiego
+clinic_or_office	gosia	49	1000	pani
+clinic_or_office	gosia	49	1200	pani więcej
+clinic_or_office	gosia	49	1400	pani więc dziecka
+clinic_or_office	gosia	49	2400	pani więc dziecka przypomina że
+clinic_or_office	gosia	49	2600	pani więc dziecka przypomina że pana
+clinic_or_office	gosia	49	2800	pani więc dziecka przypomina że pana widzę
+clinic_or_office	gosia	49	3200	pani więc dziecka przypomina że pana wizyta jest
+clinic_or_office	gosia	49	3800	pani więc dziecka przypomina że pana wizyta jest piątek
+clinic_or_office	gosia	49	4000	pani więc dziecka przypomina że pana wizyta jest piątek rano
+clinic_or_office	gosia	50	1200	urzędu
+clinic_or_office	gosia	50	1400	urzędu pracy
+clinic_or_office	gosia	50	2000	urzędu pracy dzwonię
+clinic_or_office	gosia	50	2200	urzędu pracy dzwonię pana
+clinic_or_office	gosia	50	2600	urzędu pracy dzwonię pana zasiłek
+clinic_or_office	gosia	50	2800	urzędu pracy dzwonię pana zasiłek w wysokości
+clinic_or_office	gosia	50	3200	urzędu pracy dzwonię pana zasiłek
+clinic_or_office	gosia	50	3400	urzędu pracy dzwonię pana zasiłek wymaga
+clinic_or_office	gosia	50	3600	urzędu pracy dzwonię pana zasiłek wymaga potwierdzenia
+clinic_or_office	gosia	50	4400	urzędu pracy dzwonię pana zasiłek wymaga potwierdzenia na
+clinic_or_office	gosia	50	4600	urzędu pracy dzwonię pana zasiłek wymaga potwierdzenia na wizycie
+clinic_or_office	gosia	51	1200	przedszkole
+clinic_or_office	gosia	51	1600	przedszkole dzwoni
+clinic_or_office	gosia	51	2000	przedszkole dzwoni córka
+clinic_or_office	gosia	51	2200	przedszkole dzwoni córka źle
+clinic_or_office	gosia	51	2400	przedszkole dzwoni córka źle się
+clinic_or_office	gosia	51	2800	przedszkole dzwoni córka źle się czuje
+clinic_or_office	gosia	51	3200	przedszkole dzwoni córka źle się czuje prosimy
+clinic_or_office	gosia	51	3400	przedszkole dzwoni córka źle się czuje prosimy o
+clinic_or_office	gosia	51	3800	przedszkole dzwoni córka źle się czuje prosimy o odbyło
+marketing	gosia	52	1000	dzień dobry
+marketing	gosia	52	1400	dzień dobry mamy dla
+marketing	gosia	52	2000	dzień dobry mamy dla pana
+marketing	gosia	52	2400	dzień dobry mamy dla pana świetną
+marketing	gosia	52	2800	dzień dobry mamy dla pana świetną ofertę
+marketing	gosia	52	3200	dzień dobry mamy dla pana świetną ofertę na
+marketing	gosia	52	3800	dzień dobry mamy dla pana świetną ofertę na ubezpieczenie społeczne
+marketing	gosia	52	4000	dzień dobry mamy dla pana świetną ofertę na ubezpieczenie
+marketing	gosia	53	800	czy
+marketing	gosia	53	1000	czy może
+marketing	gosia	53	1200	czy może pan
+marketing	gosia	53	1600	czy może pan poświęcić
+marketing	gosia	53	2200	czy może pan poświęcić kilka minut
+marketing	gosia	53	2800	czy może pan poświęcić kilka minut na rozmowę
+marketing	gosia	53	3200	czy może pan poświęcić kilka minut na rozmowę o
+marketing	gosia	53	3600	czy może pan poświęcić kilka minut na rozmowę o nowym
+marketing	gosia	53	3800	czy może pan poświęcić kilka minut na rozmowę o nowym pakietem
+marketing	gosia	53	4000	czy może pan poświęcić kilka minut na rozmowę o nowym takie
+marketing	gosia	53	4400	czy może pan poświęcić kilka minut na rozmowę o nowym pakiecie
+marketing	gosia	53	4800	czy może pan poświęcić kilka minut na rozmowę o nowym pakiecie internetowym
+marketing	gosia	54	1200	wygrał pan
+marketing	gosia	54	1600	wygrał pan wycieczkę
+marketing	gosia	54	2400	wygrał pan wycieczkę wystarczy
+marketing	gosia	54	2600	wygrał pan wycieczkę wystarczy przejść
+marketing	gosia	54	2800	wygrał pan wycieczkę wystarczy przyjść na
+marketing	gosia	55	1200	dzwonię
+marketing	gosia	55	1400	dzwonię z
+marketing	gosia	55	1600	dzwonię z salonu
+marketing	gosia	55	2400	dzwonię z salonu telefonów
+marketing	gosia	55	2600	dzwonię z salonu telefonów mamy
+marketing	gosia	55	3400	dzwonię z salonu telefonów mamy promocje na
+marketing	gosia	55	3600	dzwonię z salonu telefonów mamy promocje na temat
+marketing	gosia	55	3800	dzwonię z salonu telefonów mamy promocje na
+marketing	gosia	55	4000	dzwonię z salonu telefonów mamy promocje na smartfony
+marketing	gosia	55	4400	dzwonię z salonu telefonów mamy promocje na smartfony dla
+marketing	gosia	55	4600	dzwonię z salonu telefonów mamy promocje na smartfony dla stałych klientów
+marketing	gosia	56	1200	oferujemy
+marketing	gosia	56	2200	oferujemy dofinansowanie do
+marketing	gosia	56	2600	oferujemy dofinansowanie do pieca
+marketing	gosia	56	3200	oferujemy dofinansowanie do pieca i
+marketing	gosia	56	3600	oferujemy dofinansowanie do pieca i ocieplenia
+marketing	gosia	56	3800	oferujemy dofinansowanie do pieca i ocieplenia domu
+marketing	gosia	56	4000	oferujemy dofinansowanie do pieca i ocieplenia domu czy
+marketing	gosia	56	4400	oferujemy dofinansowanie do pieca i ocieplenia domu czy jest
+marketing	gosia	56	4600	oferujemy dofinansowanie do pieca i ocieplenia domu czy jest pan
+marketing	gosia	56	4800	oferujemy dofinansowanie do pieca i ocieplenia domu czy jest pan zainteresowany
+marketing	gosia	57	800	czym
+marketing	gosia	57	1000	czy w domu
+marketing	gosia	57	1400	czy w domu ma pan
+marketing	gosia	57	2000	czy w domu ma pan panele słoneczne
+marketing	gosia	57	2800	czy w domu ma pan panele słoneczne pomożemy
+marketing	gosia	57	3400	czy w domu ma pan panele słoneczne bo możemy zrobić dla
+marketing	gosia	57	3600	czy w domu ma pan panele słoneczne pomożemy zrobić
+marketing	gosia	57	3800	czy w domu ma pan panele słoneczne pomożemy zrobić darmową
+marketing	gosia	57	4000	czy w domu ma pan panele słoneczne pomożemy zrobić darmową wycenę
+marketing	gosia	58	1200	zapraszam na
+marketing	gosia	58	1600	zapraszam na pokaz
+marketing	gosia	58	2200	zapraszam na pokaz nożyków
+marketing	gosia	58	2400	zapraszam na pokaz noży kuchennych
+marketing	gosia	58	3400	zapraszam na pokaz noży kuchennych upominkiem
+marketing	gosia	58	3600	zapraszam na pokaz noży kuchennych upominkiem dla
+marketing	gosia	58	4000	zapraszam na pokaz noży kuchennych upominkiem dla każdego
+marketing	gosia	58	4600	zapraszam na pokaz noży kuchennych upominkiem dla każdego gościa
+marketing	gosia	59	1000	ankieta
+marketing	gosia	59	1200	ankieta dotycząca
+marketing	gosia	59	1600	ankieta dotyczy pana
+marketing	gosia	59	2400	ankieta dotyczy pana zakupów w
+marketing	gosia	59	3200	ankieta dotyczy pana zakupów w supermarkecie
+marketing	gosia	59	3600	ankieta dotyczy pana zakupów w supermarkecie zajmie to
+marketing	gosia	59	3800	ankieta dotyczy pana zakupów w supermarkecie zajmie to tylko
+marketing	gosia	59	4600	ankieta dotyczy pana zakupów w supermarkecie zajmie to tylko chwilkę
+marketing	gosia	60	1000	nowa
+marketing	gosia	60	1200	nowa oferta
+marketing	gosia	60	2200	nowa oferta światłowodów
+marketing	gosia	60	2400	nowa oferta światłowodów tej
+marketing	gosia	60	2800	nowa oferta światłowodów tej samej
+marketing	gosia	60	3200	nowa oferta światłowodów tej samej cenie
+marketing	gosia	60	3400	nowa oferta światłowodów tej samej cenie co
+marketing	gosia	60	3600	nowa oferta światłowodów tej samej cenie co pana
+marketing	gosia	60	4000	nowa oferta światłowodów tej samej cenie co pana obecność
+marketing	gosia	60	4400	nowa oferta światłowodów tej samej cenie co pana obecny
+marketing	gosia	61	800	mam
+marketing	gosia	61	1000	mam problem
+marketing	gosia	61	1200	mam
+marketing	gosia	61	1400	mam promocji ale
+marketing	gosia	61	1600	mam promocje na
+marketing	gosia	61	2000	mam promocje na okna
+marketing	gosia	61	2200	mam promocje na okna z
+marketing	gosia	61	2400	mam promocje na okna z montażem
+marketing	gosia	61	3200	mam promocje na okna z montażem grafik
+marketing	gosia	61	3400	mam promocje na okna z montażem grafik tylko do
+marketing	gosia	61	3800	mam promocje na okna z montażem grafik tylko do końca
+marketing	gosia	61	4000	mam promocje na okna z montażem grafik tylko do końca miesiąca
+marketing	gosia	62	1200	proponuję
+marketing	gosia	62	1600	proponuję kartę erasmusa
+marketing	gosia	62	2000	proponuję kartę rabatową
+marketing	gosia	62	2600	proponuję kartę rabatową do
+marketing	gosia	62	2800	proponuję kartę rabatową do sklepów z
+marketing	gosia	62	3200	proponuję kartę rabatową do sklepów z odzieżą
+marketing	gosia	62	3600	proponuję kartę rabatową do sklepów z odzieżą dla
+marketing	gosia	62	4000	proponuję kartę rabatową do sklepów z odzieżą dla całej rodziny
+marketing	gosia	63	800	czy
+marketing	gosia	63	1200	czy rozważał
+marketing	gosia	63	1400	czy rozważał pan
+marketing	gosia	63	2000	czy rozważał pan zmiany
+marketing	gosia	63	2200	czy rozważał pan zmiany dostawcy
+marketing	gosia	63	2600	czy rozważał pan zmiany dostawcy gazu
+marketing	gosia	63	2800	czy rozważał pan zmiany dostawcy gazu u
+marketing	gosia	63	3200	czy rozważał pan zmiany dostawcy gazu u nas
+marketing	gosia	63	3600	czy rozważał pan zmiany dostawcy gazu u nas zapłaci
+marketing	gosia	63	3800	czy rozważał pan zmiany dostawcy gazu u nas zapłaci pan
+marketing	gosia	63	4000	czy rozważał pan zmiany dostawcy gazu u nas zapłaci pan nie
+marketing	gosia	64	1000	wzywanie
+marketing	gosia	64	1200	dzwonię w sprawie
+marketing	gosia	64	2200	dzwonię w sprawie specjalnego
+marketing	gosia	64	2600	dzwonię w sprawie specjalnego pakietu
+marketing	gosia	64	3200	dzwonię w sprawie specjalnego pakietu badań
+marketing	gosia	64	3400	dzwonię w sprawie specjalnego pakietu badań w
+marketing	gosia	64	3800	dzwonię w sprawie specjalnego pakietu badań w prywatnej klinice
+marketing	gosia	64	4800	dzwonię w sprawie specjalnego pakietu badań w prywatnej klinice zniżka
+marketing	gosia	64	5000	dzwonię w sprawie specjalnego pakietu badań w prywatnej klinice zniżka tylko
+marketing	gosia	64	5200	dzwonię w sprawie specjalnego pakietu badań w prywatnej klinice zniżka tylko dlatego
+marketing	gosia	64	5600	dzwonię w sprawie specjalnego pakietu badań w prywatnej klinice zniżka tylko dla
+marketing	gosia	65	800	chcemy
+marketing	gosia	65	1200	chcemy zaproponować
+marketing	gosia	65	2200	chcemy zaproponować darmowy
+marketing	gosia	65	2400	chcemy zaproponować darmowy tydzień
+marketing	gosia	65	3200	chcemy zaproponować darmowy tydzień telewizji cyfrowej
+marketing	gosia	66	1000	chciałabym
+marketing	gosia	66	1200	chciałabym opowiedzieć
+marketing	gosia	66	1600	chciałabym opowiedzieć o
+marketing	gosia	66	2000	chciałabym opowiedzieć osób
+marketing	gosia	66	2200	chciałabym opowiedzieć o
+marketing	gosia	66	2600	chciałabym opowiedzieć o suplementach
+marketing	gosia	66	2800	chciałabym opowiedzieć o suplementach na
+marketing	gosia	66	3200	chciałabym opowiedzieć o suplementach na stawy
+marketing	gosia	66	3400	chciałabym opowiedzieć o suplementach nas samych superlatywach
+marketing	gosia	66	3800	chciałabym opowiedzieć o suplementach na stawy w super cenie
+marketing	gosia	67	1000	kupon na
+marketing	gosia	67	1400	kupon na obiad
+marketing	gosia	67	1600	kupon na obiad dla
+marketing	gosia	67	2000	kupon na obiad dla dwóch
+marketing	gosia	67	2200	kupon na obiad dla dwóch osób
+marketing	gosia	67	3200	kupon na obiad dla dwóch osób wystarczy
+marketing	gosia	67	3600	kupon na obiad dla dwóch osób wystarczy odpowiedzieć
+marketing	gosia	67	3800	kupon na obiad dla dwóch osób wystarczy odpowiedzieć na
+marketing	gosia	67	4400	kupon na obiad dla dwóch osób wystarczy odpowiedzieć na pytania
+marketing	gosia	68	1000	ana
+marketing	gosia	68	1200	ana numer
+marketing	gosia	68	2000	ana numer wylosował
+marketing	gosia	68	2400	ana numer wylosował system do
+marketing	gosia	68	2800	ana numer wylosował system do udziału
+marketing	gosia	68	3200	ana numer wylosował system do udziału w
+marketing	gosia	68	3400	ana numer wylosował system do udziału w akcji
+marketing	gosia	68	4000	ana numer wylosował system do udziału w akcji promocyjnej
+finance	gosia	69	1000	dzień dobry
+finance	gosia	69	1400	dzień dobry oferuję
+finance	gosia	69	1600	dzień dobry oferujemy
+finance	gosia	69	2200	dzień dobry oferujemy pożyczki
+finance	gosia	69	2400	dzień dobry oferujemy pożyczka
+finance	gosia	69	3200	dzień dobry oferujemy pożyczkę gotówkową
+finance	gosia	69	3400	dzień dobry oferujemy pożyczkę gotówkową na
+finance	gosia	69	3600	dzień dobry oferujemy pożyczkę gotówkową na dowolny
+finance	gosia	69	3800	dzień dobry oferujemy pożyczkę gotówkową na dowolny cel
+finance	gosia	69	4400	dzień dobry oferujemy pożyczkę gotówkową na dowolny cel bez
+finance	gosia	69	5200	dzień dobry oferujemy pożyczkę gotówkową na dowolny cel bez zaświadczenia
+finance	gosia	69	5600	dzień dobry oferujemy pożyczkę gotówkową na dowolny cel bez zaświadczenia o
+finance	gosia	69	5800	dzień dobry oferujemy pożyczkę gotówkową na dowolny cel bez zaświadczenia o dochodach
+finance	gosia	70	800	czy
+finance	gosia	70	1200	czy spłaca
+finance	gosia	70	1400	czy spłaca pan
+finance	gosia	70	1600	czy spłaca pan jakieś
+finance	gosia	70	2000	czy spłaca pan jakieś racjonalne
+finance	gosia	70	2200	czy spłaca pan jakieś raty
+finance	gosia	70	2400	czy spłaca pan jakieś raty możemy
+finance	gosia	70	3200	czy spłaca pan jakieś raty możemy zmniejszyć
+finance	gosia	70	3400	czy spłaca pan jakieś raty możemy zmniejszyć i
+finance	gosia	71	1000	mam
+finance	gosia	71	2000	mam informację o
+finance	gosia	71	2400	mam informację o zaległe i
+finance	gosia	71	2600	mam informację o zaległe faktury
+finance	gosia	71	2800	mam informację o zaległe i faktu że
+finance	gosia	71	3200	mam informację o zaległe i fakturze
+finance	gosia	71	3600	mam informację o zaległe i fakturze i
+finance	gosia	71	3800	mam informację o zaległe i fakturze i muszę
+finance	gosia	71	4400	mam informację o zaległe i fakturze i muszę ustalić
+finance	gosia	71	4800	mam informację o zaległe i fakturze i muszę ustalić termin
+finance	gosia	71	5000	mam informację o zaległe i fakturze i muszę ustalić termin spłaty
+finance	gosia	72	1000	chyba nie
+finance	gosia	72	1200	panie
+finance	gosia	72	1400	panie z
+finance	gosia	72	1600	panie z kancelarii
+finance	gosia	72	2400	panie z kancelarii odzyskiwania
+finance	gosia	72	2600	panie z kancelarii odzyskiwania należności
+finance	gosia	72	3400	panie z kancelarii odzyskiwania należności pana
+finance	gosia	72	3600	panie z kancelarii odzyskiwania należności pana dług
+finance	gosia	72	3800	panie z kancelarii odzyskiwania należności pana dług wynosi
+finance	gosia	72	4400	panie z kancelarii odzyskiwania należności pana dług wynosi kilka
+finance	gosia	72	4600	panie z kancelarii odzyskiwania należności pana dług wynosi kilka tysięcy
+finance	gosia	73	1000	pożyczka
+finance	gosia	73	1200	pożyczka pozabankowa
+finance	gosia	73	2400	pożyczka pozabankowa pieniądze jest
+finance	gosia	73	2600	pożyczka pozabankowa pieniądze jeszcze
+finance	gosia	73	2800	pożyczka pozabankowa pieniądze jeszcze dziś na
+finance	gosia	73	3200	pożyczka pozabankowa pieniądze jeszcze dziś na pana
+finance	gosia	73	3600	pożyczka pozabankowa pieniądze jeszcze dziś na pana konto
+finance	gosia	74	1000	jest
+finance	gosia	74	1200	jest pan zadowolony
+finance	gosia	74	1400	jest pan
+finance	gosia	74	1600	jest pan zadłużony
+finance	gosia	74	2000	jest pan zadłużone u
+finance	gosia	74	2200	jest pan zadłużone u naszego
+finance	gosia	74	2400	jest pan zadłużone u naszego klienta
+finance	gosia	74	3200	jest pan zadłużone u naszego klienta i
+finance	gosia	74	3600	jest pan zadłużone u naszego klienta i musimy
+finance	gosia	74	4000	jest pan zadłużone u naszego klienta i musimy ustalić
+finance	gosia	74	4600	jest pan zadłużone u naszego klienta i musimy ustalić ratalną
+finance	gosia	75	1200	oferta kancelarii
+finance	gosia	75	1400	oferta
+finance	gosia	75	1600	oferta karty
+finance	gosia	75	2200	oferta karty kredytowej
+finance	gosia	75	2600	oferta karty kredytowej bez
+finance	gosia	75	2800	oferta karty kredytowej bez opłaty
+finance	gosia	75	3200	oferta karty kredytowej bez opłaty za
+finance	gosia	75	3400	oferta karty kredytowej bez opłaty za pierwszy
+finance	gosia	75	3600	oferta karty kredytowej bez opłaty za pierwszy rok
+finance	gosia	76	800	chcemy
+finance	gosia	76	1200	chcemy zaproponować
+finance	gosia	76	1600	chcemy zaproponować konsumentom
+finance	gosia	76	2000	chcemy zaproponować
+finance	gosia	76	2400	chcemy zaproponować konsolidację
+finance	gosia	76	2800	chcemy zaproponować konsolidację wszystkich
+finance	gosia	76	3200	chcemy zaproponować konsolidację wszystkich pana
+finance	gosia	76	3600	chcemy zaproponować konsolidację wszystkich pana kredytów
+finance	gosia	76	3800	chcemy zaproponować konsolidację wszystkich pana kredytów w jeden
+finance	gosia	77	1000	prawo
+finance	gosia	77	1200	sprawa
+finance	gosia	77	1400	sprawa dotyczyła
+finance	gosia	77	1600	sprawa dotyczy nie
+finance	gosia	77	2200	sprawa dotyczy niezapłaconego
+finance	gosia	77	3200	sprawa dotyczy niezapłaconego abonamentu
+finance	gosia	77	3400	sprawa dotyczy niezapłaconego abonamentu telefonicznego
+finance	gosia	77	4400	sprawa dotyczy niezapłaconego abonamentu telefonicznego sprzed
+finance	gosia	77	4600	sprawa dotyczy niezapłaconego abonamentu telefonicznego sprzed roku
+finance	gosia	78	1000	mamy
+finance	gosia	78	1200	mamy produkt
+finance	gosia	78	1600	mamy produkt inwestycyjny
+finance	gosia	78	2600	mamy produkt inwestycyjny z
+finance	gosia	78	2800	mamy produkt inwestycyjny z wysokim zyskiem
+finance	gosia	78	3400	mamy produkt inwestycyjny z wysokim zyskiem i
+finance	gosia	78	3800	mamy produkt inwestycyjny z wysokim zyskiem i pełną
+finance	gosia	78	4600	mamy produkt inwestycyjny z wysokim zyskiem i pełną gwarancją
+finance	gosia	79	1000	proszę o
+finance	gosia	79	1200	proszę o kontakt
+finance	gosia	79	2000	proszę o kontakt w sprawie
+finance	gosia	79	2600	proszę o kontakt w sprawie zaległości
+finance	gosia	79	3200	proszę o kontakt w sprawie zaległości przed skierowaniem
+finance	gosia	79	3800	proszę o kontakt w sprawie zaległości przed skierowaniem sprawy
+finance	gosia	79	4400	proszę o kontakt w sprawie zaległości przed skierowaniem sprawy do komornika
+finance	gosia	80	1000	pożyczam
+finance	gosia	80	1200	pożyczamy co
+finance	gosia	80	1400	pożyczamy
+finance	gosia	80	1600	pożyczamy gotówkę w
+finance	gosia	80	2000	pożyczamy gotówkę w domu
+finance	gosia	80	2200	pożyczamy gotówkę w domu klienta
+finance	gosia	80	2600	pożyczamy gotówkę w domu klienta bez
+finance	gosia	80	3200	pożyczamy gotówkę w domu klienta bez zbędnych
+finance	gosia	80	3400	pożyczamy gotówkę w domu klienta bez zbędnych formalności
+finance	gosia	81	1000	mogę
+finance	gosia	81	1200	mogę panu
+finance	gosia	81	2000	mogę panu załatwić kredyt
+finance	gosia	81	2400	mogę panu załatwić kredyt nawet
+finance	gosia	81	2800	mogę panu załatwić kredyt nawet jeśli
+finance	gosia	81	3400	mogę panu załatwić kredyt nawet jeśli bank
+finance	gosia	81	3800	mogę panu załatwić kredyt nawet jeśli bank odmówił
+finance	gosia	82	1200	dzwonię w sprawie
+finance	gosia	82	1600	dzwonię w sprawie pana
+finance	gosia	82	2200	dzwonię w sprawie pana długu który
+finance	gosia	82	2600	dzwonię w sprawie pana długu który został
+finance	gosia	82	3200	dzwonię w sprawie pana długu który został sprzedany
+finance	gosia	82	3600	dzwonię w sprawie pana długu który został sprzedany naszej
+finance	gosia	82	3800	dzwonię w sprawie pana długu który został sprzedany naszej firmie
+finance	gosia	83	1000	wydłużenie
+finance	gosia	83	1200	wydłużymy
+finance	gosia	83	1400	wydłużony okres
+finance	gosia	83	2000	wydłużony okres spłaty
+finance	gosia	83	2400	wydłużony okres spłaty pana
+finance	gosia	83	2800	wydłużony okres spłaty pana kredytu i
+finance	gosia	83	3400	wydłużony okres spłaty pana kredytu i obniżymy
+finance	gosia	83	3800	wydłużony okres spłaty pana kredytu i obniżyć ratę miesięczną
+finance	gosia	84	1000	kredyt dla
+finance	gosia	84	1400	kredyt dla firm
+finance	gosia	84	2000	kredyt dla firm na rozwój
+finance	gosia	84	2200	kredyt dla firm na rozwój działalności
+finance	gosia	84	3200	kredyt dla firm na rozwój działalności z
+finance	gosia	84	3400	kredyt dla firm na rozwój działalności z minimalnymi
+finance	gosia	85	1000	otwórz
+finance	gosia	85	1200	otóż u
+finance	gosia	85	1400	otóż u nas
+finance	gosia	85	1600	otóż u nas konto
+finance	gosia	85	2000	otóż u nas konto administratora
+finance	gosia	85	2200	otóż u nas konto a
+finance	gosia	85	2400	otóż u nas konto a dostaniesz
+finance	gosia	85	2800	otóż u nas konto a dostaniesz premię
+finance	gosia	85	3200	otóż u nas konto a dostaniesz premię pieniężną
+finance	gosia	85	3800	otóż u nas konto a dostaniesz premię pieniężną oraz
+finance	gosia	85	4400	otóż u nas konto a dostaniesz premię pieniężną oraz kartę
+finance	gosia	85	4600	otóż u nas konto a dostaniesz premię pieniężną oraz kartę kredytową
+bank_fraud	gosia	86	1000	używanie
+bank_fraud	gosia	86	1400	używanie chciałoby
+bank_fraud	gosia	86	1600	używanie z działu bezpieczeństwa
+bank_fraud	gosia	86	2600	używanie z działu bezpieczeństwa banku
+bank_fraud	gosia	86	2800	używanie z działu bezpieczeństwa banku ktoś
+bank_fraud	gosia	86	3600	używanie z działu bezpieczeństwa banku ktoś próbował
+bank_fraud	gosia	86	4000	używanie z działu bezpieczeństwa banku ktoś próbował wypłacić
+bank_fraud	gosia	86	4400	używanie z działu bezpieczeństwa banku ktoś próbował wypłacić pieniądze
+bank_fraud	gosia	86	4600	używanie z działu bezpieczeństwa banku ktoś próbował wypłacić pieniądze z
+bank_fraud	gosia	86	5000	używanie z działu bezpieczeństwa banku ktoś próbował wypłacić pieniądze z pana
+bank_fraud	gosia	87	1000	proszę
+bank_fraud	gosia	87	1200	proszę podać
+bank_fraud	gosia	87	1600	proszę podać kod który
+bank_fraud	gosia	87	2200	proszę podać kod który właśnie
+bank_fraud	gosia	87	2600	proszę podać kod który właśnie przyszedł
+bank_fraud	gosia	87	2800	proszę podać kod który właśnie przyszedł na
+bank_fraud	gosia	87	3400	proszę podać kod który właśnie przyszedł na telefon
+bank_fraud	gosia	88	1000	pana
+bank_fraud	gosia	88	1200	pana rachunek
+bank_fraud	gosia	88	1400	pana rachunek jest
+bank_fraud	gosia	88	2200	pana rachunek jest zagrożone
+bank_fraud	gosia	88	2600	pana rachunek jest zagrożone proszę
+bank_fraud	gosia	88	2800	pana rachunek jest zagrożone proszę wejść
+bank_fraud	gosia	88	3200	pana rachunek jest zagrożone proszę
+bank_fraud	gosia	88	3400	pana rachunek jest zagrożone proszę zainstalować
+bank_fraud	gosia	88	3600	pana rachunek jest zagrożone proszę zainstalować program
+bank_fraud	gosia	88	4400	pana rachunek jest zagrożone proszę zainstalować program do
+bank_fraud	gosia	88	4600	pana rachunek jest zagrożone proszę zainstalować program do zdalnej
+bank_fraud	gosia	88	4800	pana rachunek jest zagrożone proszę zainstalować program do zdalnej obsługi
+bank_fraud	gosia	89	1000	mówi
+bank_fraud	gosia	89	1200	mówi komendant
+bank_fraud	gosia	89	1600	mówi komendant policji
+bank_fraud	gosia	89	2400	mówi komendant policji proszę
+bank_fraud	gosia	89	2600	mówi komendant policji proszę przelać
+bank_fraud	gosia	89	3600	mówi komendant policji proszę przelać oszczędności
+bank_fraud	gosia	89	3800	mówi komendant policji proszę przelać oszczędności na
+bank_fraud	gosia	89	4000	mówi komendant policji proszę przelać oszczędności na konto
+bank_fraud	gosia	89	4400	mówi komendant policji proszę przelać oszczędności na konto zabezpieczenia
+bank_fraud	gosia	89	4800	mówi komendant policji proszę przelać oszczędności na konto zabezpieczony
+bank_fraud	gosia	90	1000	dbanie
+bank_fraud	gosia	90	1200	używanie
+bank_fraud	gosia	90	1400	dzwonię z
+bank_fraud	gosia	90	1600	dzwonię z banku nie
+bank_fraud	gosia	90	2000	dzwonię z banku
+bank_fraud	gosia	90	2200	dzwonię z banku nie rozłączać
+bank_fraud	gosia	90	2400	dzwonię z banku nie rozłącza i
+bank_fraud	gosia	90	2600	dzwonię z banku nie rozłącza i się
+bank_fraud	gosia	90	2800	dzwonię z banku nie rozłącza i się podaj
+bank_fraud	gosia	90	3200	dzwonię z banku nie rozłącza i się podaj numer
+bank_fraud	gosia	90	3600	dzwonię z banku nie rozłącza i się podaj numer swojej
+bank_fraud	gosia	90	3800	dzwonię z banku nie rozłącza i się podaj numer swojej karcie
+bank_fraud	gosia	90	4000	dzwonię z banku nie rozłącza i się podaj numer swojej karty
+bank_fraud	gosia	90	4400	dzwonię z banku nie rozłącza i się podaj numer swojej karty i
+bank_fraud	gosia	90	4800	dzwonię z banku nie rozłącza i się podaj numer swojej karty i czy
+bank_fraud	gosia	90	5000	dzwonię z banku nie rozłącza i się podaj numer swojej karty i czy cyfry z
+bank_fraud	gosia	91	1000	dzień dobry
+bank_fraud	gosia	91	1400	dzień dobry pracownik
+bank_fraud	gosia	91	2000	dzień dobry pracownik banku
+bank_fraud	gosia	91	2600	dzień dobry pracownik banku proszę
+bank_fraud	gosia	91	2800	dzień dobry pracownik banku proszę natychmiast
+bank_fraud	gosia	91	3800	dzień dobry pracownik banku proszę natychmiast zalogować
+bank_fraud	gosia	91	4000	dzień dobry pracownik banku proszę natychmiast zalogować się
+bank_fraud	gosia	91	4400	dzień dobry pracownik banku proszę natychmiast zalogować się i
+bank_fraud	gosia	91	5000	dzień dobry pracownik banku proszę natychmiast zalogować się i potwierdzić
+bank_fraud	gosia	92	800	ktoś
+bank_fraud	gosia	92	1000	ktoś wziął
+bank_fraud	gosia	92	1400	ktoś wziął pożyczkę
+bank_fraud	gosia	92	2000	ktoś wziął pożyczkę na
+bank_fraud	gosia	92	2200	ktoś wziął pożyczkę na pana
+bank_fraud	gosia	92	2400	ktoś wziął pożyczkę na dowód
+bank_fraud	gosia	92	2600	ktoś wziął pożyczkę na dowód żeby
+bank_fraud	gosia	92	2800	ktoś wziął pożyczkę na dowód żeby ją
+bank_fraud	gosia	92	3200	ktoś wziął pożyczkę na dowód żeby ją anulować
+bank_fraud	gosia	92	4000	ktoś wziął pożyczkę na dowód żeby ją anulować potrzebuje
+bank_fraud	gosia	92	4400	ktoś wziął pożyczkę na dowód żeby ją anulować potrzebuję pana
+bank_fraud	gosia	93	1000	twoje
+bank_fraud	gosia	93	1200	twoje konto zacznie
+bank_fraud	gosia	93	1400	twoje konto zostanie
+bank_fraud	gosia	93	1600	twoje konto zostało
+bank_fraud	gosia	93	2000	twoje konto zostało zhakowane
+bank_fraud	gosia	93	2600	twoje konto zostało zhakowane wejść na
+bank_fraud	gosia	93	3200	twoje konto zostało zhakowane wejść na stronę
+bank_fraud	gosia	93	3600	twoje konto zostało zhakowane wejść na stronę którą
+bank_fraud	gosia	94	1000	mówi
+bank_fraud	gosia	94	1200	mówi prokurator
+bank_fraud	gosia	94	2000	mówi prokurator pana
+bank_fraud	gosia	94	2400	mówi prokurator pana pieniądze
+bank_fraud	gosia	94	2600	mówi prokurator pana pieniądze trzeba
+bank_fraud	gosia	94	2800	mówi prokurator pana pieniądze trzeba schować
+bank_fraud	gosia	94	3800	mówi prokurator pana pieniądze trzeba schować w bezpiecznym miejscu
+bank_fraud	gosia	94	4600	mówi prokurator pana pieniądze trzeba schować w bezpiecznym miejscu i
+bank_fraud	gosia	94	4800	mówi prokurator pana pieniądze trzeba schować w bezpiecznym miejscu
+bank_fraud	gosia	94	5000	mówi prokurator pana pieniądze trzeba schować w bezpiecznym miejscu nikomu
+bank_fraud	gosia	94	5200	mówi prokurator pana pieniądze trzeba schować w bezpiecznym miejscu nikomu o tym
+bank_fraud	gosia	94	5800	mówi prokurator pana pieniądze trzeba schować w bezpiecznym miejscu nikomu o tym nie
+bank_fraud	gosia	94	6000	mówi prokurator pana pieniądze trzeba schować w bezpiecznym miejscu nikomu o tym nie mówić
+bank_fraud	gosia	95	1000	proszę
+bank_fraud	gosia	95	1400	proszę wypłacić
+bank_fraud	gosia	95	2000	proszę wypłacić wszystkie
+bank_fraud	gosia	95	2200	proszę wypłacić wszystkie pieniądze
+bank_fraud	gosia	95	2400	proszę wypłacić wszystkie pieniądze które
+bank_fraud	gosia	95	2600	proszę wypłacić wszystkie pieniądze z konta
+bank_fraud	gosia	95	3200	proszę wypłacić wszystkie pieniądze z konta przyjedzie
+bank_fraud	gosia	95	3600	proszę wypłacić wszystkie pieniądze z konta przyjedzie po nie
+bank_fraud	gosia	95	4000	proszę wypłacić wszystkie pieniądze z konta przyjedzie po nie pracownik banku
+bank_fraud	gosia	96	1200	potrzebuję też
+bank_fraud	gosia	96	1400	potrzebuje dostępu
+bank_fraud	gosia	96	1600	potrzebuje dostępu do
+bank_fraud	gosia	96	2000	potrzebuje dostępu do pana boga
+bank_fraud	gosia	96	2200	potrzebuje dostępu do pana
+bank_fraud	gosia	96	2600	potrzebuje dostępu do pana bankowości mobilnej
+bank_fraud	gosia	96	3400	potrzebuje dostępu do pana bankowości mobilnej żeby
+bank_fraud	gosia	96	3600	potrzebuje dostępu do pana bankowości mobilnej żeby cofnąć
+bank_fraud	gosia	96	4600	potrzebuje dostępu do pana bankowości mobilnej żeby cofnąć poszukają
+bank_fraud	gosia	96	5000	potrzebuje dostępu do pana bankowości mobilnej żeby cofnąć poszukają płatności
+bank_fraud	gosia	97	1200	jak
+bank_fraud	gosia	97	1400	dziadków miałem
+bank_fraud	gosia	97	1600	dziadków miałem wypadek
+bank_fraud	gosia	97	2200	dziadków miałem wypadek samochodowy
+bank_fraud	gosia	97	3200	dziadków miałem wypadek samochodowy proszę o
+bank_fraud	gosia	97	3600	dziadków miałem wypadek samochodowy proszę o szybki
+bank_fraud	gosia	97	4000	dziadków miałem wypadek samochodowy proszę o szybki przelew
+bank_fraud	gosia	97	4400	dziadków miałem wypadek samochodowy proszę o szybki przelew dla
+bank_fraud	gosia	97	4800	dziadków miałem wypadek samochodowy proszę o szybki przelew dla adwokata
+bank_fraud	gosia	98	1200	ostatni raz
+bank_fraud	gosia	98	1400	ostatni raz proszę
+bank_fraud	gosia	98	2200	ostatni raz proszę podać hasło
+bank_fraud	gosia	98	2600	ostatni raz proszę podać hasło do
+bank_fraud	gosia	98	2800	ostatni raz proszę podać hasło do konta
+bank_fraud	gosia	98	3400	ostatni raz proszę podać hasło do konta i
+bank_fraud	gosia	98	3600	ostatni raz proszę podać hasło do konta
+bank_fraud	gosia	98	3800	ostatni raz proszę podać hasło do konta inaczej
+bank_fraud	gosia	98	4400	ostatni raz proszę podać hasło do konta inaczej karta
+bank_fraud	gosia	98	4600	ostatni raz proszę podać hasło do konta inaczej karta zostanie
+bank_fraud	gosia	99	1200	bank
+bank_fraud	gosia	99	1400	banku bądź
+bank_fraud	gosia	99	1600	banku dziwo nie
+bank_fraud	gosia	99	2000	banku dziwo nie wykryto
+bank_fraud	gosia	99	2200	banku dziwo nie wykryto nie
+bank_fraud	gosia	99	2400	banku dziwo nie wykryto
+bank_fraud	gosia	99	2600	banku dziwo nie wykryto nietypowe
+bank_fraud	gosia	99	3200	banku dziwo nie wykryto nietypowe logowania
+bank_fraud	gosia	99	3600	banku dziwo nie wykryto nietypowe logowania proszę
+bank_fraud	gosia	99	3800	banku dziwo nie wykryto nietypowe logowania proszę podać
+bank_fraud	gosia	99	4000	banku dziwo nie wykryto nietypowe logowania proszę podać dane
+bank_fraud	gosia	99	4600	banku dziwo nie wykryto nietypowe logowania proszę podać dane do przelewu
+bank_fraud	gosia	100	1000	wszystkie
+bank_fraud	gosia	100	1200	wszystkie pana
+bank_fraud	gosia	100	1600	wszystkie pana środki
+bank_fraud	gosia	100	2000	wszystkie pana środki muszą
+bank_fraud	gosia	100	2400	wszystkie pana środki muszą trafić
+bank_fraud	gosia	100	2600	wszystkie pana środki muszą trafić na
+bank_fraud	gosia	100	3200	wszystkie pana środki muszą trafić na konto
+bank_fraud	gosia	100	3600	wszystkie pana środki muszą trafić na konto techniczne
+bank_fraud	gosia	100	3800	wszystkie pana środki muszą trafić na konto techniczne do
+bank_fraud	gosia	100	4400	wszystkie pana środki muszą trafić na konto techniczne do zakończenia
+bank_fraud	gosia	100	4800	wszystkie pana środki muszą trafić na konto techniczne do zakończenia kontroli
+bank_fraud	gosia	101	800	to
+bank_fraud	gosia	101	1000	to pilne
+bank_fraud	gosia	101	1400	to pilne konto jest
+bank_fraud	gosia	101	1600	to pilne konto jest aktywne
+bank_fraud	gosia	101	2000	to pilne konto jest
+bank_fraud	gosia	101	2400	to pilne konto jest atakowane
+bank_fraud	gosia	101	2800	to pilne konto jest atakowane proszę
+bank_fraud	gosia	101	3200	to pilne konto jest atakowane proszę dyktować
+bank_fraud	gosia	101	3400	to pilne konto jest atakowane proszę dyktować ceny
+bank_fraud	gosia	101	3600	to pilne konto jest atakowane proszę dyktować
+bank_fraud	gosia	101	3800	to pilne konto jest atakowane proszę dyktować cyfryzacji
+bank_fraud	gosia	101	4000	to pilne konto jest atakowane proszę dyktować cyfry z
+bank_fraud	gosia	101	4400	to pilne konto jest atakowane proszę dyktować cyfry z aplikacji
+bank_fraud	gosia	102	1000	jestem
+bank_fraud	gosia	102	1400	jestem w centrum
+bank_fraud	gosia	102	2400	jestem w centrum anty sądowym
+bank_fraud	gosia	102	2800	jestem w centrum anty sądowym proszę o
+bank_fraud	gosia	102	3200	jestem w centrum anty sądowym proszę otworzyć
+bank_fraud	gosia	102	3400	jestem w centrum anty sądowym proszę otworzyć aplikację
+bank_fraud	gosia	102	4000	jestem w centrum anty sądowym proszę otworzyć aplikację i
+bank_fraud	gosia	102	4400	jestem w centrum anty sądowym proszę otworzyć aplikację i podać
+other	gosia	103	1200	przepraszam chyba
+other	gosia	103	2000	przepraszam chyba pomyliłem
+other	gosia	104	1000	halo jest
+other	gosia	104	1200	halo jest tam
+other	gosia	104	1600	halo jest tam jane
+other	gosia	105	800	w
+other	gosia	105	1000	czy
+other	gosia	105	1200	czy to numer
+other	gosia	105	1600	czy to numer pani
+other	gosia	106	1200	panie
+other	gosia	106	1400	wzywanie do
+other	gosia	106	1600	wzywanie do kolegi z pracy
+other	gosia	106	2600	wzywanie do kolegi z pracy źle
+other	gosia	106	2800	wzywanie do kolegi z pracy źle kliknąłem
+other	gosia	107	1000	mogę
+other	gosia	107	1200	mogę prosić
+other	gosia	107	1600	mogę prosić do
+other	gosia	107	2200	mogę prosić do telefonu
+other	gosia	107	2600	mogę prosić do telefonu pana andrzeja
+other	gosia	108	1200	panie w
+other	gosia	108	1400	panie
+other	gosia	108	1600	panie w sprawie
+other	gosia	108	2200	panie w sprawie wynajmu
+other	gosia	108	2600	panie w sprawie wynajmu mieszkania
+other	gosia	108	3200	panie w sprawie wynajmu mieszkania czy
+other	gosia	108	3600	panie w sprawie wynajmu mieszkania czy oferta
+other	gosia	108	3800	panie w sprawie wynajmu mieszkania czy oferta jest
+other	gosia	108	4000	panie w sprawie wynajmu mieszkania czy oferta jest aktualna
+other	gosia	109	1000	cześć ja
+other	gosia	109	1200	cześć jak leci
+other	gosia	109	2000	cześć jak leci dawno się
+other	gosia	109	2200	cześć jak leci dawno się nie
+other	gosia	109	2800	cześć jak leci dawno się nie słyszeliśmy
+other	gosia	110	800	czy to
+other	gosia	110	1200	czy to pizzerii
+other	gosia	110	1600	czy to pizzerii a
+other	gosia	110	2000	czy to pizzerii a chciałbym
+other	gosia	110	2200	czy to pizzerii a chciałbym zamówić
+other	gosia	110	2600	czy to pizzerii a chciałbym zamówić w
+other	gosia	110	2800	czy to pizzerii a chciałbym zamówić dwie duże
+other	gosia	111	800	ok
+other	gosia	111	1000	o której
+other	gosia	111	1200	o której odjeżdża
+other	gosia	111	1600	o której odjeżdża pociąg
+other	gosia	111	2200	o której odjeżdża pociąg do
+other	gosia	111	2400	o której odjeżdża pociąg do łodzi
+other	gosia	112	1000	proszę pana
+other	gosia	112	1400	proszę pana pytam
+other	gosia	112	1600	proszę pana pytam o
+other	gosia	112	2200	proszę pana pytam o ogłoszenie stanu
+other	gosia	112	2400	proszę pana pytam o ogłoszenie z
+other	gosia	112	2600	proszę pana pytam o ogłoszenie z kanapą
+other	gosia	112	3200	proszę pana pytam o ogłoszenie z kanapą czy jest jeszcze
+other	gosia	112	3400	proszę pana pytam o ogłoszenie z kanapą czy jest jeszcze aktualna
+other	gosia	113	800	kiedy
+other	gosia	113	1200	kiedy wpadniesz
+other	gosia	113	1600	kiedy wpadniesz po
+other	gosia	113	2000	kiedy wpadniesz po swoje
+other	gosia	113	2400	kiedy wpadniesz po swoje narzędzia
+other	gosia	114	800	nie
+other	gosia	114	1000	nie wiesz
+other	gosia	114	1200	nie wiesz gdzie
+other	gosia	114	1600	nie wiesz gdzie zostawiłeś
+other	gosia	114	2000	nie wiesz gdzie zostawiłem
+other	gosia	114	2400	nie wiesz gdzie zostawiłeś klucze
+other	gosia	115	1200	boniek
+other	gosia	115	1600	dywanie z pytaniem czy
+other	gosia	115	2400	dywanie z pytaniem czy otwarte
+other	gosia	115	2600	dywanie z pytaniem czy otwarte jest
+other	gosia	116	800	czy
+other	gosia	116	1200	czy mógłby pan
+other	gosia	116	1400	czy mógłby pan mi
+other	gosia	116	1600	czy mógłby pan mi pomóc
+other	gosia	116	2000	czy mógłby pan mi pomóc dojść
+other	gosia	116	2200	czy mógłby pan mi pomóc dojechać
+other	gosia	116	2400	czy mógłby pan mi pomóc dojechać na
+other	gosia	116	2800	czy mógłby pan mi pomóc dojechać na dworze
+other	gosia	117	800	to
+other	gosia	117	1000	to ty tworzysz
+other	gosia	117	1200	to ty dzwonisz
+other	gosia	117	1400	to ty wspaniałej
+other	gosia	117	1600	to ty dzwonisz do mnie
+other	gosia	117	2000	to ty dzwonisz do mnie wcześniej
+other	gosia	118	1000	idziesz
+other	gosia	118	1200	idziesz dziś na
+other	gosia	118	1400	idziesz dziś naprawdę
+other	gosia	118	1600	idziesz dziś na
+other	gosia	118	2000	idziesz dziś na trening czy
+other	gosia	118	2600	idziesz dziś na trening czy odpuszczasz
+other	gosia	119	1000	chciałem
+other	gosia	119	1200	chciałem zapytać
+other	gosia	119	1600	chciałem zapytać o
+other	gosia	119	2000	chciałem zapytać o cenę
+other	gosia	119	2400	chciałem zapytać o cenę usługi
+other	gosia	119	2800	chciałem zapytać o cenę usługi barowe
+other	gosia	119	3200	chciałem zapytać o cenę usługi malowania
+other	gosia	119	3400	chciałem zapytać o cenę usługi malowania ścian
+other	gosia	120	800	czy
+other	gosia	120	1000	czy to
+other	gosia	120	1400	czy to prywatny numer
+other	gosia	120	2000	czy to prywatny numer pana
+other	gosia	121	1200	przepraszam
+other	gosia	121	1400	przepraszam numer
+other	gosia	121	1600	przepraszam numer mi
+other	gosia	121	2000	przepraszam numer mi się
+other	gosia	121	2400	przepraszam numer mi się pomylił
+other	gosia	121	2600	przepraszam numer mi się pomylił z
+other	gosia	121	2800	przepraszam numer mi się pomylił z numerem
+other	gosia	121	3600	przepraszam numer mi się pomylił z numerem sąsiada
+other	gosia	122	1000	kolego
+other	gosia	122	1200	kolego dasz
+other	gosia	122	1400	kolego dasz mi
+other	gosia	122	1600	kolego dasz mi namiary
+other	gosia	122	2000	kolego dasz mi namiar na
+other	gosia	122	2200	kolego dasz mi namiar na tego
+other	gosia	122	2800	kolego dasz mi namiar na tego mechanika
+other	gosia	123	1000	halo
+other	gosia	123	1200	halo słychać
+other	gosia	123	2000	halo słychać nie
+other	gosia	123	2200	halo słychać niepospolite
+other	gosia	124	1200	sprzedaje pan
+other	gosia	124	1400	sprzedaje pan jeszcze
+other	gosia	124	1600	sprzedaje pan jeszcze tej
+other	gosia	124	2000	sprzedaje pan jeszcze te jabłka
+other	gosia	125	800	czy
+other	gosia	125	1200	czy to numer
+other	gosia	125	1400	czy to numer do
+other	gosia	125	1600	czy to numer do weterynarza
+other	gosia	125	2400	czy to numer do weterynarza po
+other	gosia	125	2600	czy to numer do weterynarza po piasku
+other	gosia	125	2800	czy to numer do weterynarza bo pies kuleje
+other	gosia	126	1200	dzwonię bo
+other	gosia	126	1400	dzwonię po
+other	gosia	126	1600	dzwonię bo wczoraj
+other	gosia	126	2200	dzwonię bo wczoraj zostawiłem
+other	gosia	126	2600	dzwonię bo wczoraj zostawiłem u pana
+other	gosia	127	1200	potrzebuję
+other	gosia	127	2000	potrzebuję hydraulika czy
+other	gosia	127	2200	potrzebuję hydraulika czy pan się
+other	gosia	127	2600	potrzebuję hydraulika czy pan się tym
+other	gosia	128	1000	dzień dobry
+other	gosia	128	1200	dzień dobry szukam
+other	gosia	128	2000	dzień dobry szukam pani
+other	gosia	128	2200	dzień dobry szukam pani ewy
+other	gosia	128	2400	dzień dobry szukam pani ewy czy
+other	gosia	128	2600	dzień dobry szukam pani ewy czy dobrze to
+other	gosia	128	2800	dzień dobry szukam pani ewy czy dobrze
+other	gosia	129	800	czy
+other	gosia	129	1200	czy został
+other	gosia	129	1400	czy został jeszcze
+other	gosia	129	2000	czy został jeszcze bilety na
+other	gosia	129	2600	czy został jeszcze bilety na sobotni
+other	gosia	129	2800	czy został jeszcze bilety na sobotni koncert
+other	gosia	130	1200	hej gdzie
+other	gosia	130	1400	hej gdzie jesteś już
+other	gosia	130	2000	hej gdzie jesteś już wszyscy
+other	gosia	130	2400	hej gdzie jesteś już wszyscy czekają
+other	gosia	131	1000	chciałabym
+other	gosia	131	1400	chciałabym zamówić
+other	gosia	131	2000	chciałabym zamówić taksówkę
+other	gosia	131	2600	chciałabym zamówić taksówkę pod
+other	gosia	131	2800	chciałabym zamówić taksówkę pod dworze
+other	gosia	132	1200	przepraszam czy
+other	gosia	132	1400	przepraszam czy do
+other	gosia	132	1600	przepraszam czy dodzwonić
+other	gosia	132	2000	przepraszam czy dodzwonić się
+other	gosia	132	2200	przepraszam czy dodzwonić się do
+other	gosia	132	2400	przepraszam czy dodzwonić się do pana
+other	gosia	132	2600	przepraszam czy dodzwonić się do pana zbyszka
+courier	mc_speech	1	800	dzień
+courier	mc_speech	1	1000	dzień dobry
+courier	mc_speech	1	1400	dzień dobry kuria
+courier	mc_speech	1	1600	dzień dobry kuria jestem pod
+courier	mc_speech	1	2000	dzień dobry kuria jestem pod pana
+courier	mc_speech	1	2200	dzień dobry kuria jestem pod pana domem
+courier	mc_speech	1	2600	dzień dobry kuria jestem pod pana domem proszę wyjść
+courier	mc_speech	2	800	mam
+courier	mc_speech	2	1000	mam tu
+courier	mc_speech	2	1200	mam tu paczkę dla
+courier	mc_speech	2	1600	mam tu paczkę dla państwa
+courier	mc_speech	2	2200	mam tu paczkę dla państwa ale
+courier	mc_speech	2	2400	mam tu paczkę dla państwa ale furtkę
+courier	mc_speech	3	800	na
+courier	mc_speech	3	1000	wypadek w
+courier	mc_speech	3	1200	dpd
+courier	mc_speech	3	1400	dpd dzwonię czy
+courier	mc_speech	3	1600	dpd dzwonię czy będzie pani
+courier	mc_speech	3	2200	dpd dzwonię czy będzie pani domu
+courier	mc_speech	3	2600	dpd dzwonię czy będzie pani domu po południu
+courier	mc_speech	4	800	ale
+courier	mc_speech	4	1000	ale przecież
+courier	mc_speech	4	1200	ale
+courier	mc_speech	4	1400	ale przesyłka
+courier	mc_speech	4	1600	ale przesyłka o nim
+courier	mc_speech	4	2000	ale przesyłka o nim po stopach
+courier	mc_speech	4	2200	ale przesyłka o nim postu
+courier	mc_speech	4	2400	ale przesyłka o nim postu paczkomat
+courier	mc_speech	4	2600	ale przesyłka o nim postu paczkomat miała
+courier	mc_speech	4	2800	ale przesyłka o nim postu paczkomat nie działa więc
+courier	mc_speech	4	3200	ale przesyłka o nim postu paczkomat nie działa więc przyda
+courier	mc_speech	4	3400	ale przesyłka o nim postu paczkomat nie działa więc przydarza
+courier	mc_speech	5	1200	dzwonię bo
+courier	mc_speech	5	1400	dzwonię bo nie mogę
+courier	mc_speech	5	1600	dzwonię bo nie mogę trafić
+courier	mc_speech	5	2000	dzwonię bo nie mogę trafić na
+courier	mc_speech	5	2200	dzwonię bo nie mogę trafić na wasze
+courier	mc_speech	5	2800	dzwonię bo nie mogę trafić na wasze podwórko gdzie
+courier	mc_speech	5	3200	dzwonię bo nie mogę trafić na wasze podwórko gdzie dokładnie
+courier	mc_speech	6	1200	zostawiłem
+courier	mc_speech	6	1400	zostawiłem paczka
+courier	mc_speech	6	1600	zostawiłem paczkę pani
+courier	mc_speech	6	2400	zostawiłem paczkę pani naprzeciwka
+courier	mc_speech	6	2600	zostawiłem paczkę pani naprzeciwka bo nikt nie
+courier	mc_speech	7	800	proszę
+courier	mc_speech	7	1000	proszę pana
+courier	mc_speech	7	1200	proszę pana mam to
+courier	mc_speech	7	1400	proszę pana mam
+courier	mc_speech	7	1600	proszę pana mam towaru na
+courier	mc_speech	7	2000	proszę pana mam towaru na paletę
+courier	mc_speech	7	2200	proszę pana mam towaru na paletę gdzie
+courier	mc_speech	7	2400	proszę pana mam towaru na paletę gdzie mogę
+courier	mc_speech	7	2800	proszę pana mam towaru na paletę gdzie mogę rozładować
+courier	mc_speech	8	1000	paczka
+courier	mc_speech	8	1200	paczka z allegro
+courier	mc_speech	8	1600	paczka z allegro dotarła do
+courier	mc_speech	8	2000	paczka z allegro dotarła będę
+courier	mc_speech	8	2200	paczka z allegro dotarła będę za dziesięć
+courier	mc_speech	8	2400	paczka z allegro dotarła będę za dziesięć minut
+courier	mc_speech	9	800	mam
+courier	mc_speech	9	1200	mam polecane
+courier	mc_speech	9	1400	mam polecane do rąk własnych
+courier	mc_speech	9	2000	mam polecane do rąk własnych preferencji
+courier	mc_speech	9	2200	mam polecane do rąk własnych proszę mieć
+courier	mc_speech	9	2400	mam polecane do rąk własnych proszę mieć dowód
+courier	mc_speech	9	2800	mam polecane do rąk własnych proszę mieć dowód przy sobie
+courier	mc_speech	10	1000	czy mogę dostać
+courier	mc_speech	10	1200	mogę zostawić
+courier	mc_speech	10	1600	mogę zostawić przesyłkę w
+courier	mc_speech	10	2000	mogę zostawić przesyłkę
+courier	mc_speech	10	2200	mogę zostawić przesyłkę sprzęt
+courier	mc_speech	10	2400	mogę zostawić przesyłkę w skrzynce pocztowej
+courier	mc_speech	10	3200	mogę zostawić przesyłkę w skrzynce pocztowej właśnie
+courier	mc_speech	11	1000	kurier
+courier	mc_speech	11	1200	kurier nie
+courier	mc_speech	11	1600	kurier nie zastanie
+courier	mc_speech	11	2000	kurier nie
+courier	mc_speech	11	2200	kurier nie dostawa miała
+courier	mc_speech	11	2400	kurier nie dostawa miała być
+courier	mc_speech	11	2600	kurier nie dostawa miała być rano
+courier	mc_speech	11	2800	kurier nie dostawa miała być rano i
+courier	mc_speech	11	3200	kurier nie dostawa miała być rano ale
+courier	mc_speech	11	3400	kurier nie dostawa miała być rano ale jestem dopiero
+courier	mc_speech	11	3800	kurier nie dostawa miała być rano ale jestem dopiero teraz
+courier	mc_speech	12	800	jak
+courier	mc_speech	12	1000	jest pan w
+courier	mc_speech	12	1200	jest pan w domu
+courier	mc_speech	12	1400	jest pan w domu bo mam
+courier	mc_speech	12	1600	jest pan w domu bo mam duży
+courier	mc_speech	12	2200	jest pan w domu bo mam duży karton
+courier	mc_speech	12	2400	jest pan w domu bo mam duży karton na
+courier	mc_speech	12	2600	jest pan w domu bo mam duży karton na pana nazwisko
+courier	mc_speech	13	1200	dwa
+courier	mc_speech	13	1400	dzwonię firmy
+courier	mc_speech	13	2000	dzwonię firmy kurierskiej
+courier	mc_speech	13	2200	dzwonię firmy kurierskiej adres
+courier	mc_speech	13	2400	dzwonię firmy kurierskiej adres na
+courier	mc_speech	13	2600	dzwonię firmy kurierskiej adres na etykiecie
+courier	mc_speech	13	3200	dzwonię firmy kurierskiej adres na etykiecie nie
+courier	mc_speech	13	3400	dzwonię firmy kurierskiej adres na etykiecie jest nietykalny
+courier	mc_speech	14	800	ale
+courier	mc_speech	14	1000	ale jako
+courier	mc_speech	14	1200	ale ja
+courier	mc_speech	14	1400	ale ja zostałam
+courier	mc_speech	14	1600	ale ja zostałam mebli
+courier	mc_speech	14	2000	ale ja zostałam mebli będziemy
+courier	mc_speech	14	2400	ale ja zostałam mebli będziemy za pół godziny
+courier	mc_speech	15	1000	gazeta
+courier	mc_speech	15	1200	wiozę zakupy w internecie
+courier	mc_speech	15	1600	wiozę zakupy internetowe
+courier	mc_speech	15	2000	wiozę zakupy z internetu
+courier	mc_speech	15	2200	wiozę zakupy z internetu domofon
+courier	mc_speech	15	2600	wiozę zakupy z internetu domofon nie
+courier	mc_speech	16	800	paczka
+courier	mc_speech	16	1000	paczka dla
+courier	mc_speech	16	1400	paczka dla państwa jest
+courier	mc_speech	16	1600	paczka dla państwa i w punkcie
+courier	mc_speech	16	2200	paczka dla państwa i punkty na stacji
+courier	mc_speech	16	2400	paczka dla państwa i punkty na stacji do
+courier	mc_speech	16	2600	paczka dla państwa i punkty na stacji do odbioru
+courier	mc_speech	16	2800	paczka dla państwa i punkty na stacji do odbioru do jutra
+courier	mc_speech	17	1000	przywiozłem
+courier	mc_speech	17	1200	przywiozłem pana
+courier	mc_speech	17	1600	przywiozłem pana przesyłkę
+courier	mc_speech	17	2000	przywiozłem pana przesyłkę staje
+courier	mc_speech	17	2200	przywiozłem pana przesyłkę stoję przed ślubem
+courier	mc_speech	17	2400	przywiozłem pana przesyłkę stoję przed szlabanem
+courier	mc_speech	17	2800	przywiozłem pana przesyłkę stoję przed szlabanem proszę otworzyć
+known_person	mc_speech	18	800	cześć
+known_person	mc_speech	18	1000	cześć to ja
+known_person	mc_speech	18	1200	cześć to ja mam
+known_person	mc_speech	18	1400	cześć to ja mam nowy
+known_person	mc_speech	18	1600	cześć to ja mam nowy telefon
+known_person	mc_speech	18	2200	cześć to ja mam nowy telefon zapisz ten
+known_person	mc_speech	18	2400	cześć to ja mam nowy telefon zapisz ten numer
+known_person	mc_speech	19	800	mamo
+known_person	mc_speech	19	1000	ma
+known_person	mc_speech	19	1200	mamo dzwonię znowu
+known_person	mc_speech	19	1400	mamo dzwonię z numeru
+known_person	mc_speech	19	2000	mamo dzwonię z numeru takie
+known_person	mc_speech	19	2200	mamo dzwonię z numeru takie po komórkę
+known_person	mc_speech	19	2400	mamo dzwonię z numeru takie bo komórkami
+known_person	mc_speech	19	2600	mamo dzwonię z numeru takie bo komórkami się
+known_person	mc_speech	20	800	hej
+known_person	mc_speech	20	1000	hej mówi o
+known_person	mc_speech	20	1200	hej mówi o lat
+known_person	mc_speech	20	1400	hej mówi ola
+known_person	mc_speech	20	1600	hej mówi ola zmieniłam
+known_person	mc_speech	20	2000	hej mówi ola zmieniłam numer
+known_person	mc_speech	20	2600	hej mówi ola zmieniłam numer po starym
+known_person	mc_speech	20	2800	hej mówi ola zmieniłam numer po starym i
+known_person	mc_speech	21	1200	dzwoni twój
+known_person	mc_speech	21	1400	dzwoni twój brat
+known_person	mc_speech	21	1600	dzwoni twój brat od
+known_person	mc_speech	21	2000	dzwoni twój brat od dziś mam
+known_person	mc_speech	21	2200	dzwoni twój brat od dziś mam inny
+known_person	mc_speech	21	2400	dzwoni twój brat od dziś mam inny numer
+known_person	mc_speech	22	800	dzień
+known_person	mc_speech	22	1000	dzień dobry
+known_person	mc_speech	22	1200	dzień dobry ciociu
+known_person	mc_speech	22	1400	dzień dobry ciociu to
+known_person	mc_speech	22	1600	dzień dobry ciociu to ja bardzo
+known_person	mc_speech	22	2000	dzień dobry ciociu to ja bartek
+known_person	mc_speech	22	2200	dzień dobry ciociu to ja bartek dzwonię z
+known_person	mc_speech	22	2400	dzień dobry ciociu to ja bartek dzwonię z nowej
+known_person	mc_speech	22	2600	dzień dobry ciociu to ja bartek dzwonię z nowej komórki
+known_person	mc_speech	23	800	to jak
+known_person	mc_speech	23	1200	to jaka prędkość
+known_person	mc_speech	23	1400	to jaka projekt osiedla
+known_person	mc_speech	23	1600	to jaka projekt osiedla mój numer
+known_person	mc_speech	23	2200	to jaka projekt osiedla mój numer się
+known_person	mc_speech	23	2400	to jaka projekt osiedla mój numer się zmieniła
+known_person	mc_speech	23	2600	to jaka projekt osiedla mój numer się zmieni od
+known_person	mc_speech	24	1000	pamiętasz
+known_person	mc_speech	24	1200	pamiętasz mnie
+known_person	mc_speech	24	1600	pamiętasz mnie dzwonię z
+known_person	mc_speech	24	2000	pamiętasz mnie dzwonię z innego
+known_person	mc_speech	24	2200	pamiętasz mnie dzwonię z innego numeru
+known_person	mc_speech	24	3200	pamiętasz mnie dzwonię z innego numeru odwiedziłam
+known_person	mc_speech	24	3600	pamiętasz mnie dzwonię z innego numeru odwiedziłam telefon
+known_person	mc_speech	24	3800	pamiętasz mnie dzwonię z innego numeru odwiedziłam telefon na
+known_person	mc_speech	24	4000	pamiętasz mnie dzwonię z innego numeru odwiedziłam telefon na wakacjach
+known_person	mc_speech	25	800	to
+known_person	mc_speech	25	1200	to kasia z biura prasowego
+known_person	mc_speech	25	1400	to kasia zbiera proszę
+known_person	mc_speech	25	1600	to kasia zbiera proszę zapisać
+known_person	mc_speech	25	2000	to kasia zbiera proszę zapisać na
+known_person	mc_speech	25	2200	to kasia zbiera proszę zapisać na wynos
+known_person	mc_speech	25	2400	to kasia zbiera proszę zapisać nowy numer
+known_person	mc_speech	25	2600	to kasia zbiera proszę zapisać nowy numer służbowy
+known_person	mc_speech	26	1200	zmieniłem
+known_person	mc_speech	26	1600	zmieniłem operatora
+known_person	mc_speech	26	2000	zmieniłem operatora więc
+known_person	mc_speech	26	2200	zmieniłem operatora więc będę
+known_person	mc_speech	26	2400	zmieniłem operatora więc będę dzwonił
+known_person	mc_speech	26	2600	zmieniłem operatora więc będę dzwonił z tego numeru
+known_person	mc_speech	27	1000	art elektryczne
+known_person	mc_speech	27	1200	i
+known_person	mc_speech	27	1400	telefon i się
+known_person	mc_speech	27	1600	telefon i się zepsuł
+known_person	mc_speech	27	2200	telefon i się zepsuł pożyczyłem od
+known_person	mc_speech	27	2600	telefon i się zepsuł pożyczyłem od sąsiada
+known_person	mc_speech	27	2800	telefon i się zepsuł pożyczyłem od sąsiada żeby
+known_person	mc_speech	27	3200	telefon i się zepsuł pożyczyłem od sąsiada żeby dać ci
+known_person	mc_speech	27	3400	telefon i się zepsuł pożyczyłem od sąsiada żeby dać ci znać
+known_person	mc_speech	28	800	halo
+known_person	mc_speech	28	1200	halo synku to
+known_person	mc_speech	28	1400	halo synku to mama
+known_person	mc_speech	28	1600	halo synku to mama chyba nie
+known_person	mc_speech	28	2000	halo synku to ma nagrywanie
+known_person	mc_speech	28	2200	halo synku to ma nagrywanie studia do
+known_person	mc_speech	29	800	to jak
+known_person	mc_speech	29	1000	to ja
+known_person	mc_speech	29	1400	to ja powszechnie
+known_person	mc_speech	29	1600	to ja powszechnie mam nowy
+known_person	mc_speech	29	2000	to ja powszechnie mam nowy numer
+known_person	mc_speech	29	2200	to ja powszechnie mam nowy numer pesel
+known_person	mc_speech	29	2400	to ja powszechnie mam nowy numer proszę zapisać
+known_person	mc_speech	30	1200	dzwonię z
+known_person	mc_speech	30	1400	dzwonię z domowego
+known_person	mc_speech	30	2000	dzwonię z domowego bo
+known_person	mc_speech	30	2400	dzwonię z domowego bo komórkach
+known_person	mc_speech	30	2600	dzwonię z domowego bo komórka wpadła mi
+known_person	mc_speech	30	2800	dzwonię z domowego bo komórka wpadła mi do zrozumienia
+known_person	mc_speech	31	800	cześć
+known_person	mc_speech	31	1000	cześć wujku
+known_person	mc_speech	31	1400	cześć wujku na
+known_person	mc_speech	31	1600	cześć wujku nowa karta
+known_person	mc_speech	31	2000	cześć wujku nowa karta nowy
+known_person	mc_speech	31	2200	cześć wujku nowa karta nowy numer
+known_person	mc_speech	31	2400	cześć wujku nowa karta nowy numer to ja
+known_person	mc_speech	31	2600	cześć wujku nowa karta nowy numer to ja tomek
+known_person	mc_speech	32	1000	ile
+known_person	mc_speech	32	1400	ile konwent
+known_person	mc_speech	32	1600	irak od wędkarze
+known_person	mc_speech	32	2000	irak od wędkarze jakby
+known_person	mc_speech	32	2200	irak od wędkarze jakby szukał
+known_person	mc_speech	32	2600	irak od wędkarze jakby szukał nie
+known_person	mc_speech	32	2800	irak od wędkarze jakby szukał mnie to już
+known_person	mc_speech	32	3200	irak od wędkarze jakby szukał mnie to już mam
+known_person	mc_speech	32	3400	irak od wędkarze jakby szukał mnie to już mam inny
+known_person	mc_speech	32	3600	irak od wędkarze jakby szukał mnie to już mam inny numer
+known_person	mc_speech	33	1000	zapisz mnie
+known_person	mc_speech	33	1400	zapisz mnie pod tym numerem
+known_person	mc_speech	33	2200	zapisz mnie pod tym numerem podanym
+known_person	mc_speech	33	2400	zapisz mnie pod tym numerem bo tamten
+known_person	mc_speech	33	2800	zapisz mnie pod tym numerem bo tamten wyrzuciłam
+known_person	mc_speech	33	3200	zapisz mnie pod tym numerem bo tamten wyrzuciłem do kosza
+known_person	mc_speech	34	1000	dzwonię
+known_person	mc_speech	34	1200	używanie
+known_person	mc_speech	34	1400	używanie telefonów
+known_person	mc_speech	34	1600	używanie telefonu żony
+known_person	mc_speech	34	2000	używanie telefonu żony mój
+known_person	mc_speech	34	2400	używanie telefonu żony mój poszedł do
+clinic_or_office	mc_speech	35	1000	dzień dobry
+clinic_or_office	mc_speech	35	1400	dzień dobry rejestracja
+clinic_or_office	mc_speech	35	2000	dzień dobry rejestracja przychodni
+clinic_or_office	mc_speech	35	2400	dzień dobry rejestracja przychodni dzwonię
+clinic_or_office	mc_speech	35	2600	dzień dobry rejestracja przychodni dzwonię przypomnieć
+clinic_or_office	mc_speech	35	2800	dzień dobry rejestracja przychodni dzwonię przypomnieć o
+clinic_or_office	mc_speech	35	3200	dzień dobry rejestracja przychodni dzwonię przypomnieć o jutrzejszej
+clinic_or_office	mc_speech	35	3600	dzień dobry rejestracja przychodni dzwonię przypomnieć o jutrzejszej wizycie
+clinic_or_office	mc_speech	36	1000	dwa
+clinic_or_office	mc_speech	36	1200	używanie w
+clinic_or_office	mc_speech	36	1400	dzwonię z gabinetu
+clinic_or_office	mc_speech	36	1600	dzwonię z gabinetu pana
+clinic_or_office	mc_speech	36	2200	dzwonię z gabinetu pana doktora
+clinic_or_office	mc_speech	36	2400	dzwonię z gabinetu pana doktora proszę
+clinic_or_office	mc_speech	36	2600	dzwonię z gabinetu pana doktora proszę przejść
+clinic_or_office	mc_speech	36	3200	dzwonię z gabinetu pana doktora proszę przejść piętnaście
+clinic_or_office	mc_speech	36	3400	dzwonię z gabinetu pana doktora proszę przejść piętnaście minut w
+clinic_or_office	mc_speech	36	3600	dzwonię z gabinetu pana doktora proszę przejść piętnaście minut wcześniej
+clinic_or_office	mc_speech	37	800	tutaj
+clinic_or_office	mc_speech	37	1000	tu
+clinic_or_office	mc_speech	37	1200	tu sekretariat szkoły
+clinic_or_office	mc_speech	37	2000	tu sekretariat szkoły proszę o
+clinic_or_office	mc_speech	37	2200	tu sekretariat szkoły proszę o kontakt
+clinic_or_office	mc_speech	37	2400	tu sekretariat szkoły proszę o kontakt w sprawie
+clinic_or_office	mc_speech	37	2800	tu sekretariat szkoły proszę o kontakt w sprawie wycieczki
+clinic_or_office	mc_speech	37	3400	tu sekretariat szkoły proszę o kontakt w sprawie wycieczki klasowej
+clinic_or_office	mc_speech	38	800	pani
+clinic_or_office	mc_speech	38	1000	a nie
+clinic_or_office	mc_speech	38	1200	ani wyniki są
+clinic_or_office	mc_speech	38	1400	ani wyniki tomografii
+clinic_or_office	mc_speech	38	1600	ani wyniki tomografii komputerowej
+clinic_or_office	mc_speech	38	2000	ani wyniki tomografii są
+clinic_or_office	mc_speech	38	2200	ani wyniki tomografii są do odebrania
+clinic_or_office	mc_speech	39	1000	nie bądź
+clinic_or_office	mc_speech	39	1200	dzwonię z
+clinic_or_office	mc_speech	39	1400	dzwonię z urzędu
+clinic_or_office	mc_speech	39	1600	dzwonię z urzędu skarbowego
+clinic_or_office	mc_speech	39	2200	dzwonię z urzędu skarbowego chodzi o
+clinic_or_office	mc_speech	39	2400	dzwonię z urzędu skarbowego chodzi o braku
+clinic_or_office	mc_speech	39	2600	dzwonię z urzędu skarbowego chodzi o brakujących
+clinic_or_office	mc_speech	39	2800	dzwonię z urzędu skarbowego chodzi o brakujące
+clinic_or_office	mc_speech	39	3400	dzwonię z urzędu skarbowego chodzi o brakujące załącznik do rozporządzenia
+clinic_or_office	mc_speech	39	3600	dzwonię z urzędu skarbowego chodzi o brakujące załącznik do
+clinic_or_office	mc_speech	39	3800	dzwonię z urzędu skarbowego chodzi o brakujące załącznik do rozliczenia
+clinic_or_office	mc_speech	40	1000	pani pana
+clinic_or_office	mc_speech	40	1400	pani pana wniosku o
+clinic_or_office	mc_speech	40	1600	pani pana wniosku o paszport
+clinic_or_office	mc_speech	40	2400	pani pana wniosku o paszport zapraszam
+clinic_or_office	mc_speech	40	2600	pani pana wniosku o paszport zapraszam do
+clinic_or_office	mc_speech	40	2800	pani pana wniosku o paszport zapraszam do okienka
+clinic_or_office	mc_speech	40	3400	pani pana wniosku o paszport zapraszam do okienka numer trzy
+clinic_or_office	mc_speech	41	1000	dbanie o
+clinic_or_office	mc_speech	41	1200	dzwonię po
+clinic_or_office	mc_speech	41	1400	dzwonię w poradni
+clinic_or_office	mc_speech	41	1600	dzwonię w poradni dla
+clinic_or_office	mc_speech	41	2000	dzwonię w poradni dla dzieci
+clinic_or_office	mc_speech	41	2200	dzwonię w poradni dla dzieci mamy
+clinic_or_office	mc_speech	41	2600	dzwonię w poradni dla dzieci mamy odwołany
+clinic_or_office	mc_speech	41	3200	dzwonię w poradni dla dzieci mamy odwołany termin
+clinic_or_office	mc_speech	41	3400	dzwonię w poradni dla dzieci mamy odwołany termin proszę
+clinic_or_office	mc_speech	41	3600	dzwonię w poradni dla dzieci mamy odwołany termin proszę wybrać
+clinic_or_office	mc_speech	42	1000	przychodnia
+clinic_or_office	mc_speech	42	1400	przychodnia rodzinnego
+clinic_or_office	mc_speech	42	1600	przychodnia rodzin
+clinic_or_office	mc_speech	42	2000	przychodnia rodzin nazywanie
+clinic_or_office	mc_speech	42	2200	przychodnia rodzin nazywanie lekarz
+clinic_or_office	mc_speech	42	2400	przychodnia rodzin nazywanie lekarz przepisał
+clinic_or_office	mc_speech	42	2800	przychodnia rodzin nazywanie lekarz przepisał pani
+clinic_or_office	mc_speech	42	3200	przychodnia rodzin nazywanie lekarz przepisał pani receptę
+clinic_or_office	mc_speech	42	3400	przychodnia rodzin nazywanie lekarz przepisał pani receptę można
+clinic_or_office	mc_speech	42	3600	przychodnia rodzin nazywanie lekarz przepisał pani receptę można odebrać
+clinic_or_office	mc_speech	43	800	to
+clinic_or_office	mc_speech	43	1000	to urząd
+clinic_or_office	mc_speech	43	1200	urząd gminy
+clinic_or_office	mc_speech	43	1600	urząd gminy referat
+clinic_or_office	mc_speech	43	2200	urząd gminy referat podatków
+clinic_or_office	mc_speech	43	2400	urząd gminy referat podatków proszę o
+clinic_or_office	mc_speech	43	2600	urząd gminy referat podatków proszę o kontakt
+clinic_or_office	mc_speech	43	3200	urząd gminy referat podatków proszę o kontakt w sprawie
+clinic_or_office	mc_speech	43	3600	urząd gminy referat podatków proszę o kontakt w sprawie decyzji
+clinic_or_office	mc_speech	44	1000	dzwonię
+clinic_or_office	mc_speech	44	1200	dzwonię w sprawie
+clinic_or_office	mc_speech	44	1400	dzwonię
+clinic_or_office	mc_speech	44	1600	dzwonię z fizjoterapii
+clinic_or_office	mc_speech	44	2000	dzwonię z fizjoterapii pani
+clinic_or_office	mc_speech	44	2200	dzwonię z fizjoterapii pani zabieg jest
+clinic_or_office	mc_speech	44	2400	dzwonię z fizjoterapii pani zabitych przez
+clinic_or_office	mc_speech	44	2600	dzwonię z fizjoterapii pani zabieg jest przesunięty
+clinic_or_office	mc_speech	44	2800	dzwonię z fizjoterapii pani zabieg jest przesunięty na
+clinic_or_office	mc_speech	45	1000	dzień dobry
+clinic_or_office	mc_speech	45	1200	dzień dobry kantor
+clinic_or_office	mc_speech	45	1400	dzień dobry
+clinic_or_office	mc_speech	45	1600	dzień dobry kancelaria
+clinic_or_office	mc_speech	45	2000	dzień dobry kancelaria prawna
+clinic_or_office	mc_speech	45	2400	dzień dobry kancelaria prawna potwierdzam
+clinic_or_office	mc_speech	45	2800	dzień dobry kancelaria prawna potwierdzam spotkanie z
+clinic_or_office	mc_speech	45	3200	dzień dobry kancelaria prawna potwierdzam spotkanie z panem
+clinic_or_office	mc_speech	45	3400	dzień dobry kancelaria prawna potwierdzam spotkanie z panem na
+clinic_or_office	mc_speech	45	3800	dzień dobry kancelaria prawna potwierdzam spotkanie z panem na czwartek
+clinic_or_office	mc_speech	46	1000	mówi tak
+clinic_or_office	mc_speech	46	1200	mówi
+clinic_or_office	mc_speech	46	1400	mówi sekretarka
+clinic_or_office	mc_speech	46	2000	mówi sekretarka dyrektora szkoły
+clinic_or_office	mc_speech	46	2400	mówi sekretarka dyrektora szkoły dyrektor
+clinic_or_office	mc_speech	46	2800	mówi sekretarka dyrektora szkoły dyrektor prasie oraz
+clinic_or_office	mc_speech	46	3200	mówi sekretarka dyrektora szkoły dyrektor prosi o rozmowę
+clinic_or_office	mc_speech	47	1000	badania
+clinic_or_office	mc_speech	47	1400	badania kontrolne w
+clinic_or_office	mc_speech	47	2000	badania kontrolne w szpitalu
+clinic_or_office	mc_speech	47	2200	badania kontrolne w szpitalu odbędą
+clinic_or_office	mc_speech	47	2400	badania kontrolne w szpitalu odbędą się w
+clinic_or_office	mc_speech	47	2800	badania kontrolne w szpitalu odbędą się w przyszłym tygodniu
+clinic_or_office	mc_speech	47	3600	badania kontrolne w szpitalu odbędą się w przyszłym tygodniu proszę
+clinic_or_office	mc_speech	47	3800	badania kontrolne w szpitalu odbędą się w przyszłym tygodniu proszę potwierdzić
+clinic_or_office	mc_speech	48	1200	używanie w
+clinic_or_office	mc_speech	48	1400	dzwonię z zakładu
+clinic_or_office	mc_speech	48	2000	dzwonię z zakładu ubezpieczeń
+clinic_or_office	mc_speech	48	2400	dzwonię z zakładu ubezpieczeń w sprawie
+clinic_or_office	mc_speech	48	2600	dzwonię z zakładu ubezpieczeń w sprawie pana
+clinic_or_office	mc_speech	48	3200	dzwonię z zakładu ubezpieczeń w sprawie pana zaświadczenia
+clinic_or_office	mc_speech	48	3600	dzwonię z zakładu ubezpieczeń w sprawie pana zaświadczenia lekarskiego
+clinic_or_office	mc_speech	49	800	pani
+clinic_or_office	mc_speech	49	1000	ani
+clinic_or_office	mc_speech	49	1200	ani dentystka
+clinic_or_office	mc_speech	49	2000	ani dentystka przypomina że
+clinic_or_office	mc_speech	49	2200	ani dentystka przypomina że pana widzę
+clinic_or_office	mc_speech	49	2600	ani dentystka przypomina że pana wizyta jest
+clinic_or_office	mc_speech	49	2800	ani dentystka przypomina że pana wizytę w piątek
+clinic_or_office	mc_speech	49	3200	ani dentystka przypomina że pana wizytę w piątek rano
+clinic_or_office	mc_speech	50	800	z
+clinic_or_office	mc_speech	50	1000	z urzędu
+clinic_or_office	mc_speech	50	1200	z urzędu pracy z
+clinic_or_office	mc_speech	50	1400	z urzędu pracy
+clinic_or_office	mc_speech	50	1600	z urzędu pracy dzwonię pana
+clinic_or_office	mc_speech	50	2200	z urzędu pracy dzwonię pana zasiłek
+clinic_or_office	mc_speech	50	2400	z urzędu pracy dzwonię pana zasiłek wymaga
+clinic_or_office	mc_speech	50	2600	z urzędu pracy dzwonię pana zasiłek wymaga potwierdzenia
+clinic_or_office	mc_speech	50	3400	z urzędu pracy dzwonię pana zasiłek wymaga potwierdzenia na wizycie
+clinic_or_office	mc_speech	51	800	przed
+clinic_or_office	mc_speech	51	1000	przedszkole
+clinic_or_office	mc_speech	51	1200	przedszkole w
+clinic_or_office	mc_speech	51	1400	przedszkole w monitor
+clinic_or_office	mc_speech	51	1600	przedszkole pani córka ile
+clinic_or_office	mc_speech	51	2000	przedszkole pani córka źle się
+clinic_or_office	mc_speech	51	2200	przedszkole pani córka źle się czuje
+clinic_or_office	mc_speech	51	2400	przedszkole pani córka źle się czuje się na
+marketing	mc_speech	52	800	dzień
+marketing	mc_speech	52	1000	dzień dobry
+marketing	mc_speech	52	1200	dzień dobry mamy
+marketing	mc_speech	52	1400	dzień dobry mamy dla pana
+marketing	mc_speech	52	2000	dzień dobry mamy dla pana świetną
+marketing	mc_speech	52	2400	dzień dobry mamy dla pana świetną ofertę na
+marketing	mc_speech	52	2800	dzień dobry mamy dla pana świetną ofertę na ubezpieczenie społeczne
+marketing	mc_speech	52	3200	dzień dobry mamy dla pana świetną ofertę na ubezpieczenie
+marketing	mc_speech	52	3400	dzień dobry mamy dla pana świetną ofertę na ubezpieczenie samochodu
+marketing	mc_speech	53	800	czy
+marketing	mc_speech	53	1000	czy może pan
+marketing	mc_speech	53	1400	czy może pan poświęcić
+marketing	mc_speech	53	2000	czy może pan poświęcić kilka minut
+marketing	mc_speech	53	2400	czy może pan poświęcić kilka minut na rozmowę
+marketing	mc_speech	53	2600	czy może pan poświęcić kilka minut na rozmowę o
+marketing	mc_speech	53	3200	czy może pan poświęcić kilka minut na rozmowę o nowym
+marketing	mc_speech	53	3400	czy może pan poświęcić kilka minut na rozmowę o nowym pakiecie
+marketing	mc_speech	53	4000	czy może pan poświęcić kilka minut na rozmowę o nowym pakiecie internetowym
+marketing	mc_speech	54	1000	wygrał
+marketing	mc_speech	54	1200	wygrał pan
+marketing	mc_speech	54	1600	wygrał pan wycieczkę
+marketing	mc_speech	54	2000	wygrał pan wycieczkę wystarczy
+marketing	mc_speech	54	2200	wygrał pan wycieczkę wystarczy przejść
+marketing	mc_speech	54	2400	wygrał pan wycieczkę wystarczy przejść na
+marketing	mc_speech	55	1000	ponieważ
+marketing	mc_speech	55	1200	panie
+marketing	mc_speech	55	1400	panie salonu
+marketing	mc_speech	55	2000	panie salonu telefonów
+marketing	mc_speech	55	2200	panie salonu telefonów mamy
+marketing	mc_speech	55	2600	panie salonu telefonów mamy promocje na
+marketing	mc_speech	55	3200	panie salonu telefonów mamy promocje na smartfony
+marketing	mc_speech	55	3400	panie salonu telefonów mamy promocje na smartfony dla
+marketing	mc_speech	55	3600	panie salonu telefonów mamy promocje na smartfony dla stałych klientów
+marketing	mc_speech	56	1000	oferujemy
+marketing	mc_speech	56	2000	oferujemy dofinansowanie do
+marketing	mc_speech	56	2200	oferujemy dofinansowanie do pieca
+marketing	mc_speech	56	2400	oferujemy dofinansowanie do pieca i
+marketing	mc_speech	56	2800	oferujemy dofinansowanie do pieca i ocieplenia domu
+marketing	mc_speech	56	3200	oferujemy dofinansowanie do pieca i ocieplenia domu oczywiście
+marketing	mc_speech	56	3400	oferujemy dofinansowanie do pieca i ocieplenia domu czy z
+marketing	mc_speech	56	3600	oferujemy dofinansowanie do pieca i ocieplenia domu czy jest pan zainteresowany
+marketing	mc_speech	57	1000	w domu
+marketing	mc_speech	57	1200	w domu ma pan pani
+marketing	mc_speech	57	1400	w domu ma pan panele fotowoltaiczne
+marketing	mc_speech	57	1600	w domu ma pan panele słoneczne
+marketing	mc_speech	57	2400	w domu ma pan panele słoneczne umożliwiają
+marketing	mc_speech	57	2600	w domu ma pan panele słoneczne pomożemy
+marketing	mc_speech	57	2800	w domu ma pan panele słoneczne bo możemy zrobić dla
+marketing	mc_speech	57	3200	w domu ma pan panele słoneczne bo możemy zrobić
+marketing	mc_speech	57	3400	w domu ma pan panele słoneczne bo możemy zrobić darmową
+marketing	mc_speech	57	3600	w domu ma pan panele słoneczne bo możemy zrobić darmową wycenę
+marketing	mc_speech	58	1000	zapraszam
+marketing	mc_speech	58	1200	zapraszam na
+marketing	mc_speech	58	1400	zapraszam na pokaz
+marketing	mc_speech	58	1600	zapraszam na pokaz może
+marketing	mc_speech	58	2000	zapraszam na pokaz noże kuchenne
+marketing	mc_speech	58	2200	zapraszam na pokaz noży kuchennych
+marketing	mc_speech	58	2600	zapraszam na pokaz noży kuchennych z upominkami
+marketing	mc_speech	58	2800	zapraszam na pokaz noży kuchennych z upominkiem dla
+marketing	mc_speech	58	3400	zapraszam na pokaz noży kuchennych z upominkiem dla każdego
+marketing	mc_speech	58	3600	zapraszam na pokaz noży kuchennych z upominkiem dla każdego gościa
+marketing	mc_speech	59	1000	ankieta
+marketing	mc_speech	59	1200	ankieta dotycząca
+marketing	mc_speech	59	1400	ankieta dotyczy pana
+marketing	mc_speech	59	2000	ankieta dotyczy pana zakupów w
+marketing	mc_speech	59	2600	ankieta dotyczy pana zakupów w supermarkecie
+marketing	mc_speech	59	2800	ankieta dotyczy pana zakupów w supermarkecie zajmie
+marketing	mc_speech	59	3200	ankieta dotyczy pana zakupów w supermarkecie zajmie to tylko
+marketing	mc_speech	59	3600	ankieta dotyczy pana zakupów w supermarkecie zajmie to tylko kilka
+marketing	mc_speech	60	1000	nowa oferta
+marketing	mc_speech	60	1600	nowa oferta światłowodów
+marketing	mc_speech	60	2000	nowa oferta światłowodu tej
+marketing	mc_speech	60	2200	nowa oferta światłowodu tej samej
+marketing	mc_speech	60	2400	nowa oferta światłowodu tej samej cenie to
+marketing	mc_speech	60	2800	nowa oferta światłowodu tej samej cenie to pana
+marketing	mc_speech	60	3200	nowa oferta światłowodu tej samej cenie to pana obecnej
+marketing	mc_speech	61	800	mam
+marketing	mc_speech	61	1200	mam promocje na
+marketing	mc_speech	61	1400	mam promocje na oknach
+marketing	mc_speech	61	1600	mam promocje na okna z
+marketing	mc_speech	61	2000	mam promocje na okna z montażem
+marketing	mc_speech	61	2400	mam promocje na okna z montażem gratis
+marketing	mc_speech	61	2600	mam promocje na okna z montażem gratis tylko
+marketing	mc_speech	61	2800	mam promocje na okna z montażem gratis tylko do
+marketing	mc_speech	61	3200	mam promocje na okna z montażem gratis tylko do końca miesiąca
+marketing	mc_speech	62	1000	proponuję
+marketing	mc_speech	62	1200	proponuję carter
+marketing	mc_speech	62	1400	proponuję karty
+marketing	mc_speech	62	1600	proponuję kartę rabatową
+marketing	mc_speech	62	2000	proponuję kartę rabatową do
+marketing	mc_speech	62	2200	proponuję kartę rabatową do sklepów
+marketing	mc_speech	62	2400	proponuję kartę rabatową do sklepów z odzieżą
+marketing	mc_speech	62	2800	proponuję kartę rabatową do sklepów z odzieżą dla
+marketing	mc_speech	62	3200	proponuję kartę rabatową do sklepów z odzieżą dla całej rodziny
+marketing	mc_speech	63	1200	rozważał pan
+marketing	mc_speech	63	1600	rozważał pan wymianę doświadczeń
+marketing	mc_speech	63	2000	rozważał pan zmianę dostawcy
+marketing	mc_speech	63	2200	rozważał pan zmianę dostawcy gazu
+marketing	mc_speech	63	2600	rozważał pan zmianę dostawcy gazu nas
+marketing	mc_speech	63	3200	rozważał pan zmianę dostawcy gazu nas zapłaci pan
+marketing	mc_speech	63	3400	rozważał pan zmianę dostawcy gazu nas zapłaci pan niej
+marketing	mc_speech	64	1000	dwa
+marketing	mc_speech	64	1200	dzwonię w sprawie
+marketing	mc_speech	64	1400	dzwonię wcale takie
+marketing	mc_speech	64	1600	dzwonię w sprawie specjalnego
+marketing	mc_speech	64	2200	dzwonię w sprawie specjalnego pakietu
+marketing	mc_speech	64	2400	dzwonię w sprawie specjalnego pakietu badań
+marketing	mc_speech	64	2600	dzwonię w sprawie specjalnego pakietu badań w
+marketing	mc_speech	64	3200	dzwonię w sprawie specjalnego pakietu badań w prywatnej klinice
+marketing	mc_speech	64	3400	dzwonię w sprawie specjalnego pakietu badań w prywatnej klinice w
+marketing	mc_speech	64	3800	dzwonię w sprawie specjalnego pakietu badań w prywatnej klinice zniżka
+marketing	mc_speech	64	4000	dzwonię w sprawie specjalnego pakietu badań w prywatnej klinice zniżka tylko dla
+marketing	mc_speech	64	4400	dzwonię w sprawie specjalnego pakietu badań w prywatnej klinice zniżka tylko dla pana
+marketing	mc_speech	65	800	chcemy
+marketing	mc_speech	65	1000	chcemy zaproponować
+marketing	mc_speech	65	1600	chcemy zaproponować darmowy
+marketing	mc_speech	65	2000	chcemy zaproponować darmowy tydzień
+marketing	mc_speech	65	2400	chcemy zaproponować darmowy tydzień telewizji
+marketing	mc_speech	65	2600	chcemy zaproponować darmowy tydzień telewizji cyfrowej
+marketing	mc_speech	66	1000	chciałabym
+marketing	mc_speech	66	1200	chciałabym opowiedzieć
+marketing	mc_speech	66	1400	chciałabym opowiedzieć o
+marketing	mc_speech	66	2200	chciałabym opowiedzieć o suplementach
+marketing	mc_speech	66	2400	chciałabym opowiedzieć o suplementach na stawy
+marketing	mc_speech	66	2800	chciałabym opowiedzieć o suplementach na stawy super
+marketing	mc_speech	67	1000	kupon na
+marketing	mc_speech	67	1200	kupon na obiad
+marketing	mc_speech	67	1400	kupon na obiad dla
+marketing	mc_speech	67	1600	kupon na obiad dla dwóch osób
+marketing	mc_speech	67	2400	kupon na obiad dla dwóch osób wystarczy
+marketing	mc_speech	67	2800	kupon na obiad dla dwóch osób wystarczy odpowiedzieć na
+marketing	mc_speech	68	800	ale
+marketing	mc_speech	68	1000	ale numer
+marketing	mc_speech	68	1600	ale numer wylosował
+marketing	mc_speech	68	2000	ale numer wylosował system
+marketing	mc_speech	68	2200	ale numer wylosował system do
+marketing	mc_speech	68	2400	ale numer wylosował system do udziału w
+marketing	mc_speech	68	2600	ale numer wylosował system do udziału w akcji
+marketing	mc_speech	68	3200	ale numer wylosował system do udziału w akcji promocyjnej
+finance	mc_speech	69	800	dzień
+finance	mc_speech	69	1000	dzień dobry
+finance	mc_speech	69	1200	dzień dobry oferuję
+finance	mc_speech	69	1600	dzień dobry oferujemy
+finance	mc_speech	69	2000	dzień dobry oferuję pożyczkę
+finance	mc_speech	69	2200	dzień dobry oferuję pożyczkę gotówkową
+finance	mc_speech	69	2800	dzień dobry oferuję pożyczkę gotówkową na
+finance	mc_speech	69	3200	dzień dobry oferuję pożyczkę gotówkową na dowolny cel
+finance	mc_speech	69	3400	dzień dobry oferuję pożyczkę gotówkową na dowolny cel bez
+finance	mc_speech	69	4000	dzień dobry oferuję pożyczkę gotówkową na dowolny cel bez zaświadczenia o
+finance	mc_speech	69	4400	dzień dobry oferuję pożyczkę gotówkową na dowolny cel bez zaświadczenia o dochodach
+finance	mc_speech	70	1000	spłata
+finance	mc_speech	70	1200	spłata pan
+finance	mc_speech	70	1400	spłata pan jakieś
+finance	mc_speech	70	1600	spłata pan jakieś raty
+finance	mc_speech	70	2000	spłata pan jakieś raty możemy
+finance	mc_speech	70	2400	spłata pan jakieś raty możemy zmniejszyć
+finance	mc_speech	70	2600	spłata pan jakieś raty możemy zmniejszyć ich
+finance	mc_speech	71	800	mamy
+finance	mc_speech	71	1000	mam
+finance	mc_speech	71	1400	mam informację o
+finance	mc_speech	71	1600	mam informację o zaległych
+finance	mc_speech	71	2000	mam informację o zaległe faktury
+finance	mc_speech	71	2400	mam informację o zaległe fakturze i
+finance	mc_speech	71	2600	mam informację o zaległe fakturze i muszę
+finance	mc_speech	71	2800	mam informację o zaległe fakturze i muszę ustalić
+finance	mc_speech	71	3400	mam informację o zaległe fakturze i muszę ustalić termin
+finance	mc_speech	71	3600	mam informację o zaległe fakturze i muszę ustalić termin spłaty
+finance	mc_speech	72	1200	dzwonię w
+finance	mc_speech	72	1600	dzwonię w kancelarii
+finance	mc_speech	72	2200	dzwonię w kancelarii odzyskiwania należności
+finance	mc_speech	72	3200	dzwonię w kancelarii odzyskiwania należności pana
+finance	mc_speech	72	3400	dzwonię w kancelarii odzyskiwania należności pana dług wynosi
+finance	mc_speech	72	3800	dzwonię w kancelarii odzyskiwania należności pana dług wynosi kilka
+finance	mc_speech	72	4000	dzwonię w kancelarii odzyskiwania należności pana dług wynosi kilka tysięcy
+finance	mc_speech	73	1000	pożyczka pozabankowa
+finance	mc_speech	73	2000	pożyczka pozabankowa pieniądze
+finance	mc_speech	73	2200	pożyczka pozabankowa pieniądze jeszcze dziesięć
+finance	mc_speech	73	2400	pożyczka pozabankowa pieniądze jeszcze dziś na
+finance	mc_speech	73	2600	pożyczka pozabankowa pieniądze jeszcze dziś na pana
+finance	mc_speech	74	1000	jest pan zadowolony
+finance	mc_speech	74	1200	jak pan
+finance	mc_speech	74	1400	jak pan zadłużone u
+finance	mc_speech	74	1600	jak pan zadłużone u naszego
+finance	mc_speech	74	2000	jak pan zadłużone u naszego klienta
+finance	mc_speech	74	2400	jak pan zadłużone u naszego klienta i
+finance	mc_speech	74	2800	jak pan zadłużone u naszego klienta i musimy
+finance	mc_speech	74	3200	jak pan zadłużone u naszego klienta i musimy ustalić
+finance	mc_speech	74	3600	jak pan zadłużone u naszego klienta i musimy ustalić ratalną
+finance	mc_speech	74	4000	jak pan zadłużone u naszego klienta i musimy ustalić ratalną spłatę
+finance	mc_speech	75	1000	oferta kancelarii
+finance	mc_speech	75	1200	oferta karty
+finance	mc_speech	75	1600	oferta karty kredytowe
+finance	mc_speech	75	2000	oferta karty kredytowe bez
+finance	mc_speech	75	2200	oferta karty kredytowe bez opłat
+finance	mc_speech	75	2400	oferta karty kredytowe bez opłaty za
+finance	mc_speech	75	2600	oferta karty kredytowe bez opłaty za pierwszy
+finance	mc_speech	75	2800	oferta karty kredytowe bez opłaty za pierwszy rok
+finance	mc_speech	76	800	chcemy
+finance	mc_speech	76	1000	chcemy zaproponować
+finance	mc_speech	76	2200	chcemy zaproponować konsolidacja
+finance	mc_speech	76	2400	chcemy zaproponować konsolidacja wszystkich
+finance	mc_speech	76	2600	chcemy zaproponować konsolidacja wszystkich pana
+finance	mc_speech	76	3200	chcemy zaproponować konsolidacja wszystkich pana kredytów
+finance	mc_speech	77	1000	sprawa
+finance	mc_speech	77	1200	sprawa dotyczy
+finance	mc_speech	77	1400	sprawa dotyczy nie
+finance	mc_speech	77	1600	sprawa dotyczy
+finance	mc_speech	77	2000	sprawa dotyczy niezapłaconego
+finance	mc_speech	77	2400	sprawa dotyczy niezapłaconego abonamentu
+finance	mc_speech	77	2800	sprawa dotyczy niezapłaconego abonamentu telefonicznego
+finance	mc_speech	77	3600	sprawa dotyczy niezapłaconego abonamentu telefonicznego sprzed roku
+finance	mc_speech	78	800	mamy
+finance	mc_speech	78	1000	mamy problem
+finance	mc_speech	78	1200	mamy produkty
+finance	mc_speech	78	1400	mamy produkty inwestycyjne
+finance	mc_speech	78	2000	mamy produkty inwestycyjne związane
+finance	mc_speech	78	2200	mamy produkty inwestycyjne w
+finance	mc_speech	78	2400	mamy produkty inwestycyjne z wysokim
+finance	mc_speech	78	2600	mamy produkty inwestycyjne z wysokim zyskiem
+finance	mc_speech	78	2800	mamy produkty inwestycyjne z wysokim zyskiem i
+finance	mc_speech	78	3400	mamy produkty inwestycyjne z wysokim zyskiem i pełną
+finance	mc_speech	78	3800	mamy produkty inwestycyjne z wysokim zyskiem i pełną gwarancją
+finance	mc_speech	79	800	proszę
+finance	mc_speech	79	1000	proszę o kontakt
+finance	mc_speech	79	1400	proszę o kontakt w sprawie
+finance	mc_speech	79	2200	proszę o kontakt w sprawie zaległości
+finance	mc_speech	79	2400	proszę o kontakt w sprawie zaległości przez
+finance	mc_speech	79	2600	proszę o kontakt w sprawie zaległości przed skierowaniem
+finance	mc_speech	79	3200	proszę o kontakt w sprawie zaległości przed skierowaniem sprawy
+finance	mc_speech	79	3600	proszę o kontakt w sprawie zaległości przed skierowaniem sprawy do komornika
+finance	mc_speech	80	1000	pożyczamy
+finance	mc_speech	80	1400	pożyczamy gotówkę
+finance	mc_speech	80	1600	pożyczamy gotówkę domu
+finance	mc_speech	80	2000	pożyczamy gotówkę domu klienta
+finance	mc_speech	80	2400	pożyczamy gotówkę domu klienta bez
+finance	mc_speech	80	2600	pożyczamy gotówkę domu klienta bez zbędnych
+finance	mc_speech	80	2800	pożyczamy gotówkę domu klienta bez zbędnych formalności
+finance	mc_speech	81	1000	mogę panu
+finance	mc_speech	81	1400	mogę panu załatwić kredyt
+finance	mc_speech	81	2000	mogę panu załatwić kredyt nawet
+finance	mc_speech	81	2200	mogę panu załatwić kredyt nawet jeśli
+finance	mc_speech	81	2600	mogę panu załatwić kredyt nawet jeśli bank
+finance	mc_speech	81	2800	mogę panu załatwić kredyt nawet jeśli bank odmówił
+finance	mc_speech	82	1000	dzwonię
+finance	mc_speech	82	1200	dzwonię w sprawie
+finance	mc_speech	82	1400	dzwonię w sprawie pana
+finance	mc_speech	82	2000	dzwonię w sprawie pana długą
+finance	mc_speech	82	2200	dzwonię w sprawie pana długą które
+finance	mc_speech	82	2400	dzwonię w sprawie pana długu który został
+finance	mc_speech	82	2600	dzwonię w sprawie pana długu który został sprzedany
+finance	mc_speech	82	2800	dzwonię w sprawie pana długu który został sprzedany na
+finance	mc_speech	82	3200	dzwonię w sprawie pana długu który został sprzedany naszej
+finance	mc_speech	83	800	według
+finance	mc_speech	83	1000	wydłużenie
+finance	mc_speech	83	1200	wydłużymy
+finance	mc_speech	83	1400	wydłużenie
+finance	mc_speech	83	1600	wydłużony okres
+finance	mc_speech	83	2000	wydłużony okres spłaty
+finance	mc_speech	83	2200	wydłużony okres spłaty pana
+finance	mc_speech	83	2600	wydłużony okres spłaty pana kredytu
+finance	mc_speech	83	2800	wydłużony okres spłaty pana kredytu i
+finance	mc_speech	83	3200	wydłużony okres spłaty pana kredytu i obniża ratingów
+finance	mc_speech	83	3400	wydłużony okres spłaty pana kredytu i obniżenie raty
+finance	mc_speech	84	1000	kredyty dla
+finance	mc_speech	84	1200	kredyty dla firm
+finance	mc_speech	84	1600	kredyty dla firm na rozwój
+finance	mc_speech	84	2000	kredyty dla firm na rozwój działalności
+finance	mc_speech	84	2400	kredyty dla firm na rozwój działalności w
+finance	mc_speech	84	2600	kredyty dla firm na rozwój działalności
+finance	mc_speech	84	2800	kredyty dla firm na rozwój działalności z minimalnymi
+finance	mc_speech	84	3600	kredyty dla firm na rozwój działalności z minimalnymi formalnościami
+finance	mc_speech	85	1000	otwórzmy nasze
+finance	mc_speech	85	1200	otwórz ponad
+finance	mc_speech	85	1400	otwórz ponad konta
+finance	mc_speech	85	2000	otwórz ponad konta dostaniesz
+finance	mc_speech	85	2200	otwórz ponad konta dostaniesz premię pieniężną
+finance	mc_speech	85	2800	otwórz ponad konta dostaniesz premię pieniężną oraz
+finance	mc_speech	85	3200	otwórz ponad konta dostaniesz premię pieniężną oraz kartę
+finance	mc_speech	85	3400	otwórz ponad konta dostaniesz premię pieniężną oraz kartę kredytową
+bank_fraud	mc_speech	86	1000	używanie
+bank_fraud	mc_speech	86	1400	używanie z działu bezpieczeństwa
+bank_fraud	mc_speech	86	2200	używanie z działu bezpieczeństwa banku
+bank_fraud	mc_speech	86	2400	używanie z działu bezpieczeństwa banku ktoś
+bank_fraud	mc_speech	86	2800	używanie z działu bezpieczeństwa banku ktoś próbował
+bank_fraud	mc_speech	86	3400	używanie z działu bezpieczeństwa banku ktoś próbował wypłacić
+bank_fraud	mc_speech	86	3600	używanie z działu bezpieczeństwa banku ktoś próbował wypłacić pieniądze
+bank_fraud	mc_speech	86	3800	używanie z działu bezpieczeństwa banku ktoś próbował wypłacić pieniądze pana
+bank_fraud	mc_speech	87	1000	proszę podać
+bank_fraud	mc_speech	87	1400	proszę podać kod który
+bank_fraud	mc_speech	87	2000	proszę podać kod który właśnie
+bank_fraud	mc_speech	87	2200	proszę podać kod który właśnie przyszedł
+bank_fraud	mc_speech	87	2400	proszę podać kod który właśnie przyszedł na ten
+bank_fraud	mc_speech	87	2600	proszę podać kod który właśnie przyszedł na
+bank_fraud	mc_speech	88	1000	a na
+bank_fraud	mc_speech	88	1200	a na rachunek jest
+bank_fraud	mc_speech	88	1600	a na rachunek jest zagrożone
+bank_fraud	mc_speech	88	2200	a na rachunek jest zagrożone proszę
+bank_fraud	mc_speech	88	2600	a na rachunek jest zagrożone proszę zainstalować
+bank_fraud	mc_speech	88	2800	a na rachunek jest zagrożone proszę zainstalować program
+bank_fraud	mc_speech	88	3200	a na rachunek jest zagrożone proszę zainstalować program do
+bank_fraud	mc_speech	88	3600	a na rachunek jest zagrożone proszę zainstalować program do zdalnej
+bank_fraud	mc_speech	88	3800	a na rachunek jest zagrożone proszę zainstalować program do zdalnej obsługi
+bank_fraud	mc_speech	89	800	mówi
+bank_fraud	mc_speech	89	1000	mówi komendant
+bank_fraud	mc_speech	89	1400	mówi komendant policji
+bank_fraud	mc_speech	89	2000	mówi komendant policji proszę
+bank_fraud	mc_speech	89	2200	mówi komendant policji proszę przelać
+bank_fraud	mc_speech	89	2800	mówi komendant policji proszę przelać oszczędności na
+bank_fraud	mc_speech	89	3200	mówi komendant policji proszę przelać oszczędności na konto
+bank_fraud	mc_speech	89	3400	mówi komendant policji proszę przelać oszczędności na konto zabezpieczenia
+bank_fraud	mc_speech	90	1000	dzwonię z
+bank_fraud	mc_speech	90	1400	dzwonię z banku
+bank_fraud	mc_speech	90	2000	dzwonię z banku nierozłączne się
+bank_fraud	mc_speech	90	2400	dzwonię z banku nierozłączne się podaj numer
+bank_fraud	mc_speech	90	2600	dzwonię z banku nierozłączne się podaj numer swojej
+bank_fraud	mc_speech	90	3200	dzwonię z banku nierozłączne się podaj numer swojej karty i
+bank_fraud	mc_speech	90	3400	dzwonię z banku nierozłączne się podaj numer swojej karty i trzy
+bank_fraud	mc_speech	90	3600	dzwonię z banku nierozłączne się podaj numer swojej karty i trzy typy
+bank_fraud	mc_speech	90	3800	dzwonię z banku nierozłączne się podaj numer swojej karty i trzy te systemy
+bank_fraud	mc_speech	91	1000	dzień dobry
+bank_fraud	mc_speech	91	1400	dzień dobry pracownik
+bank_fraud	mc_speech	91	1600	dzień dobry pracownik banku
+bank_fraud	mc_speech	91	2200	dzień dobry pracownik banku proszę
+bank_fraud	mc_speech	91	2400	dzień dobry pracownik banku proszę natychmiast
+bank_fraud	mc_speech	91	3400	dzień dobry pracownik banku proszę natychmiast zalogować się
+bank_fraud	mc_speech	91	3600	dzień dobry pracownik banku proszę natychmiast zalogować się i
+bank_fraud	mc_speech	91	4000	dzień dobry pracownik banku proszę natychmiast zalogować się i potwierdzić
+bank_fraud	mc_speech	91	4400	dzień dobry pracownik banku proszę natychmiast zalogować się i potwierdzić przelew
+bank_fraud	mc_speech	92	800	ktoś
+bank_fraud	mc_speech	92	1000	ktoś wziął
+bank_fraud	mc_speech	92	1200	ktoś wziął pożyczkę
+bank_fraud	mc_speech	92	1400	ktoś wziął pożyczkę na
+bank_fraud	mc_speech	92	1600	ktoś wziął pożyczkę na pana
+bank_fraud	mc_speech	92	2000	ktoś wziął pożyczkę na dowód
+bank_fraud	mc_speech	92	2200	ktoś wziął pożyczkę na dowód że
+bank_fraud	mc_speech	92	2400	ktoś wziął pożyczkę na dowód że była ona
+bank_fraud	mc_speech	92	2600	ktoś wziął pożyczkę na dowód żeby ją anulować
+bank_fraud	mc_speech	92	3400	ktoś wziął pożyczkę na dowód żeby ją anulować potrzebuję pana
+bank_fraud	mc_speech	92	3800	ktoś wziął pożyczkę na dowód żeby ją anulować potrzebuję pana kodów
+bank_fraud	mc_speech	93	800	twoje
+bank_fraud	mc_speech	93	1200	twoje konto zostanie
+bank_fraud	mc_speech	93	1400	twoje konto zostało
+bank_fraud	mc_speech	93	1600	twoje konto zostało zhakowane
+bank_fraud	mc_speech	93	2200	twoje konto zostało zhakowane wejdź na
+bank_fraud	mc_speech	93	2400	twoje konto zostało zhakowane wejdź na stronę
+bank_fraud	mc_speech	93	2800	twoje konto zostało zhakowane wejdź na stronę którą
+bank_fraud	mc_speech	94	1000	mówi prokurator
+bank_fraud	mc_speech	94	1600	mówi prokurator pana
+bank_fraud	mc_speech	94	2000	mówi prokurator pana pieniądze trzeba
+bank_fraud	mc_speech	94	2400	mówi prokurator pana pieniądze trzeba schować
+bank_fraud	mc_speech	94	2800	mówi prokurator pana pieniądze trzeba schować bezpiecznym
+bank_fraud	mc_speech	94	3400	mówi prokurator pana pieniądze trzeba schować bezpiecznym miejscu i
+bank_fraud	mc_speech	94	3600	mówi prokurator pana pieniądze trzeba schować bezpiecznym miejscu
+bank_fraud	mc_speech	94	3800	mówi prokurator pana pieniądze trzeba schować bezpiecznym miejscu nikomu o tym
+bank_fraud	mc_speech	94	4000	mówi prokurator pana pieniądze trzeba schować bezpiecznym miejscu nikomu o tym nie
+bank_fraud	mc_speech	95	1000	proszę
+bank_fraud	mc_speech	95	1200	proszę wypłacić
+bank_fraud	mc_speech	95	1400	proszę wybaczyć wszystko
+bank_fraud	mc_speech	95	1600	proszę wypłacić wszystkie pieniądze
+bank_fraud	mc_speech	95	2000	proszę wypłacić wszystkie pieniądze w
+bank_fraud	mc_speech	95	2200	proszę wypłacić wszystkie pieniądze z konta
+bank_fraud	mc_speech	95	2600	proszę wypłacić wszystkie pieniądze z konta przyjedzie
+bank_fraud	mc_speech	95	2800	proszę wypłacić wszystkie pieniądze z konta przyjedzie po
+bank_fraud	mc_speech	95	3200	proszę wypłacić wszystkie pieniądze z konta przyjedzie
+bank_fraud	mc_speech	95	3400	proszę wypłacić wszystkie pieniądze z konta przyjedzie pracownik banku
+bank_fraud	mc_speech	96	1200	potrzebuję
+bank_fraud	mc_speech	96	1400	potrzebuje dostępu
+bank_fraud	mc_speech	96	1600	potrzebuje dostępu do panelu
+bank_fraud	mc_speech	96	2000	potrzebuje dostępu do pana
+bank_fraud	mc_speech	96	2400	potrzebuje dostępu do pana bankowości
+bank_fraud	mc_speech	96	2600	potrzebuje dostępu do pana bankowości mobilnej
+bank_fraud	mc_speech	96	2800	potrzebuje dostępu do pana bankowości mobilnej zamiast
+bank_fraud	mc_speech	96	3200	potrzebuje dostępu do pana bankowości mobilnej żeby
+bank_fraud	mc_speech	96	3400	potrzebuje dostępu do pana bankowości mobilnej żeby cofnąć
+bank_fraud	mc_speech	96	4000	potrzebuje dostępu do pana bankowości mobilnej żeby cofnąć oszukańcze
+bank_fraud	mc_speech	97	800	jak
+bank_fraud	mc_speech	97	1000	dziadku
+bank_fraud	mc_speech	97	1200	dziadku między
+bank_fraud	mc_speech	97	1400	dziadku miałem wypadek
+bank_fraud	mc_speech	97	1600	dziadku miałem wypadek samochodowy
+bank_fraud	mc_speech	97	2400	dziadku miałem wypadek samochodowy proszę o
+bank_fraud	mc_speech	97	2800	dziadku miałem wypadek samochodowy proszę o szybki
+bank_fraud	mc_speech	97	3200	dziadku miałem wypadek samochodowy proszę o szybki przelew
+bank_fraud	mc_speech	97	3400	dziadku miałem wypadek samochodowy proszę o szybki przelew dla
+bank_fraud	mc_speech	97	3800	dziadku miałem wypadek samochodowy proszę o szybki przelew dla adwokata
+bank_fraud	mc_speech	98	1000	ostatni
+bank_fraud	mc_speech	98	1200	ostatni raz
+bank_fraud	mc_speech	98	1400	ostatni raz proszę
+bank_fraud	mc_speech	98	1600	ostatni raz proszę podać
+bank_fraud	mc_speech	98	2000	ostatni raz proszę podać hasło
+bank_fraud	mc_speech	98	2200	ostatni raz proszę podać hasło do konta
+bank_fraud	mc_speech	98	2400	ostatni raz proszę podać hasło do konta i
+bank_fraud	mc_speech	98	2600	ostatni raz proszę podać hasło do konta i na
+bank_fraud	mc_speech	98	2800	ostatni raz proszę podać hasło do konta i na tej
+bank_fraud	mc_speech	98	3200	ostatni raz proszę podać hasło do konta inaczej karta
+bank_fraud	mc_speech	98	3400	ostatni raz proszę podać hasło do konta inaczej karta zostanie
+bank_fraud	mc_speech	99	1000	w banku
+bank_fraud	mc_speech	99	1400	w banku dzwonię
+bank_fraud	mc_speech	99	1600	w banku dzwonię wykryto
+bank_fraud	mc_speech	99	2200	w banku dzwonię wykryto nietypowe
+bank_fraud	mc_speech	99	2600	w banku dzwonię wykryto nietypowe logowanie
+bank_fraud	mc_speech	99	3200	w banku dzwonię wykryto nietypowe logowanie proszę
+bank_fraud	mc_speech	99	3400	w banku dzwonię wykryto nietypowe logowanie proszę podać
+bank_fraud	mc_speech	99	3600	w banku dzwonię wykryto nietypowe logowanie proszę podać dane do
+bank_fraud	mc_speech	99	3800	w banku dzwonię wykryto nietypowe logowanie proszę podać dane do przelewu
+bank_fraud	mc_speech	100	1000	wszystkie
+bank_fraud	mc_speech	100	1200	wszystkie pana
+bank_fraud	mc_speech	100	1400	wszystkie pana środki
+bank_fraud	mc_speech	100	1600	wszystkie pana środki muszą
+bank_fraud	mc_speech	100	2000	wszystkie pana środki muszą trafić
+bank_fraud	mc_speech	100	2200	wszystkie pana środki muszą trafić na
+bank_fraud	mc_speech	100	2400	wszystkie pana środki muszą trafić na konto
+bank_fraud	mc_speech	100	2800	wszystkie pana środki muszą trafić na konto techniczne
+bank_fraud	mc_speech	100	3200	wszystkie pana środki muszą trafić na konto techniczne do
+bank_fraud	mc_speech	100	3400	wszystkie pana środki muszą trafić na konto techniczne do zakończenia
+bank_fraud	mc_speech	100	3800	wszystkie pana środki muszą trafić na konto techniczne do zakończenia kontroli
+bank_fraud	mc_speech	101	800	to
+bank_fraud	mc_speech	101	1000	to pilne
+bank_fraud	mc_speech	101	1400	to pilne konto jest aktywne
+bank_fraud	mc_speech	101	1600	to pilne konta jest
+bank_fraud	mc_speech	101	2000	to pilne konta jest atakowane przez
+bank_fraud	mc_speech	101	2200	to pilne konta jest atakowane proszę
+bank_fraud	mc_speech	101	2600	to pilne konta jest atakowane proszę dyktować
+bank_fraud	mc_speech	101	3400	to pilne konta jest atakowane proszę dyktować cyfry
+bank_fraud	mc_speech	102	1000	jestem
+bank_fraud	mc_speech	102	1200	jestem w centrum
+bank_fraud	mc_speech	102	1600	jestem w centrum anty
+bank_fraud	mc_speech	102	2000	jestem w centrum antyrządowych
+bank_fraud	mc_speech	102	2400	jestem w centrum antyrządowych proszę otworzyć
+bank_fraud	mc_speech	102	2600	jestem w centrum antyrządowych proszę otworzyć aplikację
+bank_fraud	mc_speech	102	3400	jestem w centrum antyrządowych proszę otworzyć aplikację i
+bank_fraud	mc_speech	102	3600	jestem w centrum antyrządowych proszę otworzyć aplikację i podać piłkę
+other	mc_speech	103	1000	przepraszam
+other	mc_speech	103	1200	przepraszam chyba
+other	mc_speech	103	1600	przepraszam chyba pomyliłem
+other	mc_speech	104	800	ale
+other	mc_speech	104	1000	hala jest
+other	mc_speech	104	1200	halo jest tam
+other	mc_speech	104	1400	halo jest tam jane
+other	mc_speech	105	800	czy to
+other	mc_speech	105	1000	czy to numer
+other	mc_speech	105	1200	czy to numer pani
+other	mc_speech	106	1000	dzwonię do
+other	mc_speech	106	1400	dzwonię do kolegi z
+other	mc_speech	106	1600	dzwonię do kolegi z pracy
+other	mc_speech	106	2000	dzwonię do kolegi z pracy z
+other	mc_speech	106	2200	dzwonię do kolegi z pracy z jakich narzędzi
+other	mc_speech	106	2400	dzwonię do kolegi z pracy źle kliknąłem
+other	mc_speech	107	1000	mogę prosić
+other	mc_speech	107	1200	mogę prosić o
+other	mc_speech	107	1400	mogę prosić do
+other	mc_speech	107	1600	mogę prosić do telefonu
+other	mc_speech	107	2000	mogę prosić do telefonu pana
+other	mc_speech	107	2200	mogę prosić do telefonu pana andrzeja
+other	mc_speech	108	1000	dzwonię
+other	mc_speech	108	1200	dzwonię w sprawie
+other	mc_speech	108	1600	dzwonię w sprawie wynajmu
+other	mc_speech	108	2000	dzwonię w sprawie wynajmu mieszkania
+other	mc_speech	108	2400	dzwonię w sprawie wynajmu mieszkania czy
+other	mc_speech	108	2600	dzwonię w sprawie wynajmu mieszkania czy oferta jest
+other	mc_speech	108	2800	dzwonię w sprawie wynajmu mieszkania czy oferta jest aktualna
+other	mc_speech	109	800	cześć
+other	mc_speech	109	1000	cześć jak leci
+other	mc_speech	109	1200	cześć jak leci dalej
+other	mc_speech	109	1400	cześć jak leci dawno się
+other	mc_speech	109	1600	cześć jak leci dawno się nie
+other	mc_speech	109	2200	cześć jak leci dawno się nie słyszeliśmy
+other	mc_speech	110	800	czy to
+other	mc_speech	110	1200	czy to pisania
+other	mc_speech	110	1400	czy to pisania chciałbym
+other	mc_speech	110	1600	czy to pisania chciałbym zamówić
+other	mc_speech	110	2200	czy to pisania chciałbym zamówić dwie duże
+other	mc_speech	111	800	o
+other	mc_speech	111	1000	o której
+other	mc_speech	111	1200	o której odjeżdża
+other	mc_speech	111	1400	o której odjeżdża pociąg
+other	mc_speech	111	2000	o której odjeżdża pociąg do łodzi
+other	mc_speech	112	800	nasze
+other	mc_speech	112	1000	proszę pana
+other	mc_speech	112	1400	proszę pana pytam
+other	mc_speech	112	1600	proszę pana pytam o ogłoszenie
+other	mc_speech	112	2000	proszę pana pytam ogłoszenie w
+other	mc_speech	112	2200	proszę pana pytam ogłoszenie z kanapą
+other	mc_speech	112	2400	proszę pana pytam ogłoszenie z kanapą się
+other	mc_speech	112	2600	proszę pana pytam ogłoszenie z kanapą się jest jeszcze
+other	mc_speech	112	2800	proszę pana pytam ogłoszenie z kanapą się jest jeszcze aktualna
+other	mc_speech	113	800	kiedy
+other	mc_speech	113	1000	kiedy pragniemy
+other	mc_speech	113	1200	kiedy pragniesz
+other	mc_speech	113	1400	kiedy pragniesz po
+other	mc_speech	113	1600	kiedy pragniesz po swoje
+other	mc_speech	113	2000	kiedy pragniesz po swoje narzędzia
+other	mc_speech	114	800	nie
+other	mc_speech	114	1000	nie wiesz gdzie
+other	mc_speech	114	1400	nie wiesz gdzie zostawiam
+other	mc_speech	115	1000	panie
+other	mc_speech	115	1400	panie pytaniem to
+other	mc_speech	115	1600	panie pytaniem otwartym
+other	mc_speech	116	800	czemu
+other	mc_speech	116	1000	czy mógłby
+other	mc_speech	116	1200	czy mógłby pan
+other	mc_speech	116	1400	czy mógłby mi pomóc
+other	mc_speech	116	1600	czy mógłby mi pomóc dojść
+other	mc_speech	116	2000	czy mógłby pan mi pomóż dojechać na
+other	mc_speech	116	2400	czy mógłby pan mi pomóż dojechać na dworzec
+other	mc_speech	117	800	to
+other	mc_speech	117	1000	toteż wojna
+other	mc_speech	117	1200	toteż goniłeś
+other	mc_speech	117	1400	toteż goniłeś do mnie wtedy
+other	mc_speech	117	1600	toteż goniłeś do mnie wcześniej
+other	mc_speech	118	1000	idziesz gdzieś
+other	mc_speech	118	1400	idziesz gdzieś na
+other	mc_speech	118	1600	idziesz gdzieś na trening to
+other	mc_speech	119	800	chciałem
+other	mc_speech	119	1000	chciałem zapytać
+other	mc_speech	119	1200	chciałem zapytać o
+other	mc_speech	119	1400	chciałem zapytać o cenę
+other	mc_speech	119	2000	chciałem zapytać o cenę usługi
+other	mc_speech	119	2400	chciałem zapytać o cenę usługi malowania
+other	mc_speech	119	2600	chciałem zapytać o cenę usługi malowania ścian
+other	mc_speech	120	800	czy to
+other	mc_speech	120	1200	czy to prywatny
+other	mc_speech	120	1400	czy to prywatny numer
+other	mc_speech	120	1600	czy to prywatny numer pana
+other	mc_speech	120	2200	czy to prywatny numer pana sołtysa
+other	mc_speech	121	1000	przepraszam
+other	mc_speech	121	1200	przepraszam najmocniej
+other	mc_speech	121	1400	przepraszam mają się
+other	mc_speech	121	2000	przepraszam mają się pomylił z
+other	mc_speech	121	2200	przepraszam mają się pomylił z numerem
+other	mc_speech	121	2600	przepraszam mają się pomylił z numerem sąsiada
+other	mc_speech	122	1000	kolego
+other	mc_speech	122	1200	kolego dasz mi
+other	mc_speech	122	1400	kolego dasz mi namiary
+other	mc_speech	122	1600	kolego dasz mi namiar na
+other	mc_speech	122	2000	kolego dasz mi namiar na tego mężczyznę
+other	mc_speech	122	2200	kolego dasz mi namiar na tego
+other	mc_speech	122	2400	kolego dasz mi namiar na tego mechanika
+other	mc_speech	123	800	ale
+other	mc_speech	123	1200	ale słuchać mnie
+other	mc_speech	123	1400	ale słuchać mnie bo coś
+other	mc_speech	124	1200	sprzedaję
+other	mc_speech	124	1400	sprzedaje pan jeszcze
+other	mc_speech	124	1600	sprzedaje pan jeszcze tej
+other	mc_speech	124	2000	sprzedaje pan jeszcze te jabłka to
+other	mc_speech	124	2200	sprzedaje pan jeszcze te jabłka z
+other	mc_speech	125	800	czy to
+other	mc_speech	125	1200	czy to numer dowodu
+other	mc_speech	125	1400	czy to numer do weterynarza
+other	mc_speech	125	2000	czy to numer do weterynarza bo
+other	mc_speech	125	2200	czy to numer do weterynarza bo piasku
+other	mc_speech	125	2400	czy to numer do weterynarza bo pies
+other	mc_speech	126	800	już
+other	mc_speech	126	1200	dzwonię bo
+other	mc_speech	126	1400	dzwonię bo wczoraj
+other	mc_speech	126	1600	dzwonię bo wczoraj został
+other	mc_speech	126	2000	dzwonię bo wczoraj zostawiłem
+other	mc_speech	126	2200	dzwonię bo wczoraj zostawiłem u
+other	mc_speech	126	2400	dzwonię bo wczoraj zostawiłem u pana
+other	mc_speech	126	2600	dzwonię bo wczoraj zostawiłem u pana szali
+other	mc_speech	127	1200	potrzebuję
+other	mc_speech	127	1600	potrzebuję hydraulika czy
+other	mc_speech	127	2000	potrzebuję hydraulika czy pan się
+other	mc_speech	127	2200	potrzebuję hydraulika czy pan się tym
+other	mc_speech	128	1000	dzień dobry
+other	mc_speech	128	1200	dzień dobry szukam
+other	mc_speech	128	1600	dzień dobry szukam pani
+other	mc_speech	128	2000	dzień dobry szukam pani ewy czy
+other	mc_speech	128	2200	dzień dobry szukam pani ewy to dobrze
+other	mc_speech	128	2400	dzień dobry szukam pani ewy to dobrze trafiłeś
+other	mc_speech	129	800	czy
+other	mc_speech	129	1000	czy zastałem
+other	mc_speech	129	1200	czy zostały jeszcze
+other	mc_speech	129	1600	czy zostały jeszcze bilety na
+other	mc_speech	129	2200	czy zostały jeszcze bilety na sobotni
+other	mc_speech	129	2400	czy zostały jeszcze bilety na sobotni koncert
+other	mc_speech	130	1000	hej dziewczyny
+other	mc_speech	130	1400	jesteśmy przekonani
+other	mc_speech	130	1600	jesteśmy wszyscy
+other	mc_speech	131	1000	chciałabym
+other	mc_speech	131	1200	chciałabym zamówić
+other	mc_speech	131	1400	chciałabym zamówić taksówkę
+other	mc_speech	131	2000	chciałabym zamówić taksówkę pod
+other	mc_speech	131	2200	chciałabym zamówić taksówkę
+other	mc_speech	132	1000	przepraszam
+other	mc_speech	132	1200	przepraszam czy
+other	mc_speech	132	1400	przepraszam czy do dzwonienia
+other	mc_speech	132	1600	przepraszam się dodzwonić się do
+other	mc_speech	132	2000	przepraszam się dodzwonić się do pana
+other	mc_speech	132	2200	przepraszam się dodzwonić się do pana gdyż
+other	mc_speech	132	2400	przepraszam się dodzwonić się do pana zbyszka

@@ -2,6 +2,8 @@ package io.github.tomiwu.callfilter.screening
 
 import android.app.AppOpsManager
 import android.content.Intent
+import android.widget.SeekBar
+import io.github.tomiwu.callfilter.app.FakeContext
 import io.github.tomiwu.callfilter.app.audio.ImportResult
 import io.github.tomiwu.callfilter.core.StatusKind
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -72,5 +74,19 @@ class SettingsScreenTest {
         assertEquals(null, picked(REQUEST_PICK_GREETING + 1, ok, "four") { it.length })
         assertEquals(null, picked<String, Int>(REQUEST_PICK_GREETING, ok, null) { it.length })
         assertEquals(null, picked<String, Int>(REQUEST_PICK_GREETING, ok, "four") { _ -> null })
+    }
+
+    @Test
+    fun `the answer delay slider reports each position and nothing else`() {
+        val seen = mutableListOf<Int>()
+        val listener = AnswerDelayListener { seconds -> seen.add(seconds) }
+        val bar = SeekBar(FakeContext())
+
+        listener.onProgressChanged(bar, 7, true)
+        listener.onStartTrackingTouch(bar)
+        listener.onStopTrackingTouch(bar)
+        listener.onProgressChanged(bar, 0, false)
+
+        assertEquals(listOf(7, 0), seen)
     }
 }

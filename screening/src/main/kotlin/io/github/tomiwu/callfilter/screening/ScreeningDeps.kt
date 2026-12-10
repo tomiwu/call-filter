@@ -6,6 +6,7 @@ import io.github.tomiwu.callfilter.core.CallControlPort
 import io.github.tomiwu.callfilter.core.CallDecision
 import io.github.tomiwu.callfilter.core.CallFilterError
 import io.github.tomiwu.callfilter.core.ContactsPort
+import io.github.tomiwu.callfilter.core.ElapsedClockPort
 import io.github.tomiwu.callfilter.core.PhoneNumber
 
 /** Edge: what the coordinator needs from the device. A fake takes its place in a unit test. */
@@ -16,6 +17,14 @@ internal interface ScreeningDeps {
     val notes: NoteSaver
 
     fun filterEnabled(): Boolean
+
+    /** How long an unknown call rings before the filter answers it, in milliseconds. 0 answers at once. */
+    fun answerDelayMs(): Long
+
+    /** The clock and the sleep of the ring delay. A fake moves its own time, so a test does not wait. */
+    val clock: ElapsedClockPort
+
+    fun sleep(ms: Long)
 
     /** A new greeting player. The coordinator asks it whether a greeting exists before it takes a call. */
     fun newGreeting(): CancellableGreeting

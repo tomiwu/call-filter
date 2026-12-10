@@ -9,6 +9,7 @@ import io.github.tomiwu.callfilter.core.CallControlPort
 import io.github.tomiwu.callfilter.core.CallDecision
 import io.github.tomiwu.callfilter.core.CallFilterError
 import io.github.tomiwu.callfilter.core.ContactsPort
+import io.github.tomiwu.callfilter.core.ElapsedClockPort
 import io.github.tomiwu.callfilter.core.PhoneNumber
 import io.github.tomiwu.callfilter.core.StoredNote
 import java.util.concurrent.AbstractExecutorService
@@ -155,12 +156,28 @@ internal class FakeDeps(
     private val greetingCheck: Either<CallFilterError, Unit> = Unit.right(),
     var result: () -> Either<CallFilterError, CallDecision> = { CallDecision.Ring.right() },
     private val saveFails: Boolean = false,
+    private val delayMs: Long = 0,
 ) : ScreeningDeps {
     private val numbers = contactNumbers.map { PhoneNumber(it) }.toSet()
     val sessions = mutableListOf<FakeSession>()
     val controls = mutableListOf<FakeControl>()
     val routes = mutableListOf<Int>()
     val saved = mutableListOf<StoredNote>()
+
+    /** The fake time: it moves only when the engine sleeps. [onSleep] runs after each sleep with the new time. */
+    var nowMs = 0L
+    var onSleep: (Long) -> Unit = {}
+    val sleeps = mutableListOf<Long>()
+
+    override val clock: ElapsedClockPort = ElapsedClockPort { nowMs }
+
+    override fun answerDelayMs(): Long = delayMs
+
+    override fun sleep(ms: Long) {
+        sleeps.add(ms)
+        nowMs += ms
+        onSleep(nowMs)
+    }
 
     override val notes: NoteSaver =
         NoteSaver { stored ->

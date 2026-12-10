@@ -46,7 +46,7 @@ internal class FakePreferences : SharedPreferences {
     override fun getInt(
         key: String,
         defValue: Int,
-    ): Int = defValue
+    ): Int = values[key] as Int? ?: defValue
 
     override fun getLong(
         key: String,
@@ -94,7 +94,7 @@ private class FakeEditor(
     override fun putInt(
         key: String,
         value: Int,
-    ): SharedPreferences.Editor = this
+    ): SharedPreferences.Editor = also { pending[key] = value }
 
     override fun putLong(
         key: String,

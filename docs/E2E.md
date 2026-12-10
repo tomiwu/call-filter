@@ -14,6 +14,7 @@ The harness simulates calls on an Android emulator and checks what the `:phone` 
 - Telecom actions: hang-up for a drop, the call stays up for a pass.
 - Dial pad: the `DIAL` intent opens the dial pad with the number, the call button places a call, and the in-call screen ends it. An outgoing call is never screened.
 - In-call screen: after a pass, the screen shows the number and a hang-up button.
+- Ring delay: an unknown caller rings first. The filter answers after the "Answer after" delay (scenario `answer_delay`). A caller that hangs up during the delay gives a missed call with no answer and no note (scenario `hangup_during_delay`).
 - Call list: the call list has the screening note of a dropped call, and the debug provider has the same row. A missed contact call has no note.
 
 ## What it does not test
@@ -100,9 +101,13 @@ The helper `scripts/e2e/ui.py` finds a view by the end of its resource id (`:id/
 | `dial_out` | `dial_out` | The harness clears the call log. `am start -a android.intent.action.DIAL -d tel:+48111000009`: the dial pad shows the number. Tap `dialpad_call_button`. `adb emu gsm list` shows an outbound call. Tap `call_end` on the in-call screen: the call is gone. The log has no `screening: started`, no `answer:` and no greeting. The provider row is `outgoing` with no note. | `outgoing-unscreened` |
 | `incall_pass` | `incall_pass` | Base `courier` (pass). The in-call screen shows the number. Tap `call_end`: the call ends. | `call-ended` |
 | `calllog_note` | `calllog_note` | The harness clears the call log. Base `sales_finance` (drop). The provider has exactly one row for the number: direction `dropped_by_filter`, note `Unknown caller: finance offer (dropped)`. The call list screen (`VIEW` of `vnd.android.cursor.dir/calls`) shows that text. | `note-listed` |
+| `answer_delay` | `answer_delay` | Sets the ring delay to 5 s. An unknown caller (`+48111000011`, with a greeting) calls. The log (`logcat -v epoch`, tag `CallFilter`) has the line `ring: decision Ring, answer after 5000 ms` and then `answer: requested`. The time between the two lines must be at least 4.8 s and at most 8 s: the filter does not answer before the delay. | `answered-after-delay` |
+| `hangup_during_delay` | `hangup_during_delay` | Sets the ring delay to 5 s. An unknown caller (`+48111000012`) calls and hangs up after 2 s. The harness waits 5 s more. The log has no `answer:`, no `screening: started` and no greeting. The provider has one row: direction `missed`, empty note. | `no-answer-no-note` |
 | `missed_contact` | `missed_contact` | The harness clears the call log. Base `contact_rings`. The caller hangs up and nobody answered. The provider has one row: direction `missed`, empty note. | `missed-no-note` |
 
-Failure results name the step that failed, for example `pad-no-number`, `no-call-button`, `no-outbound-call`, `no-end-button`, `call-not-ended`, `no-number-on-screen`, `no-log-row`, `rows=<n>`, `bad-log-row(<direction>	<note>)`, `note-not-on-screen`.
+The rows of `scenarios.tsv` run with a ring delay of 0 (the harness sets it before each call), so the filter answers at once as before. The harness sets the delay with the debug provider: `adb shell content call --uri content://io.github.tomiwu.callfilter.debug.calllog/entries --method answer_delay --arg 5`. The answer holds the stored value (`answer_delay_s=5`). The provider has no other write command, and a release build has no provider. The harness sets the delay back to 0 at the end.
+
+Failure results name the step that failed, for example `delay-not-set`, `no-ring-line`, `no-answer`, `answered-at-<seconds>s`, `answered`, `pad-no-number`, `no-call-button`, `no-outbound-call`, `no-end-button`, `call-not-ended`, `no-number-on-screen`, `no-log-row`, `rows=<n>`, `bad-log-row(<direction>	<note>)`, `note-not-on-screen`.
 
 The debug provider is `content://io.github.tomiwu.callfilter.debug.calllog/entries` (columns `direction`, `number`, `started_at`, `duration`, `note`). A release build has no such provider.
 
@@ -110,7 +115,7 @@ To add a row, add a line to a TSV file. A new kind of UI row needs one `kind_<na
 
 ### Status of the checks
 
-The script logic (UI rows, summary, exit codes, target refusal) has tests with a fake `adb` (`scripts/test_e2e_run.py`), and the parsing of dumps and provider rows has tests in `scripts/test_e2e_ui.py`. Both run in CI. The sandbox that wrote the UI rows had no emulator and no KVM, so the rows were **not yet run on a real emulator**. The first run on the Mac emulator must confirm the exact `adb emu gsm list` text, the `content delete` of the call log, and the resource ids on the screens. Write the result here.
+The script logic (UI rows, summary, exit codes, target refusal) has tests with a fake `adb` (`scripts/test_e2e_run.py`), and the parsing of dumps and provider rows has tests in `scripts/test_e2e_ui.py`. Both run in CI. The sandbox that wrote the UI rows had no emulator and no KVM, so the rows were **not yet run on a real emulator**. The first run on the Mac emulator must confirm the exact `adb emu gsm list` text, the `content delete` of the call log, and the resource ids on the screens. Write the result here. The rows `answer_delay` and `hangup_during_delay` (issue #53) were also written in a sandbox with no emulator: the fake-`adb` tests cover their logic, but the real log timing and the text of `content call` were **not yet run on a real emulator**.
 
 ## Real microphone path on a Mac (BlackHole)
 

@@ -146,3 +146,42 @@ class CommandLineTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+LOG = (
+    "1700000000.100  100  100 I CallFilter: ring: decision Ring, answer after 5000 ms\n"
+    "1700000002.500  100  100 I CallFilter: call-state: ACTIVE\n"
+    "1700000005.150  100  100 I CallFilter: answer: requested, state RINGING\n"
+    "1700000009.000  100  100 I CallFilter: answer: requested, state RINGING\n"
+)
+
+
+class GapTest(unittest.TestCase):
+    def test_gap_is_the_time_between_the_first_lines_of_two_texts(self) -> None:
+        self.assertAlmostEqual(ui.gap_seconds(LOG, "decision Ring, answer after", "answer: requested"), 5.05, places=2)
+
+    def test_gap_is_none_when_a_line_is_missing(self) -> None:
+        self.assertIsNone(ui.gap_seconds(LOG, "decision Ring", "hang-up:"))
+        self.assertIsNone(ui.gap_seconds(LOG, "nothing", "answer: requested"))
+        self.assertIsNone(ui.gap_seconds("", "a", "b"))
+
+    def test_lines_of_other_tags_are_ignored(self) -> None:
+        other = "1700000001.000  1  1 I Other: answer: requested\n" + LOG
+        self.assertAlmostEqual(ui.gap_seconds(other, "decision Ring", "answer: requested"), 5.05, places=2)
+
+    def test_the_command_prints_the_gap_and_exits_non_zero_without_it(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "log.txt"
+            path.write_text(LOG)
+            ok = subprocess.run(
+                [sys.executable, "-I", str(SCRIPT), "gap", str(path), "answer after", "answer: requested"],
+                capture_output=True,
+                text=True,
+            )
+            missing = subprocess.run(
+                [sys.executable, "-I", str(SCRIPT), "gap", str(path), "answer after", "nothing"],
+                capture_output=True,
+                text=True,
+            )
+        self.assertEqual((ok.returncode, ok.stdout), (0, "5.05\n"))
+        self.assertEqual((missing.returncode, missing.stdout), (1, ""))

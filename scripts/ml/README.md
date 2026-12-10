@@ -2,7 +2,7 @@
 
 This folder makes the text data for the 7 caller categories of ADR 0008.
 All text is invented (ADR 0003). It holds no real caller, number, or call audio.
-Python 3. `gen_lines.py`, `report.py`, `phone_line.py` and the tests use the standard library only.
+Python 3. `gen_lines.py`, `report.py`, `phone_line.py`, the classifier scripts (`clf_*.py`, `train.py`, `export.py`, `evaluate.py`) and the tests use the standard library only.
 `synth.py` and `transcribe.py` also need `piper-tts` and `vosk` (see "Speech and Vosk" below).
 The scripts are not part of the app.
 
@@ -25,6 +25,13 @@ All code and all documents are English.
 | `requirements-speech.txt` | Pinned `vosk` and `piper-tts`. |
 | `data/` | Stored text results: `vosk_<set>.tsv` and `vosk_<set>.partials.tsv`. No audio. |
 | `report.md` | The Vosk word error rate per voice and per category, with the method and its limits. |
+| `clf_model.py` | Tier A features (word 1-2-grams, character 3-5-grams, hash 2^18), the model file format and the reference `predict`. The Kotlin reader follows it. |
+| `clf_data.py` | Loads the sets (Vosk text and clean text) and maps a category to its action. |
+| `train.py` | Tf-idf and multinomial logistic regression (SGD, L2). Train data: `train` Vosk text (weight 1) plus the clean `train` lines (weight 0.3). |
+| `export.py` | Trains and writes `model/callerclf.bin` and `model/golden.tsv`. |
+| `evaluate.py` | Measures `model/callerclf.bin` on `holdout` and `hand` and writes `model/report.md`. Exit code 1 if the gate on `hand` fails. |
+| `model/` | `callerclf.bin` (the model, about 220 kB), `golden.tsv` (200 lines for the Kotlin parity test), `report.md` (accuracy, coverage by threshold). |
+| `test_clf.py` | Tests of the classifier scripts and of the files in `model/`. |
 
 Categories: `courier`, `known_person`, `clinic_or_office`, `marketing`, `finance`, `bank_fraud`, `other`.
 
@@ -130,3 +137,21 @@ python3 -m unittest discover --start-directory scripts/ml --pattern "test_*.py"
 `scripts/ci/test.sh` runs these tests in the CI `test` job.
 The tests also check the voice lists, the phone-line parameters and commands (and a real ffmpeg run when ffmpeg exists), the word error count, the 200 ms partials (with a fake recognizer), the report, and the stored TSV files in `data/`.
 The tests of the generator check: all 7 categories, the same output for the same seed, no template id in both sets, no line equal to a line in `hand.tsv`, and the text format.
+
+## Caller classifier (Tier A, ADR 0008)
+
+```bash
+python3 scripts/ml/export.py      # trains (about 1 minute, no extra package) and writes model/callerclf.bin and model/golden.tsv
+python3 scripts/ml/evaluate.py    # prints and writes model/report.md; exit code 1 if the gate on `hand` fails
+```
+
+The same data gives the same bytes (fixed seeds). The feature rules and the file layout are in the docstring of `clf_model.py`.
+`model/report.md` is the classifier report. `report.md` in this folder is the Vosk report of #61.
+
+`golden.tsv` has no header. Each line: the expected class, the 7 probabilities (order of the classes in the model file, 6 decimals), the text.
+The Kotlin parity test must give the same class and the same probabilities within 1e-4. The file holds 130 `holdout` lines,
+60 `hand` lines and 10 edge texts (empty, only spaces, digits, capital letters, repeated words, a long line).
+
+The gate of `evaluate.py` (on `hand`, Vosk text): wrong-drop rate at most 3 % with the drop rule of ADR 0008
+(p >= 0.85 and margin >= 0.20), and action accuracy (action of the top class) at least 85 %.
+The policy action accuracy (with the p limits, an unsure line becomes `ask`) is also in the report. It is lower.

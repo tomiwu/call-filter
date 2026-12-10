@@ -49,4 +49,26 @@ class MuteWatchTest {
         assertEquals(1, inner.muteCalls)
         assertEquals(1, inner.releaseCalls)
     }
+
+    @Test
+    fun `a release to the owner clears the mute memory`() {
+        val muted = AtomicBoolean(false)
+        val control = MuteWatchingControl(FakeControl(), muted)
+
+        control.muteUplink()
+        control.releaseToOwner()
+
+        assertFalse(muted.get())
+    }
+
+    @Test
+    fun `a hand over to the owner clears the mute memory`() {
+        val muted = AtomicBoolean(false)
+        val control = MuteWatchingControl(FakeControl(), muted)
+
+        control.muteUplink()
+        control.handOverToOwner()
+
+        assertFalse(muted.get())
+    }
 }

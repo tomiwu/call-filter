@@ -14,6 +14,7 @@ import io.github.tomiwu.callfilter.app.audio.captureStateText
 import io.github.tomiwu.callfilter.app.audio.startedMicrophone
 import io.github.tomiwu.callfilter.app.contacts.DeviceContactsPort
 import io.github.tomiwu.callfilter.app.logStep
+import io.github.tomiwu.callfilter.app.logWarn
 import io.github.tomiwu.callfilter.app.settings.ScreeningSettings
 import io.github.tomiwu.callfilter.app.settings.TelegramDeviceSettings
 import io.github.tomiwu.callfilter.app.telegram.TelegramBotNotifier
@@ -31,6 +32,7 @@ import io.github.tomiwu.callfilter.core.TelegramNotifierPort
 import io.github.tomiwu.callfilter.core.answerDelayMillis
 import io.github.tomiwu.callfilter.core.screenIncomingCall
 import io.github.tomiwu.callfilter.core.selectTelegramNotifier
+import java.util.concurrent.atomic.AtomicBoolean
 
 /** Edge: the device wiring of the engine. It only builds objects: it has no branch of its own. */
 internal class DeviceScreeningDeps(
@@ -79,9 +81,11 @@ internal class DeviceScreeningSession(
     private val config: ScreeningConfig,
     private val greeting: CancellableGreeting,
 ) : ScreeningSession {
+    private val uplinkMuted = AtomicBoolean(false)
     private val microphone =
         SharedMicrophone(::startedMicrophone) { device, window ->
             logStep("mic-pump", "${window.text()} silenced=${device.silenced()} ${captureStateText(context)}")
+            captureSilentAfterMute(window, uplinkMuted.get()).onSome { warning -> logWarn("mic-pump", warning) }
         }
     private val timing = MicPostAnswerTiming(context, microphone) { RemoteSpeechPattern.Other }
 
@@ -90,7 +94,12 @@ internal class DeviceScreeningSession(
         contacts: ContactsPort,
         control: CallControlPort,
     ): Either<CallFilterError, CallDecision> =
-        screenIncomingCall(number, contacts, DEFAULT_REQUIRED_SILENCE_MS, ports(control))
+        screenIncomingCall(
+            number,
+            contacts,
+            DEFAULT_REQUIRED_SILENCE_MS,
+            ports(MuteWatchingControl(control, uplinkMuted)),
+        )
 
     private fun ports(control: CallControlPort) =
         ScreeningPorts(

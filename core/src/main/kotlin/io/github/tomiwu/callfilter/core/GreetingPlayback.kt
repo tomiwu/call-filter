@@ -37,6 +37,8 @@ fun greetingAssetSizeOk(byteCount: Long): Either<CallFilterError, Unit> =
 /**
  * The greeting reaches the caller only through the speaker and the microphone. So the speaker route is
  * confirmed again right before the greeting starts, and the route is logged at the start and at the end.
+ * The uplink is muted as soon as the greeting ends, also when it failed. A live microphone next to the
+ * loudspeaker would send the caller his own voice back. The listen starts only after the mute.
  */
 fun playGreetingOnSpeaker(
     control: CallControlPort,
@@ -56,4 +58,5 @@ private fun routeAndPlay(
         .also { it.routeToSpeaker() }
         .also { it.noteRoute("greeting-start") }
         .let { playGreeting(player) }
+        .also { control.muteUplink() }
         .also { control.noteRoute("greeting-end") }

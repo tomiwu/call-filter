@@ -76,6 +76,10 @@ class InCallIncomingTest {
 
         override fun handOverToOwner() = Unit
 
+        override fun muteUplink() = Unit
+
+        override fun releaseToOwner() = Unit
+
         override fun callLive() = true
 
         override fun callConnected() = true

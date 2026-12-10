@@ -121,16 +121,105 @@ class TelecomCallControlTest {
     }
 
     @Test
-    fun `hand over unmutes the microphone and keeps the call`() {
-        control().handOverToOwner()
+    fun `hand over puts the route back, unmutes the microphone and keeps the call`() {
+        val control = control(true, true, true)
+        route.set(CallAudioState.ROUTE_EARPIECE)
+        control.routeToSpeaker()
+        route.set(CallAudioState.ROUTE_SPEAKER)
+        telecom.events.clear()
 
-        assertEquals(listOf("muted=false"), telecom.events)
+        control.handOverToOwner()
+
+        assertEquals(listOf("route=${CallAudioState.ROUTE_EARPIECE}", "muted=false"), telecom.events)
         assertEquals(0, call.disconnected)
     }
 
     @Test
+    fun `mute uplink mutes the call and changes nothing else`() {
+        control().muteUplink()
+
+        assertEquals(listOf("muted=true"), telecom.events)
+        assertEquals(3, volume.level)
+        assertEquals(0, call.disconnected)
+    }
+
+    @Test
+    fun `release to owner restores the route and the volume, then unmutes`() {
+        val control = control(true, true, true)
+        route.set(CallAudioState.ROUTE_WIRED_HEADSET)
+        control.routeToSpeaker()
+        route.set(CallAudioState.ROUTE_SPEAKER)
+        control.muteUplink()
+        telecom.events.clear()
+
+        control.releaseToOwner()
+
+        assertEquals(listOf("route=${CallAudioState.ROUTE_WIRED_HEADSET}", "muted=false"), telecom.events)
+        assertEquals(3, volume.level)
+        assertEquals(0, call.disconnected)
+    }
+
+    @Test
+    fun `release to owner uses the earpiece when no route was known before the screening`() {
+        val control = control(true, true, true)
+        control.routeToSpeaker()
+        telecom.events.clear()
+
+        control.releaseToOwner()
+
+        assertEquals(listOf("route=${CallAudioState.ROUTE_EARPIECE}", "muted=false"), telecom.events)
+    }
+
+    @Test
+    fun `release to owner without a speaker route still unmutes and uses the earpiece`() {
+        control(true).releaseToOwner()
+
+        assertEquals(listOf("route=${CallAudioState.ROUTE_EARPIECE}", "muted=false"), telecom.events)
+    }
+
+    @Test
+    fun `release to owner puts the route back only when the speaker was not the route before`() {
+        val control = control(true, true, true)
+        route.set(CallAudioState.ROUTE_SPEAKER)
+        control.routeToSpeaker()
+        telecom.events.clear()
+
+        control.releaseToOwner()
+
+        assertEquals(listOf("route=${CallAudioState.ROUTE_EARPIECE}", "muted=false"), telecom.events)
+    }
+
+    @Test
+    fun `release to owner restores the call volume of before the screening`() {
+        val control = control(true, true, true)
+        control.routeToSpeaker()
+        assertEquals(10, volume.level)
+
+        control.releaseToOwner()
+
+        assertEquals(3, volume.level)
+    }
+
+    @Test
+    fun `release to owner unmutes also when the route is not confirmed`() {
+        val control = control(false)
+
+        control.releaseToOwner()
+
+        assertEquals("muted=false", telecom.events.last())
+    }
+
+    @Test
+    fun `hang up mutes the uplink before it disconnects`() {
+        control().hangUp()
+
+        assertEquals(listOf("muted=true"), telecom.events)
+        assertEquals(1, call.disconnected)
+    }
+
+    @Test
     fun `the control reports a hand over only after one`() {
-        val control = control()
+        val control = control(true)
         assertEquals(false, control.handedOver)
 
         control.handOverToOwner()

@@ -7,6 +7,7 @@ import android.telecom.CallAudioState
 import arrow.core.None
 import arrow.core.Option
 import arrow.core.Some
+import arrow.core.getOrElse
 import io.github.tomiwu.callfilter.app.logStep
 import io.github.tomiwu.callfilter.app.logWarn
 import io.github.tomiwu.callfilter.core.CallControlPort
@@ -121,53 +122,102 @@ private class VolumeSaver(
 }
 
 /**
- * Edge: answers, routes and ends one call through Telecom.
- * A third-party app cannot put audio into the cellular uplink. The greeting plays on the speaker
- * and the microphone picks it up. So the call must use the speaker route at full call volume.
+ * Keeps the audio route of the first speaker request. The owner gets this route back after a pass.
+ * No route known before, or the speaker itself, gives the earpiece: the speaker must not stay on.
  */
-internal class TelecomCallControl(
-    private val call: ScreenedCall,
-    private val telecom: TelecomActions,
+private class RouteSaver(
     private val route: RouteTracker,
-    private val volume: CallVolume,
-    private val waiter: Waiter,
+) {
+    private var before: Option<Int> = None
+
+    fun remember() {
+        before = if (before.isSome()) before else Some(route.current())
+    }
+
+    fun target(): Int =
+        before
+            .filter { saved -> saved in RESTORABLE_ROUTES }
+            .getOrElse { CallAudioState.ROUTE_EARPIECE }
+            .also { before = None }
+
+    private companion object {
+        val RESTORABLE_ROUTES =
+            setOf(
+                CallAudioState.ROUTE_EARPIECE,
+                CallAudioState.ROUTE_BLUETOOTH,
+                CallAudioState.ROUTE_WIRED_HEADSET,
+            )
+    }
+}
+
+/** Edge: the answer and the state questions of one call. [TelecomCallControl] adds the audio. */
+internal abstract class CallLifecycle(
+    protected val call: ScreenedCall,
 ) : ScreenControl {
-    private val saved = VolumeSaver(volume)
-
-    @Volatile
-    override var handedOver: Boolean = false
-        private set
-
     override fun answerAudioOnly() {
         logStep("answer", "requested, state ${callStateName(call.state)}")
         call.answerAudioOnly()
     }
 
+    override fun callConnected(): Boolean = call.state == Call.STATE_ACTIVE
+
+    override fun callLive(): Boolean = !isEndedCallState(call.state)
+}
+
+/**
+ * Edge: routes, mutes and ends one call through Telecom.
+ * A third-party app cannot put audio into the cellular uplink. The greeting plays on the speaker
+ * and the microphone picks it up. So the call must use the speaker route at full call volume.
+ * After the greeting the uplink is muted ([muteUplink]): the live microphone next to the loudspeaker
+ * would send the caller his own voice back. The app capture keeps reading while the uplink is muted.
+ * A pass puts the route, the volume and the mute back ([releaseToOwner]).
+ */
+internal class TelecomCallControl(
+    call: ScreenedCall,
+    private val telecom: TelecomActions,
+    private val route: RouteTracker,
+    private val volume: CallVolume,
+    private val waiter: Waiter,
+) : CallLifecycle(call) {
+    private val saved = VolumeSaver(volume)
+    private val savedRoute = RouteSaver(route)
+
+    @Volatile
+    override var handedOver: Boolean = false
+        private set
+
     override fun routeToSpeaker() {
         val active = waiter.until(ACTIVE_WAIT_MS) { call.state == Call.STATE_ACTIVE }
         saved.raise()
-        val confirmed = tryUntil(ROUTE_TRIES, ::requestSpeaker)
+        savedRoute.remember()
+        val confirmed = tryUntil(ROUTE_TRIES) { requestSpeaker(telecom, route, waiter) }
         val detail =
             "active=$active confirmed=$confirmed route=${route.current()} " +
                 "volume=${volume.current()}/${volume.max()} mode=${volume.mode()}"
         if (confirmed) logStep("route-speaker", detail) else logWarn("route-speaker", "NOT confirmed, $detail")
     }
 
-    private fun requestSpeaker(): Boolean =
-        telecom.setAudioRoute(CallAudioState.ROUTE_SPEAKER).let {
-            waiter.until(ROUTE_WAIT_MS) { route.current() == CallAudioState.ROUTE_SPEAKER }
-        }
-
     override fun noteRoute(stage: String) {
         logStep("route", "$stage route=${route.current()} state=${callStateName(call.state)} mode=${volume.mode()}")
     }
 
-    override fun callConnected(): Boolean = call.state == Call.STATE_ACTIVE
+    override fun muteUplink() {
+        telecom.setMuted(true)
+        logStep("uplink", "muted")
+    }
 
-    override fun callLive(): Boolean = !isEndedCallState(call.state)
+    override fun releaseToOwner() {
+        val target = savedRoute.target()
+        telecom.setAudioRoute(target)
+        val confirmed = waiter.until(ROUTE_WAIT_MS) { route.current() == target }
+        saved.restore()
+        telecom.setMuted(false)
+        logStep("uplink", "released route=${audioRouteName(target)} confirmed=$confirmed")
+    }
 
     override fun hangUp() {
-        logStep("hang-up", "disconnect requested")
+        telecom.setMuted(true)
+        logStep("hang-up", "uplink muted, disconnect requested")
         call.disconnect()
     }
 
@@ -178,9 +228,9 @@ internal class TelecomCallControl(
     }
 
     override fun handOverToOwner() {
-        logWarn("hand-over", "microphone failed after the answer: unmute and keep the call for the owner")
+        logWarn("hand-over", "microphone failed after the answer: release the call to the owner")
         handedOver = true
-        telecom.setMuted(false)
+        releaseToOwner()
     }
 
     /** Puts the call volume and the microphone back after the call ends. */
@@ -192,10 +242,20 @@ internal class TelecomCallControl(
 
     private companion object {
         const val ACTIVE_WAIT_MS = 4_000L
-        const val ROUTE_WAIT_MS = 1_500L
         const val ROUTE_TRIES = 2
     }
 }
+
+private const val ROUTE_WAIT_MS = 1_500L
+
+private fun requestSpeaker(
+    telecom: TelecomActions,
+    route: RouteTracker,
+    waiter: Waiter,
+): Boolean =
+    telecom.setAudioRoute(CallAudioState.ROUTE_SPEAKER).let {
+        waiter.until(ROUTE_WAIT_MS) { route.current() == CallAudioState.ROUTE_SPEAKER }
+    }
 
 private val CALL_STATE_NAMES: Map<Int, String> =
     mapOf(

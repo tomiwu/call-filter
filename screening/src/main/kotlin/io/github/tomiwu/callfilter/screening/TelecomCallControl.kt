@@ -170,7 +170,8 @@ internal abstract class CallLifecycle(
  * and the microphone picks it up. So the call must use the speaker route at full call volume.
  * After the greeting the uplink is muted ([muteUplink]): the live microphone next to the loudspeaker
  * would send the caller his own voice back. The app capture keeps reading while the uplink is muted.
- * A pass puts the route, the volume and the mute back ([releaseToOwner]).
+ * A pass puts the route, the volume and the mute back ([releaseToOwner]). It asks for the route twice.
+ * It unmutes only when the route is not the speaker: a live uplink on the speaker is the echo state.
  */
 internal class TelecomCallControl(
     call: ScreenedCall,
@@ -190,7 +191,7 @@ internal class TelecomCallControl(
         val active = waiter.until(ACTIVE_WAIT_MS) { call.state == Call.STATE_ACTIVE }
         saved.raise()
         savedRoute.remember()
-        val confirmed = tryUntil(ROUTE_TRIES) { requestSpeaker(telecom, route, waiter) }
+        val confirmed = tryUntil(ROUTE_TRIES) { requestRoute(telecom, route, waiter, CallAudioState.ROUTE_SPEAKER) }
         val detail =
             "active=$active confirmed=$confirmed route=${route.current()} " +
                 "volume=${volume.current()}/${volume.max()} mode=${volume.mode()}"
@@ -208,11 +209,14 @@ internal class TelecomCallControl(
 
     override fun releaseToOwner() {
         val target = savedRoute.target()
-        telecom.setAudioRoute(target)
-        val confirmed = waiter.until(ROUTE_WAIT_MS) { route.current() == target }
+        val confirmed = tryUntil(ROUTE_TRIES) { requestRoute(telecom, route, waiter, target) }
         saved.restore()
-        telecom.setMuted(false)
-        logStep("uplink", "released route=${audioRouteName(target)} confirmed=$confirmed")
+        if (route.current() == CallAudioState.ROUTE_SPEAKER) {
+            logWarn("uplink", "release blocked route=SPEAKER")
+        } else {
+            telecom.setMuted(false)
+            logStep("uplink", "released route=${audioRouteName(target)} confirmed=$confirmed")
+        }
     }
 
     override fun hangUp() {
@@ -248,13 +252,15 @@ internal class TelecomCallControl(
 
 private const val ROUTE_WAIT_MS = 1_500L
 
-private fun requestSpeaker(
+/** Asks Telecom for [target] and waits for the confirmation. Gives true when the tracker shows [target]. */
+private fun requestRoute(
     telecom: TelecomActions,
     route: RouteTracker,
     waiter: Waiter,
+    target: Int,
 ): Boolean =
-    telecom.setAudioRoute(CallAudioState.ROUTE_SPEAKER).let {
-        waiter.until(ROUTE_WAIT_MS) { route.current() == CallAudioState.ROUTE_SPEAKER }
+    telecom.setAudioRoute(target).let {
+        waiter.until(ROUTE_WAIT_MS) { route.current() == target }
     }
 
 private val CALL_STATE_NAMES: Map<Int, String> =

@@ -27,7 +27,7 @@ MUTED = re.compile(r"isMuted:\s*(true|false)")
 ROUTE = re.compile(r"\broute:\s*([A-Z_]+)")
 CALL = re.compile(r"mCallState=(\d)")
 CALL_NAMES = {"0": "ended", "1": "ringing", "2": "active"}
-LISTEN_ENDS = ("uplink: released", "hang-up:", "abort:", "hand-over:", "screening: decision", "screening: stopped")
+LISTEN_ENDS = ("uplink: released", "uplink: release blocked", "hang-up:", "abort:", "hand-over:", "screening: decision", "screening: stopped")
 TRANSCRIPT = "stt: transcript:"
 UNKNOWN = "?"
 
@@ -213,6 +213,17 @@ def timeline_row(samples: list[Sample], window: Window, result: str, origin: flo
     return "\t".join(fields)
 
 
+def echo_after_decision(samples: list[Sample], log: str) -> str:
+    """The echo state of issue #113: an unmuted uplink on the speaker while the call is up, after the decision.
+    No grace time here: the state must never show, not even for one sample. Gives "" or the problem text."""
+    start = first_line_time(log, ("uplink: release", "screening: decision"))
+    origin = samples[0].time
+    for sample in samples:
+        if start is not None and sample.time >= start and (sample.call, sample.muted, sample.route) == ("active", "false", "SPEAKER"):
+            return f"unmuted on the speaker after the decision (echo state) at {moment(sample.time, origin)}"
+    return ""
+
+
 def judge(raw: str, log: str, phases: list[str], table: dict[str, Expect], heard: bool) -> Verdict:
     head = "phase\tfrom_s\tto_s\tsamples\tmuted\troute\tcall\tresult"
     samples = parse_raw(raw)
@@ -229,6 +240,8 @@ def judge(raw: str, log: str, phases: list[str], table: dict[str, Expect], heard
         result, message = judge_window(samples, window, expect, origin)
         rows.append(timeline_row(samples, window, result, origin))
         problems.extend([message] if message else [])
+    echo = echo_after_decision(samples, log) if "pass" in phases else ""
+    problems.extend([echo] if echo else [])
     if heard and not problems and TRANSCRIPT not in log:
         problems.append("phase listen: the app heard no caller phrase while the uplink was muted (it may be deaf)")
     timeline = "\n".join([head, *rows]) + "\n"

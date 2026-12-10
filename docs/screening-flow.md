@@ -11,7 +11,7 @@ voice of the caller back to him (acoustic feedback). The caller must never hear 
 | Greeting plays | speaker, full call volume | live (the microphone carries the greeting) | the greeting |
 | Listening (after the greeting, until the decision) | speaker (the app microphone must hear the caller) | MUTED | nothing: not the room, not his own voice |
 | Decision Drop | - | muted, then hang up | the call ends |
-| Decision Pass (hand-over to the owner) | route from before the screening (earpiece when there was none) | UNMUTED | the owner, when he answers |
+| Decision Pass (hand-over to the owner) | route from before the screening (earpiece when there was none), never the speaker | UNMUTED. Stays MUTED when the route stays on the speaker | the owner, when he answers |
 | Failure after the answer | - | muted, then hang up | the call ends |
 | Microphone failure after the answer (hand-over) | route from before the screening (earpiece when there was none) | unmuted | the owner |
 
@@ -21,11 +21,14 @@ voice of the caller back to him (acoustic feedback). The caller must never hear 
   greeting failed, and before the listen starts. A listen that cannot start still ends with the mute on.
 - `performScreeningAction`: a pass calls `releaseToOwner()`. A drop calls `hangUp()`.
   `TelecomCallControl.hangUp()` mutes the uplink before it disconnects.
-- `releaseToOwner()` puts back the route (the speaker is never put back), then the call volume, then it
-  unmutes. A route that Telecom does not confirm in time does not block the unmute.
+- `releaseToOwner()` puts back the route (the speaker is never put back). It waits for the route
+  confirmation and asks once more when there is none. Then it restores the call volume. It unmutes only
+  when the route is not the speaker. When the route stays on the speaker the uplink stays muted, the log has
+  `uplink: release blocked route=SPEAKER`, and the owner unmutes with the mute button of the in-call
+  screen (a pass opens that screen).
 - `handOverToOwner()` (microphone failure, or a drop on a call that never connected) does the same release.
 - The pump of the app microphone keeps reading while the uplink is muted. The log has one line per step
-  (`uplink: muted`, `uplink: released route=EARPIECE confirmed=true`). It has no audio and no transcript.
+  (`uplink: muted`, `uplink: released route=EARPIECE confirmed=true`, `uplink: release blocked route=SPEAKER`). It has no audio and no transcript.
 
 ## Risk: the Telecom mute may silence the app capture
 

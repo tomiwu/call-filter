@@ -1,6 +1,7 @@
 package io.github.tomiwu.callfilter.app.settings
 
 import io.github.tomiwu.callfilter.app.FakeContext
+import io.github.tomiwu.callfilter.core.ClipSlot
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
@@ -33,6 +34,20 @@ class ScreeningSettingsTest {
 
         settings.setGreetingName("")
         assertEquals("", settings.greetingName())
+    }
+
+    @Test
+    fun `each clip slot keeps its own name and the greeting name is separate`() {
+        settings.setClipName(ClipSlot.Connecting, "one.wav")
+        settings.setClipName(ClipSlot.CannotTalk, "three.wav")
+
+        assertEquals("one.wav", settings.clipName(ClipSlot.Connecting))
+        assertEquals("", settings.clipName(ClipSlot.AskAgain))
+        assertEquals("three.wav", settings.clipName(ClipSlot.CannotTalk))
+        assertEquals("", settings.greetingName())
+
+        settings.setClipName(ClipSlot.Connecting, "")
+        assertEquals("", settings.clipName(ClipSlot.Connecting))
     }
 
     @Test

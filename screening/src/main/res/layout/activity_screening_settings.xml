@@ -79,6 +79,31 @@
                 android:text="@string/settings_greeting_remove" />
         </LinearLayout>
 
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="@string/settings_clips_title"
+            android:textAppearance="?android:attr/textAppearanceLarge" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/settings_clips_help" />
+
+        <include
+            android:id="@+id/settings_clip_connecting"
+            layout="@layout/item_screening_clip" />
+
+        <include
+            android:id="@+id/settings_clip_ask_again"
+            layout="@layout/item_screening_clip" />
+
+        <include
+            android:id="@+id/settings_clip_cannot_talk"
+            layout="@layout/item_screening_clip" />
+
         <Switch
             android:id="@+id/settings_telegram_switch"
             android:layout_width="match_parent"

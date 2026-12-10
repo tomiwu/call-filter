@@ -344,6 +344,44 @@ kind_hangup_during_delay() { # number delay_seconds hangup_seconds
   GOT="no-answer-no-note"
 }
 
+# --- Clip rows. The settings screen shows one status for each extra clip (docs/E2E.md, "Clips"). ---
+SETTINGS_ACTIVITY=io.github.tomiwu.callfilter.screening.ScreeningSettingsActivity
+CLIP_FILES="connecting.wav ask_again.wav cannot_talk.wav"
+# The status text of a clip with no file. The words are the rule for a missing clip (ClipSlot.whenMissing).
+CLIP_MISSING_TEXTS=("mutes the caller and rings you with no message" "asks no second question" "hangs up with no message")
+
+# Scroll the settings screen to the top, then down until $1 is on the screen. Fails when it never shows.
+settings_find() { # text
+  local i
+  for i in 1 2 3; do adbs input swipe 500 600 500 1800 200; done
+  for i in 1 2 3 4 5 6; do
+    ui_dump "$UIDUMP" && ui text "$UIDUMP" "$1" && return 0
+    adbs input swipe 500 1800 500 700 300; sleep 1
+  done
+  return 1
+}
+
+# All three clips are imported: each status shows the file. None is imported: each status shows its rule.
+kind_clips_settings() { # all|none
+  local file text
+  for file in $CLIP_FILES; do
+    if [ "$1" = all ]; then put_file "$FIX/greeting.wav" "files/$file"; else rm_file "files/$file"; fi
+  done
+  adbs am start -n "$PKG/$SETTINGS_ACTIVITY" >/dev/null
+  sleep 2
+  if [ "$1" = all ]; then
+    for file in $CLIP_FILES; do
+      settings_find "$file" || { GOT="clip-not-shown($file)"; return; }
+    done
+    GOT="clips-all-imported"
+  else
+    for text in "${CLIP_MISSING_TEXTS[@]}"; do
+      settings_find "$text" || { GOT="rule-not-shown($text)"; return; }
+    done
+    GOT="clips-none-imported"
+  fi
+}
+
 while IFS=$'\t' read -r -u 3 name kind number base expect arg; do
   [[ -z "$name" || "$name" == \#* ]] && continue
   selected "$name" || continue
@@ -357,6 +395,7 @@ while IFS=$'\t' read -r -u 3 name kind number base expect arg; do
     missed_contact) kind_missed_contact "$base" ;;
     answer_delay) kind_answer_delay "$number" "$arg" ;;
     hangup_during_delay) kind_hangup_during_delay "$number" "${arg%%,*}" "${arg##*,}" ;;
+    clips_settings) kind_clips_settings "$arg" ;;
     *) GOT="unknown-kind" ;;
   esac
   record "$name" "$kind" "$expect" "$GOT" $t0

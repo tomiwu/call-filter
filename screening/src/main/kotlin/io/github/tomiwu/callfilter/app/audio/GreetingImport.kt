@@ -14,7 +14,7 @@ import java.io.File
 import java.io.InputStream
 
 /**
- * Edge: stores the greeting that the owner picked. This is the only audio file that the app writes.
+ * Edge: stores the greeting that the owner picked. This and the clips are the only audio files that the app writes.
  * A file that is empty or above the size limit is refused, and the old greeting stays.
  * [source] is null when the picker gave a file that cannot be opened.
  */
@@ -24,18 +24,33 @@ internal fun importGreeting(
     name: String,
     settings: ScreeningSettings,
 ): ImportResult =
+    importAudio(
+        source,
+        name,
+        "greeting import",
+        { stream -> replaceCustomGreeting(context, stream, GREETING_ASSET_MAX_BYTES) },
+        settings::setGreetingName,
+    )
+
+internal fun importAudio(
+    source: InputStream?,
+    name: String,
+    label: String,
+    store: (InputStream) -> Boolean,
+    setName: (String) -> Unit,
+): ImportResult =
     source.foldNullable({ ImportResult.Failed }) { stream ->
-        catching("greeting import") { replaceCustomGreeting(context, stream, GREETING_ASSET_MAX_BYTES) }
-            .fold({ ImportResult.Failed }) { stored -> importResult(stored, name, settings) }
+        catching(label) { store(stream) }
+            .fold({ ImportResult.Failed }) { stored -> importResult(stored, name, setName) }
     }
 
 private fun importResult(
     stored: Boolean,
     name: String,
-    settings: ScreeningSettings,
+    setName: (String) -> Unit,
 ): ImportResult =
     if (stored) {
-        ImportResult.Imported.also { settings.setGreetingName(name) }
+        ImportResult.Imported.also { setName(name) }
     } else {
         ImportResult.Refused
     }
@@ -46,17 +61,25 @@ internal fun removeGreeting(
     settings: ScreeningSettings,
 ): Boolean = clearCustomGreeting(context).also { settings.setGreetingName("") }
 
-/** Edge: imports the file behind a document picker [uri]. Any platform failure gives [ImportResult.Failed]. */
+/** Edge: imports the file behind a document picker [uri] as the greeting. A platform failure gives Failed. */
 internal fun importPicked(
     context: Context,
     uri: Uri,
 ): ImportResult =
-    catching("greeting picker") {
-        importGreeting(
-            context,
+    importPickedWith(context, uri, "greeting picker") { stream, name ->
+        importGreeting(context, stream, name, ScreeningSettings(context))
+    }
+
+internal fun importPickedWith(
+    context: Context,
+    uri: Uri,
+    label: String,
+    import: (InputStream?, String) -> ImportResult,
+): ImportResult =
+    catching(label) {
+        import(
             context.contentResolver.openInputStream(uri),
             firstName(context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)),
-            ScreeningSettings(context),
         )
     }.getOrElse { ImportResult.Failed }
 

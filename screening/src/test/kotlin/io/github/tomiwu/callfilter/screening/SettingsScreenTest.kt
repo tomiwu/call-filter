@@ -5,6 +5,8 @@ import android.content.Intent
 import android.widget.SeekBar
 import io.github.tomiwu.callfilter.app.FakeContext
 import io.github.tomiwu.callfilter.app.audio.ImportResult
+import io.github.tomiwu.callfilter.core.ClipAction
+import io.github.tomiwu.callfilter.core.ClipSlot
 import io.github.tomiwu.callfilter.core.StatusKind
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -74,6 +76,64 @@ class SettingsScreenTest {
         assertEquals(null, picked(REQUEST_PICK_GREETING + 1, ok, "four") { it.length })
         assertEquals(null, picked<String, Int>(REQUEST_PICK_GREETING, ok, null) { it.length })
         assertEquals(null, picked<String, Int>(REQUEST_PICK_GREETING, ok, "four") { _ -> null })
+    }
+
+    @Test
+    fun `every clip slot has its texts and its row`() {
+        assertEquals(ClipSlot.entries.toSet(), CLIP_TEXTS.keys)
+        assertEquals(
+            ClipSlot.entries.size,
+            CLIP_TEXTS.values
+                .map { it.rowId }
+                .toSet()
+                .size,
+        )
+    }
+
+    @Test
+    fun `every missing-clip rule has a status text and a played clip needs none`() {
+        assertEquals(ClipSlot.entries.map { it.whenMissing }.toSet(), CLIP_MISSING_TEXTS.keys)
+        assertEquals(false, ClipAction.Play in CLIP_MISSING_TEXTS)
+        assertEquals(R.string.settings_clip_missing_mute_and_ring, clipMissingRes(ClipSlot.Connecting))
+        assertEquals(R.string.settings_clip_missing_pass_unclear, clipMissingRes(ClipSlot.AskAgain))
+        assertEquals(R.string.settings_clip_missing_hang_up_silently, clipMissingRes(ClipSlot.CannotTalk))
+    }
+
+    @Test
+    fun `every import result has a clip message`() {
+        assertEquals(ImportResult.entries.toSet(), CLIP_IMPORT_MESSAGES.keys)
+    }
+
+    @Test
+    fun `each slot has its own picker request code that maps back to the slot`() {
+        val codes = ClipSlot.entries.map { clipRequestCode(it) }
+
+        assertEquals(ClipSlot.entries.size, codes.toSet().size)
+        assertEquals(false, REQUEST_PICK_GREETING in codes)
+        ClipSlot.entries.forEach { assertEquals(it, clipSlotForRequest(clipRequestCode(it))) }
+        assertEquals(null, clipSlotForRequest(REQUEST_PICK_GREETING))
+    }
+
+    @Test
+    fun `eachClip visits every slot once in order`() {
+        val seen = mutableListOf<ClipSlot>()
+
+        eachClip { seen += it }
+
+        assertEquals(ClipSlot.entries.toList(), seen)
+    }
+
+    @Test
+    fun `a clip pick gives the slot and the result only for its own request with an OK result`() {
+        val ok = android.app.Activity.RESULT_OK
+        val code = clipRequestCode(ClipSlot.AskAgain)
+
+        assertEquals(ClipSlot.AskAgain to 4, pickedClip(code, ok, "four") { it.length })
+        assertEquals(null, pickedClip(code, android.app.Activity.RESULT_CANCELED, "four") { it.length })
+        assertEquals(null, pickedClip(REQUEST_PICK_GREETING, ok, "four") { it.length })
+        assertEquals(null, pickedClip<String, Int>(code, ok, null) { it.length })
+        assertEquals(null, pickedClip<String, Int>(code, ok, "four") { _ -> null })
+        assertEquals(null, picked(code, ok, "four") { it.length })
     }
 
     @Test

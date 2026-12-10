@@ -26,6 +26,7 @@ internal fun appOpAllowed(mode: Int): Boolean = mode == AppOpsManager.MODE_ALLOW
 internal fun secretStatusRes(saved: Boolean): Int =
     if (saved) R.string.settings_secret_set else R.string.settings_secret_unset
 
+/** The text of a greeting row or of a clip row: the summary of the stored file, or the text for no file. */
 internal fun greetingRowText(
     stored: Boolean,
     noneText: String,
@@ -55,13 +56,22 @@ internal fun <T : Any, U : Any> picked(
     resultCode: Int,
     data: T?,
     uriOf: (T) -> U?,
-): U? = okPickData(isGreetingPick(requestCode, resultCode), data)?.let(uriOf)
+): U? = pickedFor(REQUEST_PICK_GREETING, requestCode, resultCode, data, uriOf)
 
-/** True when the result comes from the greeting picker and the owner confirmed it. */
-private fun isGreetingPick(
+internal fun <T : Any, U : Any> pickedFor(
+    expectedCode: Int,
     requestCode: Int,
     resultCode: Int,
-): Boolean = listOf(requestCode == REQUEST_PICK_GREETING, resultCode == Activity.RESULT_OK).all { it }
+    data: T?,
+    uriOf: (T) -> U?,
+): U? = okPickData(isConfirmedPick(expectedCode, requestCode, resultCode), data)?.let(uriOf)
+
+/** True when the result comes from the expected picker and the owner confirmed it. */
+private fun isConfirmedPick(
+    expectedCode: Int,
+    requestCode: Int,
+    resultCode: Int,
+): Boolean = listOf(requestCode == expectedCode, resultCode == Activity.RESULT_OK).all { it }
 
 /** The picked data when the pick was confirmed. Null otherwise. */
 private fun <T : Any> okPickData(

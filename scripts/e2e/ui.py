@@ -88,7 +88,7 @@ def summary(results_tsv: str) -> str:
     lines = [line.split("\t") for line in results_tsv.splitlines()[1:] if line.strip()]
     rows = [f"| {' | '.join(cell(value) for value in fields)} |" for fields in lines]
     passed = sum(1 for fields in lines if len(fields) > 4 and fields[4] == "PASS")
-    head = ["| Scenario | Kind | Expected | Got | Result | Seconds |", "| --- | --- | --- | --- | --- | --- |"]
+    head = ["| Scenario | Kind | Expected | Got | Result | Uplink | Seconds |", "| --- | --- | --- | --- | --- | --- | --- |"]
     return "\n".join(["# E2E summary", "", *head, *rows, "", f"{passed} of {len(lines)} passed", ""])
 
 

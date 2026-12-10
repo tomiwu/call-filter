@@ -3,7 +3,8 @@
 # Usage: scripts/e2e/run.sh [APK] [SCENARIO_NAME...]
 #   APK: a path that ends in .apk. Default: phone/build/outputs/apk/debug/*.apk. E2E_SKIP_INSTALL=1 skips the install.
 #   Rows: scenarios.tsv (incoming calls) and scenarios-ui.tsv (dial pad, in-call screen, call list).
-# Output: scripts/e2e/out/<time>/ with one log per row, results.tsv and summary.md. Exit code 1 on any failure.
+# Output: scripts/e2e/out/<time>/ with one log per row, results.tsv and summary.md. A row with an uplink check
+#   (uplink.tsv) also has <row>.uplink.raw (samples) and <row>.uplink.tsv (phase timeline). A wrong phase fails the row. Exit code 1 on any failure.
 # Target: one emulator only (ANDROID_SERIAL=emulator-NNNN, or exactly one online emulator); real devices are refused.
 # Needs: adb (ADB env or on PATH), a booted emulator from an AOSP userdebug image, python3.
 set -u
@@ -202,13 +203,29 @@ cancel_call() { # number
   sleep "$SETTLE"
 }
 
-RESULTS="$OUT/results.tsv"; printf "scenario\tkind\texpect\tgot\tresult\tseconds\n" > "$RESULTS"
+# --- Uplink check (docs/E2E.md): the mute flag and the audio route of Telecom, sampled while a row runs. ---
+UPLINK="$HERE/uplink-check.sh"
+# A poller must not outlive the run (Ctrl-C, or a failed setup).
+trap 'for pidfile in "$OUT"/*.uplink.raw.pid; do [ -f "$pidfile" ] && "$UPLINK" stop "${pidfile%.pid}"; done' EXIT
+# The phases of a row of scenarios.tsv (uplink.tsv), or nothing when the row has no uplink check.
+uplink_phases() { awk -F'\t' -v n="$1" '$1 == n { print $2; exit }' "$HERE/uplink.tsv"; }
+# "heard" when the caller says a phrase after the greeting: the muted app must still hear it.
+uplink_heard() { awk -F'\t' -v n="$1" '$1 == n && $6 != "-" { print "heard"; exit }' "$HERE/scenarios.tsv"; }
+uplink_verdict() { # name phases: stop the poller and print "ok" or the first wrong phase and its time
+  "$UPLINK" stop "$OUT/$1.uplink.raw"
+  "$ADB" logcat -d -v epoch -s CallFilter:V </dev/null > "$OUT/$1.epoch.log"
+  "$UPLINK" verdict "$OUT/$1.uplink.raw" "$OUT/$1.epoch.log" "$2" "$OUT/$1.uplink.tsv" $(uplink_heard "$1")
+}
+
+RESULTS="$OUT/results.tsv"; printf "scenario\tkind\texpect\tgot\tresult\tuplink\tseconds\n" > "$RESULTS"
 fails=0; ran=0
-record() { # name kind expect got start_seconds
-  local r=PASS
-  [ "$4" = "$3" ] || { r=FAIL; fails=$((fails + 1)); }
+record() { # name kind expect got start_seconds [uplink]: uplink is "-" (no check), "ok" or the first wrong phase
+  local r=PASS up="${6:--}"
+  [ "$4" = "$3" ] || r=FAIL
+  case "$up" in -|ok) ;; *) r=FAIL; log "  uplink: $up" ;; esac
+  [ "$r" = PASS ] || fails=$((fails + 1))
   ran=$((ran + 1))
-  printf "%s\t%s\t%s\t%s\t%s\t%s\n" "$1" "$2" "$3" "$4" "$r" "$((SECONDS - $5))" >> "$RESULTS"
+  printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\n" "$1" "$2" "$3" "$4" "$r" "$up" "$((SECONDS - $5))" >> "$RESULTS"
   [ -f "$UIDUMP" ] && mv "$UIDUMP" "$OUT/$1.ui.xml"
   log "  -> $r ($4)"
 }
@@ -220,8 +237,12 @@ while IFS=$'\t' read -r -u 3 name number _contact _greeting _before _after expec
   selected "$name" || continue
   log "scenario $name ($expect)"
   t0=$SECONDS
+  phases="$(uplink_phases "$name")"
+  [ -n "$phases" ] && "$UPLINK" start "$OUT/$name.uplink.raw"
   start_incoming "$name"
-  record "$name" incoming "$expect" "$(check "$name" "$expect" "$number")" $t0
+  got="$(check "$name" "$expect" "$number")"
+  up="-"; [ -n "$phases" ] && up="$(uplink_verdict "$name" "$phases")"
+  record "$name" incoming "$expect" "$got" $t0 "$up"
   cancel_call "$number"
 done 3< "$HERE/scenarios.tsv"
 

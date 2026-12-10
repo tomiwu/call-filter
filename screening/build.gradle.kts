@@ -23,12 +23,42 @@ android {
         unitTests.isReturnDefaultValues = true
     }
 
+    sourceSets {
+        // The unit tests read the model file and golden.tsv that scripts/ml/export.py writes (issue #63).
+        getByName("test").resources.directories.add(rootProject.file("scripts/ml/model").path)
+    }
+
     lint {
         abortOnError = true
         warningsAsErrors = true
         checkDependencies = true
         // These checks change when a new tool version comes out. They make the gate unstable.
         disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion", "OldTargetApi")
+    }
+}
+
+// Copies only the model file into the app assets. golden.tsv and report.md of scripts/ml/model stay out of the APK.
+abstract class CopyNgramModel : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val model: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun copy() {
+        model.get().asFile.copyTo(outputDir.get().file("callerclf.bin").asFile, overwrite = true)
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        val copyModel =
+            tasks.register<CopyNgramModel>("copyNgramModel${variant.name.replaceFirstChar { it.uppercase() }}") {
+                model.set(rootProject.layout.projectDirectory.file("scripts/ml/model/callerclf.bin"))
+            }
+        variant.sources.assets?.addGeneratedSourceDirectory(copyModel, CopyNgramModel::outputDir)
     }
 }
 

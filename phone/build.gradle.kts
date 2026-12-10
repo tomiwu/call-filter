@@ -52,6 +52,11 @@ android {
         }
     }
 
+    testOptions {
+        // The intent spec tests use only plain Kotlin types. Platform calls return defaults.
+        unitTests.isReturnDefaultValues = true
+    }
+
     sourceSets {
         getByName("main").java.directories.add("src/main/kotlin")
         // The Vosk model is in src/main/assets. It is git-ignored: scripts/fetch_vosk_model.sh puts it there.
@@ -98,4 +103,12 @@ dependencies {
     implementation(libs.eventbus)
     implementation(libs.libphonenumber)
     implementation(libs.geocoder)
+
+    testImplementation(platform(libs.junit.bom))
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly(libs.junit.platform.launcher)
+}
+
+tasks.withType<Test>().configureEach {
+    useJUnitPlatform()
 }

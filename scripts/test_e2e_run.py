@@ -5,8 +5,11 @@ from __future__ import annotations
 import os
 import subprocess
 import tempfile
+import time
 import unittest
 from pathlib import Path
+
+import test_e2e_uplink as up
 
 RUN = Path(__file__).parent / "e2e" / "run.sh"
 PKG = "io.github.tomiwu.callfilter.debug"
@@ -25,6 +28,14 @@ case "$1" in
   logcat) case "$*" in *" -d"*) [ -f "$D/logcat.txt" ] && cat "$D/logcat.txt" ;; esac; exit 0 ;;
   shell) shift ;;
   *) exit 0 ;;
+esac
+case "$1" in
+  *"dumpsys telecom"*)
+    # The uplink poller. Each poll gives 10 blocks of $D/telecom.raw (the last block repeats at the end).
+    n=$(( $(cat "$D/poll" 2>/dev/null || echo 0) + 1 )); echo "$n" > "$D/poll"
+    [ -f "$D/telecom.raw" ] && awk -v lo=$(( (n - 1) * 10 + 1 )) -v hi=$(( n * 10 )) \
+      '/^T /{k++} {b[k]=b[k] $0 "\n"} END{ for (i = lo; i <= hi; i++) printf "%s", b[(i > k) ? k : i] }' "$D/telecom.raw"
+    exit 0 ;;
 esac
 case "$1 $2" in
   "pm path") echo "package:/data/app/x.apk" ;;
@@ -58,6 +69,16 @@ def ring_log(answer_after: float | None, extra: str = "") -> str:
     return "\n".join([*lines, extra]) + "\n"
 
 
+def drop_run(listen_muted: str) -> str:
+    """Samples of a drop: the greeting, the listen (muted or not), then the call ends."""
+    return up.raw_run(
+        (2.0, 6.0, "false", "SPEAKER", 2),
+        (6.0, 10.0, listen_muted, "SPEAKER", 2),
+        (10.0, 10.4, listen_muted, "SPEAKER", 2),
+        (10.4, 13.0, "false", "EARPIECE", 0),
+    )
+
+
 class RunTest(unittest.TestCase):
     def setUp(self) -> None:
         tmp = tempfile.TemporaryDirectory()
@@ -78,6 +99,7 @@ class RunTest(unittest.TestCase):
             "E2E_SETTLE": "0",
             "E2E_OUT": str(self.dir / "out"),
             "E2E_FIXTURES": str(self.dir / "fix"),
+            "E2E_UPLINK_INTERVAL": "0.01",
         }
         self.env.pop("ANDROID_SERIAL", None)
 
@@ -142,6 +164,49 @@ class RunTest(unittest.TestCase):
         result = self.run_script("hangup_during_delay")
         self.assertEqual(result.returncode, 1)
         self.assertIn("answered | FAIL", self.summary())
+
+    def results(self) -> list[list[str]]:
+        text = next((self.dir / "out").glob("*/results.tsv")).read_text()
+        return [line.split("\t") for line in text.splitlines()]
+
+    def drop_scenario(self, listen_muted: str, scenario: str = "sales_finance") -> subprocess.CompletedProcess:
+        (self.dir / "logcat.txt").write_text(up.DROP_LOG)
+        (self.dir / "telecom.raw").write_text(drop_run(listen_muted))
+        return self.run_script(scenario)
+
+    def test_a_drop_with_the_uplink_muted_while_listening_passes_with_uplink_ok(self) -> None:
+        result = self.drop_scenario("true")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.results()[1][:6], ["sales_finance", "incoming", "drop", "drop", "PASS", "ok"])
+        self.assertIn("| sales_finance | incoming | drop | drop | PASS | ok |", self.summary())
+
+    def test_the_uplink_check_writes_the_timeline_to_the_run_folder(self) -> None:
+        self.drop_scenario("true")
+        timeline = next((self.dir / "out").glob("*/sales_finance.uplink.tsv")).read_text()
+        self.assertEqual([row.split("\t")[0] for row in timeline.splitlines()], ["phase", "greeting", "listen", "drop"])
+
+    def test_an_open_uplink_while_listening_fails_the_row_and_the_run(self) -> None:
+        # The build before #102: the scenario result is right, but the uplink is live while the app listens.
+        result = self.drop_scenario("false")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        row = self.results()[1]
+        self.assertEqual((row[3], row[4]), ("drop", "FAIL"))
+        self.assertIn("phase listen: muted=false, expected muted=true", row[5])
+        self.assertIn("phase listen: muted=false", result.stdout)
+        self.assertIn("FAIL", next((self.dir / "out").glob("*/sales_finance.uplink.tsv")).read_text())
+
+    def test_a_scenario_with_no_uplink_check_has_a_dash(self) -> None:
+        (self.dir / "logcat.txt").write_text("1700000000.000  1  1 I CallFilter: greeting: not ready\n")
+        result = self.run_script("no_greeting")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("| no_greeting | incoming | not-answered | not-answered | PASS | - |", self.summary())
+        self.assertNotIn("dumpsys telecom", (self.dir / "calls.log").read_text())
+
+    def test_the_poller_is_stopped_when_the_row_ends(self) -> None:
+        self.drop_scenario("true")
+        polls = (self.dir / "poll").read_text()
+        time.sleep(0.3)
+        self.assertEqual((self.dir / "poll").read_text(), polls)
 
     def test_a_name_that_matches_no_row_exits_non_zero(self) -> None:
         self.assertEqual(self.run_script("no_such_row").returncode, 1)

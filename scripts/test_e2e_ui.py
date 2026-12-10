@@ -88,23 +88,23 @@ class RowsTest(unittest.TestCase):
 class SummaryTest(unittest.TestCase):
     def test_summary_is_one_table_with_a_total_line(self) -> None:
         tsv = (
-            "scenario\tkind\texpect\tgot\tresult\tseconds\n"
-            "courier\tincoming\tpass\tpass\tPASS\t12\n"
-            "dial_out\tdial_out\tx\ty\tFAIL\t30\n"
+            "scenario\tkind\texpect\tgot\tresult\tuplink\tseconds\n"
+            "courier\tincoming\tpass\tpass\tPASS\tok\t12\n"
+            "dial_out\tdial_out\tx\ty\tFAIL\t-\t30\n"
         )
         md = ui.summary(tsv)
-        self.assertIn("| Scenario | Kind | Expected | Got | Result | Seconds |", md)
-        self.assertIn("| courier | incoming | pass | pass | PASS | 12 |", md)
-        self.assertIn("| dial_out | dial_out | x | y | FAIL | 30 |", md)
+        self.assertIn("| Scenario | Kind | Expected | Got | Result | Uplink | Seconds |", md)
+        self.assertIn("| courier | incoming | pass | pass | PASS | ok | 12 |", md)
+        self.assertIn("| dial_out | dial_out | x | y | FAIL | - | 30 |", md)
         self.assertIn("1 of 2 passed", md)
         self.assertEqual(md.count("| Scenario |"), 1)
 
     def test_summary_escapes_a_pipe_in_a_cell(self) -> None:
-        md = ui.summary("scenario\tkind\texpect\tgot\tresult\tseconds\na\tincoming\tb\tc|d\tFAIL\t1\n")
+        md = ui.summary("scenario\tkind\texpect\tgot\tresult\tuplink\tseconds\na\tincoming\tb\tc|d\tFAIL\t-\t1\n")
         self.assertIn("c\\|d", md)
 
     def test_summary_of_no_rows_says_nothing_ran(self) -> None:
-        self.assertIn("0 of 0 passed", ui.summary("scenario\tkind\texpect\tgot\tresult\tseconds\n"))
+        self.assertIn("0 of 0 passed", ui.summary("scenario\tkind\texpect\tgot\tresult\tuplink\tseconds\n"))
 
 
 class CommandLineTest(unittest.TestCase):

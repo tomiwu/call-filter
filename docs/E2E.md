@@ -12,6 +12,7 @@ The harness simulates calls on an Android emulator and checks what the `:phone` 
 - Speech: the offline Vosk model hears invented Polish caller lines and the classifier drops or passes the call.
 - Ringtone: scenario `screened_silent` checks that a screened call has no active ringtone player after the filter answers (`dumpsys audio`). That is the harness substitute for gRPC output capture, which this host cannot use (see below). The harness does not prove that a contact call makes a sound: the ring of a contact call is the Fossify notification, and the emulator has no audio output here.
 - Telecom actions: hang-up for a drop, the call stays up for a pass.
+- Uplink: the mute flag and the audio route of Telecom are right in each phase of a screened call (see "Uplink check").
 - Dial pad: the `DIAL` intent opens the dial pad with the number, the call button places a call, and the in-call screen ends it. An outgoing call is never screened.
 - In-call screen: after a pass, the screen shows the number and a hang-up button.
 - Ring delay: an unknown caller rings first. The filter answers after the "Answer after" delay (scenario `answer_delay`). A caller that hangs up during the delay gives a missed call with no answer and no note (scenario `hangup_during_delay`).
@@ -66,7 +67,8 @@ The APK must be a **debug** build with the Vosk model (`python3 scripts/vosk_mod
 Output goes to `scripts/e2e/out/<time>/`:
 
 - `summary.md`: one Markdown table with one row per scenario (scenario, kind, expected, got, result, seconds) and a total line. The bot posts this file.
-- `results.tsv`: the same rows as tab-separated text.
+- `results.tsv`: the same rows as tab-separated text. The column `uplink` is `ok`, `-` (no uplink check for the row), or the first wrong phase with its time.
+- `<scenario>.uplink.raw`, `<scenario>.uplink.tsv`: the samples and the phase timeline of a row with an uplink check.
 - `<scenario>.log`: the `CallFilter` log of one incoming row. `<scenario>.ui.xml`: the last screen dump of a UI row.
 
 The exit code is 1 when any row fails, when no row runs (for example a wrong name), or when the setup fails. It is 2 when the target is not one emulator.
@@ -116,6 +118,74 @@ To add a row, add a line to a TSV file. A new kind of UI row needs one `kind_<na
 ### Status of the checks
 
 The script logic (UI rows, summary, exit codes, target refusal) has tests with a fake `adb` (`scripts/test_e2e_run.py`), and the parsing of dumps and provider rows has tests in `scripts/test_e2e_ui.py`. Both run in CI. The sandbox that wrote the UI rows had no emulator and no KVM, so the rows were **not yet run on a real emulator**. The first run on the Mac emulator must confirm the exact `adb emu gsm list` text, the `content delete` of the call log, and the resource ids on the screens. Write the result here. The rows `answer_delay` and `hangup_during_delay` (issue #53) were also written in a sandbox with no emulator: the fake-`adb` tests cover their logic, but the real log timing and the text of `content call` were **not yet run on a real emulator**.
+
+## Uplink check
+
+Issue #104. The owner cannot test each build with a live call. A live microphone next to the loudspeaker sends the voice of the caller back to him (see `docs/screening-flow.md`). The emulator has no real echo. But it has the real Telecom state, and that state causes the echo. So the harness checks the state.
+
+### How it works
+
+`run.sh` starts `scripts/e2e/uplink-check.sh` before the call of a row and stops it after the check of the row. The poller calls `adb shell` about every 200 ms (the sleep is `E2E_UPLINK_INTERVAL`, default 0.2 s, and the adb call adds its own time). One sample has three facts: the device time, the line of `dumpsys telecom` with `isMuted: ..., route: ...`, and the telephony call state. A sample has no audio, no transcript and no phone number.
+
+After the row, `scripts/e2e/uplink.py` cuts the samples into phases. It uses the epoch times of the `CallFilter` log lines of the app (`logcat -v epoch`). It compares each phase with the expected values and writes the phase timeline.
+
+| Phase | Starts at the log line | Ends at | Expected (file `uplink-phases.tsv`) |
+| --- | --- | --- | --- |
+| `greeting` | `greeting: playing` | `greeting: finished` | unmuted, route speaker, call active |
+| `listen` | `greeting: finished` | `uplink: released`, `hang-up:`, `abort:`, `hand-over:` or `screening: decision` | muted, call active (the route is recorded, not checked) |
+| `pass` | `uplink: released` (or the decision `Pass` plus 1.5 s when the build has no such line) | the last sample | unmuted, route not speaker, call active |
+| `drop` | `hang-up:` | the last sample | call ended (the last sample of the phase is checked) |
+
+The first 0.6 s of a phase and the last 0.3 s of a phase that ends with a change are not checked. Telecom needs a moment to apply a change.
+
+The rows that have the check are in `uplink.tsv` (scenario name, then its phases):
+
+| Row | Phases |
+| --- | --- |
+| `courier` | `greeting`, `listen`, `pass` |
+| `sales_finance` | `greeting`, `listen`, `drop` |
+| `silent_caller` | `greeting`, `listen`, `drop` |
+
+The other rows of `scenarios.tsv` and all rows of `scenarios-ui.tsv` have `-` in the column `uplink`.
+
+A phase with a wrong value fails the row and the run (exit code 1). `run.sh` prints the first wrong phase and its time, for example:
+
+```text
+  uplink: phase listen: muted=false, expected muted=true at +8.4 s (14:02:11.400)
+```
+
+The time is the seconds since the first sample, and the clock time of the device. A phase with no sample, a missing log line or a dump that cannot be read also fails. The check never passes by default.
+
+A row whose caller says a phrase after the greeting (`courier`, `sales_finance`) has one more rule: the log must have the transcript line (`stt: transcript:`, debug build only). The decision of the row also needs that phrase. So the row proves that the muted app still hears the caller. The phrase comes through the debug PCM seam (a file in the debug build), so the Telecom mute cannot silence it. This proves that the screening logic does not depend on the uplink state. It does not prove that the mute leaves the microphone capture of a real phone alive: that is a risk for the real S9 (`docs/screening-flow.md`, issue #103).
+
+### Run it
+
+```bash
+scripts/e2e/run.sh                                   # all rows, with the uplink check on its three rows
+scripts/e2e/run.sh courier sales_finance silent_caller
+scripts/e2e/uplink-check.sh start /tmp/up.raw        # by hand: sample while you make a call
+scripts/e2e/uplink-check.sh stop /tmp/up.raw
+```
+
+Negative test: install a build of `main` before the fix of #102 (commit 05096d4) and run the three rows. The listen phase must fail with `muted=false`. A build with the fix must pass.
+
+### What it proves, and what it cannot prove
+
+It proves:
+
+- The app asks Telecom to mute the uplink when the greeting ends and keeps it muted while it listens (`isMuted: true`).
+- The route is the speaker for the greeting, and after a pass it is not the speaker. The mute is off after a pass.
+- A drop ends the call.
+- The app still gets the caller phrase while the uplink is muted (see above).
+
+It cannot prove:
+
+- That the caller hears no echo. The emulator has no acoustic path from the speaker to the microphone.
+- That the real S9 and its modem behave like the emulator Telecom. The owner test on the S9 stays (issue #103).
+- That the app capture stays alive on a real phone after the Telecom mute.
+- The format of `dumpsys telecom` on every Android version. The poller reads the `[AudioState isMuted: ..., route: ...]` text of `CallAudioState`, and it falls back to the loose lines `isMuted:` and `route:`. If a new Android version changes that text, the check fails with `muted=?`. It does not pass. Then change the parser in `uplink.py` (function `audio_state`).
+
+Status: the sandbox that wrote the check had no emulator. The parser, the phase windows and the verdict have tests with invented samples (`scripts/test_e2e_uplink.py`). The wiring in `run.sh` has tests with a fake `adb` (`scripts/test_e2e_run.py`). The real `dumpsys telecom` text and the negative test on the Mac harness were **not run here**.
 
 ## Real microphone path on a Mac (BlackHole)
 

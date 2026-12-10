@@ -34,3 +34,5 @@ samples after `muteUplink()` and the classifier is blind. The pump window log th
 `mic-pump: capture silent after mute`. The real S9 decides which variant ships (issue #103).
 Fallback for that case: after the greeting keep the uplink live, move the route to the earpiece and set the
 call volume low, so the loudspeaker feedback stops.
+
+The emulator harness checks the mute and the route of each phase. See `docs/E2E.md`, "Uplink check".

@@ -12,6 +12,19 @@ interface CallControlPort {
     fun routeToSpeaker()
 
     /**
+     * Mutes the uplink of the call (Telecom mute). The app microphone stays open for the listen.
+     * The caller then hears nothing: not the room and not his own voice from the speaker.
+     * Runs as soon as the greeting ends, before the listen starts.
+     */
+    fun muteUplink()
+
+    /**
+     * Hands the answered call to the owner after a pass. The edge unmutes the uplink and puts back the
+     * audio route and the call volume that were set before [routeToSpeaker]. It does not disconnect.
+     */
+    fun releaseToOwner()
+
+    /**
      * True only when the call is connected (Telecom ACTIVE) and the audio path is up.
      * After the answer Telecom has the state ANSWERED, which the in-call app sees as RINGING, until the
      * network confirms the connection. A drop must not end a call that never connected.
@@ -35,7 +48,8 @@ interface CallControlPort {
 
     /**
      * Stops the screening on an answered call and leaves the call connected for the owner.
-     * The edge unmutes the microphone and does not disconnect. Used when the microphone fails after the answer.
+     * The edge releases the call like [releaseToOwner] and does not disconnect.
+     * Used when the microphone fails after the answer.
      */
     fun handOverToOwner()
 }
@@ -67,11 +81,16 @@ fun endFailedScreening(
 /**
  * Runs the edge action of a decision. A drop ends the call only when the call is connected.
  * A call that never connected (Telecom ANSWERED, never ACTIVE) is left for the owner instead of dropped.
+ * A pass releases the call to the owner: unmuted, with the route from before the screening.
  */
 fun performScreeningAction(
     action: CallAction,
     control: CallControlPort,
-) = when {
-    action is CallAction.Drop && !control.callConnected() -> control.handOverToOwner()
+) = when (action) {
+    is CallAction.Pass -> control.releaseToOwner()
+    is CallAction.Drop -> dropCall(control)
     else -> performCallAction(action, control)
 }
+
+private fun dropCall(control: CallControlPort) =
+    if (control.callConnected()) control.hangUp() else control.handOverToOwner()

@@ -14,6 +14,10 @@ class CallLog {
     }
 }
 
+/**
+ * Records the order of the edge calls and tracks the audio state: the route and the uplink mute.
+ * After the greeting started, every call that leaves the uplink live on the speaker is a [leaks] entry.
+ */
 class LoggingCallControl(
     private val log: CallLog,
     private val liveChecks: Int = Int.MAX_VALUE,
@@ -24,19 +28,73 @@ class LoggingCallControl(
 
     var connected: Boolean = true
 
-    override fun callLive(): Boolean = (checks++ < liveChecks).also { live -> if (!live) log.add("ended") }
+    var muted: Boolean = false
+        private set
+
+    var onSpeaker: Boolean = false
+        private set
+
+    var ended: Boolean = false
+        private set
+
+    /** The steps after which an open microphone sat on the loudspeaker once the greeting had started. */
+    val leaks = mutableListOf<String>()
+
+    override fun callLive(): Boolean =
+        (checks++ < liveChecks).also { live ->
+            if (!live) log.add("ended")
+            audit("callLive")
+        }
+
+    private fun openMicOnSpeaker(): Boolean = !muted && onSpeaker
+
+    private fun audit(step: String) {
+        if (!ended && openMicOnSpeaker() && log.entries.contains("greeting-start")) leaks.add(step)
+    }
 
     override fun answerAudioOnly() = log.add("answer")
 
-    override fun routeToSpeaker() = log.add("speaker")
+    override fun routeToSpeaker() {
+        onSpeaker = true
+        log.add("speaker")
+        audit("speaker")
+    }
 
-    override fun hangUp() = log.add("hangUp")
+    override fun muteUplink() {
+        muted = true
+        log.add("mute")
+        audit("mute")
+    }
 
-    override fun abortScreening() = log.add("abort")
+    override fun releaseToOwner() {
+        muted = false
+        onSpeaker = false
+        log.add("release")
+        audit("release")
+    }
 
-    override fun handOverToOwner() = log.add("hand-over")
+    override fun hangUp() {
+        ended = true
+        log.add("hangUp")
+    }
 
-    override fun noteRoute(stage: String) = log.add("route:$stage")
+    override fun abortScreening() {
+        muted = true
+        ended = true
+        log.add("abort")
+    }
+
+    override fun handOverToOwner() {
+        muted = false
+        onSpeaker = false
+        log.add("hand-over")
+        audit("hand-over")
+    }
+
+    override fun noteRoute(stage: String) {
+        log.add("route:$stage")
+        audit("noteRoute")
+    }
 }
 
 class LoggingMicrophone(

@@ -115,6 +115,17 @@ internal class FakeControl : ScreenControl {
 
     override fun abortScreening() = Unit
 
+    var muteCalls = 0
+    var releaseCalls = 0
+
+    override fun muteUplink() {
+        muteCalls++
+    }
+
+    override fun releaseToOwner() {
+        releaseCalls++
+    }
+
     override fun handOverToOwner() {
         handedOver = true
     }

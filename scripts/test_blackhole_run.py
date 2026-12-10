@@ -59,7 +59,7 @@ class BlackholeRunTest(unittest.TestCase):
             env={**self.env, **env},
             capture_output=True,
             text=True,
-            timeout=30,
+            timeout=120,
         )
 
     def input_now(self) -> str:

@@ -14,7 +14,6 @@ All speech is synthetic. Standard library only.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import math
 import os
 import random

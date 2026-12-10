@@ -18,8 +18,7 @@ DATA = HERE / "data"
 SETS = ("train", "holdout", "hand")
 STORED_PER_CATEGORY = 150  # the sets were made with: gen_lines.py --seed 1 --per-category 150 --noise 0
 VOICES = {"gosia", "darkman", "mc_speech"}
-# Vosk text: lower case letters and single spaces. It may be empty (silence).
-ALLOWED_AUDIO = {".wav", ".aiff", ".flac", ".mp3", ".ogg", ".m4a", ".pcm"}
+AUDIO_SUFFIXES = {".wav", ".aiff", ".flac", ".mp3", ".ogg", ".m4a", ".pcm"}
 
 
 def source_for(name: str) -> list[tuple[str, str]]:
@@ -81,7 +80,7 @@ class StoredResultsTest(unittest.TestCase):
 
     def test_data_folder_holds_text_files_only(self):
         for path in DATA.glob("*"):
-            self.assertNotIn(path.suffix, ALLOWED_AUDIO, path.name)
+            self.assertNotIn(path.suffix, AUDIO_SUFFIXES, path.name)
             self.assertIn(path.suffix, {".tsv", ".md"}, path.name)
 
 

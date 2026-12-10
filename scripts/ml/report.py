@@ -79,7 +79,7 @@ def markdown(sets: dict[str, list[Row]]) -> str:
     for name, rows in sets.items():
         by_voice = wer_by(rows, lambda row: row.voice)
         out += [_stat_row(name, voice, stat=stat) for voice, stat in by_voice.items()]
-        out.append(_stat_row(name, "all", stat=wer_by(rows, lambda row: "all")["all"] if rows else Stat(0, 0, 0)))
+        out.append(_stat_row(name, "all", stat=wer_by(rows, lambda row: "all").get("all", Stat(0, 0, 0))))
     out += ["", "## Word error rate per category", "", _line("set", "category", "clips", "ref words", "errors", "WER"), _line(*["---"] * 6)]
     for name, rows in sets.items():
         out += [_stat_row(name, cat, stat=stat) for cat, stat in wer_by(rows, lambda row: row.category).items()]

@@ -1,0 +1,4 @@
+# Python packages for speak.sh and transcribe.py (issue #61). Install in a venv, not in the repo.
+# gen_lines.py and the tests need only the standard library.
+vosk==0.3.45
+piper-tts==1.9.0

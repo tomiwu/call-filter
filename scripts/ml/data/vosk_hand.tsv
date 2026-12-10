@@ -1,0 +1,396 @@
+courier	dzień dobry kurier jestem pod pana domem proszę wyjść po odbiór	0	11	darkman	1
+courier	mam tu paczkę dla państwa ale furtka jest zamknięta	0	9	darkman	2
+courier	dpd działanie czy będzie pan gdzieś w domu popołudnie	4	10	darkman	3
+courier	halo przesyłka od importu paczkomat nie działa więc przywiozę do domu	1	11	darkman	4
+courier	dzwonię bo nie mogę trafić na wasze podwórko gdzie dokładnie kręci	1	11	darkman	5
+courier	zostawiłem paczkę u pani z naprzeciwka bo nikt nie otwierał	0	10	darkman	6
+courier	proszę pana mam towar na paletę gdzie mogę rozładować	0	9	darkman	7
+courier	paczka z allegro dotarła będę za dziesięć minut	0	8	darkman	8
+courier	mam polecane do rąk własnych proszę mieć dowód przedstawia	3	10	darkman	9
+courier	czy mogę wystawić przesyłkę w skrzynce pocztowej bo się nie mieści	1	11	darkman	10
+courier	kurier wiele z dostawa miała być rano ale jestem dopiero teraz	2	11	darkman	11
+courier	jest pan w domu bo mam duży karton na pana nazwisko	0	11	darkman	12
+courier	dzwonię z firmy kurierskiej adres na etykiecie jest nieczytelny	0	9	darkman	13
+courier	halo jest dostawą mebli będziemy za pół godziny	2	9	darkman	14
+courier	wiozę zakupy z internetu domofon nie odpowiada	0	7	darkman	15
+courier	paczka dla państwa jest w punkcie na stacji do odbioru do jutra	0	12	darkman	16
+courier	przywiozłem pana przesyłkę stoję przed szlabanem proszę otworzyć	0	8	darkman	17
+known_person	cześć to ja mam nowy telefon zapisz ten numer	0	9	darkman	18
+known_person	mamo dłonie z numeru taty bo komórkami się wyłączyła	3	10	darkman	19
+known_person	hej mówi ola zmienią numer bo starymi ukradli	3	9	darkman	20
+known_person	dzwoni twój brat od dziś mam inny numer	0	8	darkman	21
+known_person	dzień dobry ciociu to ja bartek dzwonię z nowej komórki	0	10	darkman	22
+known_person	to ja piotr jezus osiedla mój numer się zmienił od wczoraj	2	11	darkman	23
+known_person	pamiętasz mnie dzwonię z innego numeru bo zgubiłem telefon na wakacjach	1	11	darkman	24
+known_person	tu kasia od biura proszę zapisać nowy numer służbowy	1	9	darkman	25
+known_person	zmieniłem operatora więc będę dzwonił z tego numeru	0	8	darkman	26
+known_person	stary telefon się zepsuł pożyczyłem od sąsiada żeby dać ci znać	1	12	darkman	27
+known_person	halo synku to mama dzwonię sądzie do telefonu	2	8	darkman	28
+known_person	to ja twój chrześniak mam nowy numer proszę zapisać	0	9	darkman	29
+known_person	dzwonię z domowego bo komórka wpadła mi do zlewu	0	9	darkman	30
+known_person	cześć wujku nowa karta nowy numer to i atomy	2	9	darkman	31
+known_person	to jest od wędkarze jakbyś szukał mnie to już mam inny numer	3	12	darkman	32
+known_person	zapisz mnie pod tym numerem bo tamten wyrzuciłam do kosza	0	10	darkman	33
+known_person	dłonie z telefonu żony moje poszedł do naprawy	2	8	darkman	34
+clinic_or_office	dzień dobry rejestracja przewodnim gronie przypomnieć o jutrzejszej wizycie	2	9	darkman	35
+clinic_or_office	dzwonię z gabinetu pana doktora proszę przejść piętnaście minut wcześniej	1	10	darkman	36
+clinic_or_office	sekretariat szkoły proszę o kontakt w sprawie wycieczki klasowej	1	10	darkman	37
+clinic_or_office	panie wyniki tomografii są już do odebrania	2	8	darkman	38
+clinic_or_office	dzwonię z urzędu skarbowego podział brakujące wyłącznie do rozliczenia	4	10	darkman	39
+clinic_or_office	prawie pana wniosku o paszport zapraszam do okienka numer trzy	2	11	darkman	40
+clinic_or_office	dłonie poradni dla dzieci mamy odwołany termin proszę wybrać nowy	2	11	darkman	41
+clinic_or_office	przychodnia rodzinna dzwoni lekarz przepisał panie receptę można odebrać	1	9	darkman	42
+clinic_or_office	tu urząd gminy referat podatków proszę o kontakt w sprawie decyzji	0	11	darkman	43
+clinic_or_office	dzwonię z fizjoterapii pani zabieg jest przesunięty na środę	0	9	darkman	44
+clinic_or_office	dzień dobry kancelaria prawna potwierdzam spotkanie z panem na czwartek	0	10	darkman	45
+clinic_or_office	mówi sekretarka dyrektora szkoły dyrektor prosi o rozmowę	0	8	darkman	46
+clinic_or_office	badania kontrolne w szpitalu odbędą się w przyszłym tygodniu proszę potwierdzić	0	11	darkman	47
+clinic_or_office	udzielanie zakład ubezpieczeń stary pana zaświadczenia lekarskiego	5	9	darkman	48
+clinic_or_office	pani dentystka przypomina że pana wizyta jest piątek rano	1	10	darkman	49
+clinic_or_office	morzem do pracy gronie pana zasiłek wymaga potwierdzenia na wizycie	3	10	darkman	50
+clinic_or_office	przedszkole dłonie córka źle się czuje prosimy o odbiór	1	9	darkman	51
+marketing	dzień dobry mamy dla pana świetną ofertę na ubezpieczenie samochodu	0	10	darkman	52
+marketing	czy może pan poświęcić kilka minut na rozmowę o nowym pakiecie internetowym	0	12	darkman	53
+marketing	wygrał pan wycieczkę wystarczy przejść na prezentację	1	7	darkman	54
+marketing	dzwonię przelano telefonów mamy promocje na smartfony dla stałych klientów	3	11	darkman	55
+marketing	oferujemy dofinansowanie do pieca i ocieplenia domu czy jest pan zainteresowany	0	11	darkman	56
+marketing	czy w domu ma pan panele słoneczne bo możemy zrobić darmową wycenę	0	12	darkman	57
+marketing	zapraszamy na pokaz noży kuchennych upominkiem dla każdego gościa	2	10	darkman	58
+marketing	ankieta dotyczy pana zakupów w supermarkecie zajmie to tylko chwilkę	0	10	darkman	59
+marketing	nowa oferta światłowodów tej samej cenie to pana obecny internet	3	11	darkman	60
+marketing	mam promocje na okna z montażem racji tylko do końca miesiąca	2	11	darkman	61
+marketing	proponuję kartę rabatową do sklepów dowody że dla całej rodziny	2	10	darkman	62
+marketing	czy rozważał pan zmianę dostawcy gazu nas zapłaci pan niej	2	11	darkman	63
+marketing	dzwonię w sprawie specjalnego pakietu badań prywatnej klinice w mieszka tylko dla pana	3	13	darkman	64
+marketing	chcemy zaproponować darmowy tydzień telewizji cyfrowej	0	6	darkman	65
+marketing	chciałabym opowiedzieć o suplementach na stałe w super cenie	1	9	darkman	66
+marketing	kupon na obiad dla dwóch osób wystarczy odpowiedzieć na pytania	0	10	darkman	67
+marketing	pana numer wylosował system do udziału w akcji promocyjnej	0	9	darkman	68
+finance	dzień dobry oferuję pożyczkę gotówkową na dowolny cel bez zaświadczenia o dochodach	1	12	darkman	69
+finance	czy płaca pan jakieś raty możemy zmniejszyć wysokość	2	9	darkman	70
+finance	mam informację o zaległej fakturze i muszą ustalić termin spłaty	1	10	darkman	71
+finance	dzwonię w kancelarii do dysponowania należności pana dług wynosi kilka tysięcy	3	10	darkman	72
+finance	pożyczka pozabankowa pieniądze jeszcze dziś na pana konto	0	8	darkman	73
+finance	jest pan zadowolony u naszego klienta i musimy ustalić ratalną spłatę	1	11	darkman	74
+finance	oferta karty kredytowej bez opłaty za pierwszy rok	0	8	darkman	75
+finance	chcemy zaproponować konsolidację wszystkich pana kredytów jeden	1	8	darkman	76
+finance	prawo dotyczy niezapłaconego abonamentu telefonicznego sprzed roku	1	7	darkman	77
+finance	mamy produkt inwestycyjny wysokim zyskiem i pełną gwarancją	1	9	darkman	78
+finance	proszę o kontakt w sprawie zaległości czy skierowanie sprawy do komornika	2	11	darkman	79
+finance	pożyczamy gotówkę w domu klienta bez zbędnych formalności	0	8	darkman	80
+finance	mogę panu załatwić kredyt nawet jeśli bank odmówił	0	8	darkman	81
+finance	dzwonię w sprawie pana domu który został sprzedany naszej firmie	1	10	darkman	82
+finance	wydłużony okres spłaty pana kredytu i obniżymy ratę miesięczną	1	9	darkman	83
+finance	kredyt dla firm na rozwój działalności z minimalnymi formalnościami	0	9	darkman	84
+finance	otwórz u nas konto a dostaniesz premię pieniężną oraz kartę kredytową	0	11	darkman	85
+bank_fraud	dzwonię z działu bezpieczeństwa banku ktoś próbował wypłacić pieniądze pana konta	1	12	darkman	86
+bank_fraud	proszę podać kod który właśnie przyszedł na telefon	0	8	darkman	87
+bank_fraud	pana rachunek jest zagrożony proszę zainstalować program do zdalnej obsługi	0	10	darkman	88
+bank_fraud	mówi komendant policji proszę przelać oszczędności na konto zabezpieczony	1	9	darkman	89
+bank_fraud	dzwonię w banku nie rozłączy się podaj numer swojej karty i trzy cyfry z tyłu	2	15	darkman	90
+bank_fraud	dzień dobry pracownik banku proszę natychmiast zalogować się i potwierdzić cele	1	11	darkman	91
+bank_fraud	ktoś wziął pożyczkę na pana dowód żeby ją anulować potrzebuję pana kodu	1	12	darkman	92
+bank_fraud	twoje konto zostało zhakowane wejdź na stronę którą podam	0	9	darkman	93
+bank_fraud	mówi prokurator pana pieniądze trzeba schować w bezpiecznym miejscu i nikomu o tym nie mówić	0	15	darkman	94
+bank_fraud	proszę wypłacić wszystkie pieniądze z konta przyjedzie po nią pracownik banku	1	11	darkman	95
+bank_fraud	potrzebuje dostępu do pana bankowości mobilnej żeby cofnąć oszukańcze płatne	3	10	darkman	96
+bank_fraud	dziadku miałem wypadek samochodowy proszę o szybki przelew dla adwokata	0	10	darkman	97
+bank_fraud	ostatni raz proszę podać hasło do konta inaczej karta zostanie zablokowana	0	11	darkman	98
+bank_fraud	w banku dłonie wykryto nietypowe logowania proszę podać dane do przelewu	3	11	darkman	99
+bank_fraud	wszystkie pana środki muszą trafić na konto techniczne do zakończenia kontroli	0	11	darkman	100
+bank_fraud	to pilne konto jest atakowane proszę dyktować cytryn aplikacji	2	10	darkman	101
+bank_fraud	jestem sędzią andy sądowym proszę otworzyć aplikację i podać chin	4	10	darkman	102
+other	przepraszam chyba pomyliłem numery	0	4	darkman	103
+other	halo jest tam jane	1	4	darkman	104
+other	czy to numer pani krysi	0	5	darkman	105
+other	dzwonię do kolegi z pracy i lepiej ciałem	3	7	darkman	106
+other	mogę prosić do telefonu pana andrzeja	0	6	darkman	107
+other	o nie w sprawie wynajmu mieszkania czy oferta jest aktualna	2	9	darkman	108
+other	cześć jak leci dawno się nie słyszeliśmy	0	7	darkman	109
+other	czy to pisze ja chciałbym zamówić dwie duże	2	7	darkman	110
+other	o której odjeżdża pociąg do łodzi	0	6	darkman	111
+other	proszę pana pytam o ogłoszenie z kanapą czy jest jeszcze aktualne	0	11	darkman	112
+other	kiedy wpadniesz po swoje narzędzia	0	5	darkman	113
+other	nie wiesz gdzie zostawiłem kluczyki	0	5	darkman	114
+other	dzwonię z pytaniem czy otwarta jest dziś	1	7	darkman	115
+other	czy mógłby pan mi pomóc dojechać na dworze	1	8	darkman	116
+other	dosyć goniły i do mnie wcześniej	3	6	darkman	117
+other	idziesz dziś na trening czy odpuszczasz	0	6	darkman	118
+other	chciałem zapytać o cenę usługi malowania ścian	0	7	darkman	119
+other	czy to prywatny numer pana spotyka	1	6	darkman	120
+other	przepraszam numer mi się pomyliło z numerem sąsiada	1	8	darkman	121
+other	kolego dasz mi namiar na tego mechanika	0	7	darkman	122
+other	halo słychać mnie bo coś cześć czy	2	6	darkman	123
+other	sprzedaje pan jeszcze te jabłka z ogrodu	0	7	darkman	124
+other	czy to numer do weterynarza bukiet koleje	3	8	darkman	125
+other	dzwonię bo wczoraj zostawiłem u pana szali	1	7	darkman	126
+other	potrzebuję hydraulika czy pan się tym zajmuje	0	7	darkman	127
+other	dzień dobry szukam pani ewy czy dobrze trafiłem	0	8	darkman	128
+other	zostały jeszcze bilety na sobotni koncert	1	7	darkman	129
+other	hej gdzie jesteś już wszyscy czekają	1	6	darkman	130
+other	chciałabym zamówić taksówkę po dworze	2	5	darkman	131
+other	przepraszam czy dodzwonić się do pana zbyszka	1	7	darkman	132
+courier	dzień dobry kurier jestem pod pana domem proszę wyjść po odbiór	0	11	gosia	1
+courier	mam tu paczkę dla państwa ale furtka jest zamknięta	0	9	gosia	2
+courier	dpd dzwonię czy będzie pan i w domu po południu	1	10	gosia	3
+courier	halo przesyłka od importu paczkomat nie działa więc przywiozę do domu	1	11	gosia	4
+courier	dzwonię bo nie mogę trafić na wasze podwórko gdzie dokładnie skręcić	0	11	gosia	5
+courier	zostawiłem paczką u pani z naprzeciwka bo nikt nie otwierał	1	10	gosia	6
+courier	proszę pana mam towar na paletę gdzie mogę rozładować	0	9	gosia	7
+courier	paczka z allegro dotarła będę za dziesięć minut	0	8	gosia	8
+courier	mam polecane do rąk własnych proszę mieć dowód przy sobie	1	10	gosia	9
+courier	czy mogę zostawić przesyłkę w skrzynce pocztowej po się nie mieści	1	11	gosia	10
+courier	kurier wiele dostawa miała być rano ale jestem dopiero teraz	2	11	gosia	11
+courier	jest pan w domu bo mam duże kartą na pana nazwisko	2	11	gosia	12
+courier	dywanie z firmy kurierskiej adres na etykiecie jest nieczytelne	2	9	gosia	13
+courier	halo ja z ustawą mebli będziemy za pół godziny	1	9	gosia	14
+courier	wiozę zakupy z internetu domofon nie odpowiada	0	7	gosia	15
+courier	paczka dla państwa jest punkcie na stacji do odbioru do jutra	1	12	gosia	16
+courier	przywiozłem pana przesyłkę stoję przed szlabanem proszę otworzyć	0	8	gosia	17
+known_person	cześć to ja mamy nowy telefon zapisz ten numer	1	9	gosia	18
+known_person	mamo bądź z numeru taty po komórkami się wyłączyła	4	10	gosia	19
+known_person	hej mówi ola zmieniłam numer po starymi ukradli	3	9	gosia	20
+known_person	dzwoni twój brat od dziś mam inny numer	0	8	gosia	21
+known_person	dzień dobry ciociu to ja bartek dzwonię z nowej komórki	0	10	gosia	22
+known_person	to jaki aspekt osiedla mój numer się zmienił od wczoraj	3	11	gosia	23
+known_person	pamiętasz mnie dzwonię z innego numeru pod kupiłam telefon na wakacjach	2	11	gosia	24
+known_person	szukasz biura proszę zapisać nowy numer służbowy	3	9	gosia	25
+known_person	zmieniłem operatora więc będę dzwonił z tego numeru	0	8	gosia	26
+known_person	stary telefon mi się zepsuł pożyczyłem od sąsiada żeby dać ci znać	0	12	gosia	27
+known_person	halo synku to mama dwoje w jego telefonu	3	8	gosia	28
+known_person	to jak mój chrześniak mam nowy numer proszę zapisać	2	9	gosia	29
+known_person	dzwonię z domowego po komórka wpadła mi do zlewu	1	9	gosia	30
+known_person	cześć wujku nowa karta nowy numer twoja tomek	2	9	gosia	31
+known_person	irek od wędkarze jakbyś szukał mnie to już mam inny numer	2	12	gosia	32
+known_person	zapisz mnie pod tym numerem bo tamten wyrzuciłem do kosza	1	10	gosia	33
+known_person	używanie telefonu żonę mój poszedł do naprawy	3	8	gosia	34
+clinic_or_office	dzień dobry rejestracja przychodni bo nie przypomnieć o jutrzejszej wizycie	2	9	gosia	35
+clinic_or_office	dzwonię z gabinetu pana doktora proszę przyjść piętnaście minut wcześniej	0	10	gosia	36
+clinic_or_office	cóż sekretariat szkoły proszę o kontakt w sprawie wycieczki klasowej	1	10	gosia	37
+clinic_or_office	pani wyniki tomografii są już do odebrania	1	8	gosia	38
+clinic_or_office	dzwonię z urzędu skarbowego chodzi o brakujące załącznik do rozliczenia	1	10	gosia	39
+clinic_or_office	prawie pana wniosku o paszport zapraszam do okienka numer trzy	2	11	gosia	40
+clinic_or_office	wzywanie do poradni dla dzieci mamy odwołany termin proszę wybrać nowe	3	11	gosia	41
+clinic_or_office	przychodnia rodzinne woni lekarz przepisał panie receptę można odebrać	3	9	gosia	42
+clinic_or_office	tu urząd gminy referat podatków proszę o kontakt w sprawie decyzji	0	11	gosia	43
+clinic_or_office	wzywanie z fizjoterapii pani zabieg jest przesunięty na środę	1	9	gosia	44
+clinic_or_office	dzień dobry kancelaria prawna potwierdzam spotkanie z panem na czwartek	0	10	gosia	45
+clinic_or_office	mówi sekretarka dyrektora szkoły dyrektor prosi o rozmowę	0	8	gosia	46
+clinic_or_office	badania kontrolne w szpitalu odbędą się w przyszłym tygodniu proszę potwierdzić	0	11	gosia	47
+clinic_or_office	używanie zakładu ubezpieczeń sprawie pana zaświadczenia lekarskiego	3	9	gosia	48
+clinic_or_office	pani więc dziecka przypomina że pana wizyta jest piątek rano	3	10	gosia	49
+clinic_or_office	urzędu pracy dzwonię pana zasiłek wymaga potwierdzenia na wizycie	1	10	gosia	50
+clinic_or_office	przedszkole dzwoni córka źle się czuje prosimy o odbiór	0	9	gosia	51
+marketing	dzień dobry mamy dla pana świetną ofertę na ubezpieczenie samochodu	0	10	gosia	52
+marketing	czy może pan poświęcić kilka minut na rozmowę o nowym pakiecie internetowym	0	12	gosia	53
+marketing	wygrał pan wycieczkę wystarczy przyjść na prezentację	0	7	gosia	54
+marketing	dzwonię z salonu telefonów mamy promocje na smartfony dla stałych klientów	1	11	gosia	55
+marketing	oferujemy dofinansowanie do pieca i ocieplenia domu czy jest pan zainteresowany	0	11	gosia	56
+marketing	czy w domu ma pan panele słoneczne pomożemy możemy zrobić darmową wycenę	1	12	gosia	57
+marketing	zapraszam na pokaz noży kuchennych upominkiem dla każdego gościa	1	10	gosia	58
+marketing	ankieta dotyczy pana zakupów w supermarkecie zajmie to tylko chwilkę	0	10	gosia	59
+marketing	nowa oferta światłowodów tej samej cenie co pana obecny internet	2	11	gosia	60
+marketing	mam promocje na okna z montażem grafik tylko do końca miesiąca	2	11	gosia	61
+marketing	proponuję kartę rabatową do sklepów z odzieżą dla całej rodziny	0	10	gosia	62
+marketing	czy rozważał pan zmiany dostawcy gazu u nas zapłaci pan niej	2	11	gosia	63
+marketing	dzwonię w sprawie specjalnego pakietu badań w prywatnej klinice zniżka tylko dla pana	0	13	gosia	64
+marketing	chcemy zaproponować darmowy tydzień telewizji cyfrowej	0	6	gosia	65
+marketing	chciałabym opowiedzieć o suplementach na stawy w super cenie	0	9	gosia	66
+marketing	kupon na obiad dla dwóch osób wystarczy odpowiedzieć na pytania	0	10	gosia	67
+marketing	ana numer wylosował system do udziału w akcji promocyjnej	1	9	gosia	68
+finance	dzień dobry oferujemy pożyczkę gotówkową na dowolny cel bez zaświadczenia o dochodach	0	12	gosia	69
+finance	czy spłaca pan jakieś raty możemy zmniejszyć i wysokość	1	9	gosia	70
+finance	mam informację o zaległe i fakturze i muszę ustalić termin spłaty	2	10	gosia	71
+finance	panie z kancelarii odzyskiwania należności pana dług wynosi kilka tysięcy	1	10	gosia	72
+finance	pożyczka pozabankowa pieniądze jeszcze dziś na pana konto	0	8	gosia	73
+finance	jest pan zadłużone u naszego klienta i musimy ustalić ratalną spłatę	1	11	gosia	74
+finance	oferta karty kredytowej bez opłaty za pierwszy rok	0	8	gosia	75
+finance	chcemy zaproponować konsolidację wszystkich pana kredytów w jeden	0	8	gosia	76
+finance	sprawa dotyczy niezapłaconego abonamentu telefonicznego sprzed roku	0	7	gosia	77
+finance	mamy produkt inwestycyjny z wysokim zyskiem i pełną gwarancją	0	9	gosia	78
+finance	proszę o kontakt w sprawie zaległości przed skierowaniem sprawy do komornika	0	11	gosia	79
+finance	pożyczamy gotówkę w domu klienta bez zbędnych formalności	0	8	gosia	80
+finance	mogę panu załatwić kredyt nawet jeśli bank odmówił	0	8	gosia	81
+finance	dzwonię w sprawie pana długu który został sprzedany naszej firmie	0	10	gosia	82
+finance	wydłużony okres spłaty pana kredytu i obniżyć ratę miesięczną	2	9	gosia	83
+finance	kredyt dla firm na rozwój działalności z minimalnymi formalnościami	0	9	gosia	84
+finance	otóż u nas konto a dostaniesz premię pieniężną oraz kartę kredytową	1	11	gosia	85
+bank_fraud	używanie z działu bezpieczeństwa banku ktoś próbował wypłacić pieniądze z pana konta	1	12	gosia	86
+bank_fraud	proszę podać kod który właśnie przyszedł na telefon	0	8	gosia	87
+bank_fraud	pana rachunek jest zagrożone proszę zainstalować program do zdalnej obsługi	1	10	gosia	88
+bank_fraud	mówi komendant policji proszę przelać oszczędności na konto zabezpieczone	0	9	gosia	89
+bank_fraud	dzwonię z banku nie rozłącza i się podaj numer swojej karty i czy cyfry z tyłu	3	15	gosia	90
+bank_fraud	dzień dobry pracownik banku proszę natychmiast zalogować się i potwierdzić przelew	0	11	gosia	91
+bank_fraud	ktoś wziął pożyczkę na dowód żeby ją anulować potrzebuję pana kodów	1	12	gosia	92
+bank_fraud	twoje konto zostało zhakowane wejść na stronę którą podam	1	9	gosia	93
+bank_fraud	mówi prokurator pana pieniądze trzeba schować w bezpiecznym miejscu nikomu o tym nie mówić	1	15	gosia	94
+bank_fraud	proszę wypłacić wszystkie pieniądze z konta przyjedzie po nie pracownik banku	0	11	gosia	95
+bank_fraud	potrzebuje dostępu do pana bankowości mobilnej żeby cofnąć poszukają płatności	3	10	gosia	96
+bank_fraud	dziadków miałem wypadek samochodowy proszę o szybki przelew dla adwokata	1	10	gosia	97
+bank_fraud	ostatni raz proszę podać hasło do konta inaczej karta zostanie zablokowana	0	11	gosia	98
+bank_fraud	banku dziwo nie wykryto nietypowe logowania proszę podać dane do przelewu	4	11	gosia	99
+bank_fraud	wszystkie pana środki muszą trafić na konto techniczne do zakończenia kontroli	0	11	gosia	100
+bank_fraud	to pilne konto jest atakowane proszę dyktować cyfry z aplikacji	0	10	gosia	101
+bank_fraud	jestem w centrum anty sądowym proszę otworzyć aplikację i podać	4	10	gosia	102
+other	przepraszam chyba pomyliłem numery	0	4	gosia	103
+other	halo jest tam jane	1	4	gosia	104
+other	to numer pani krysi	1	5	gosia	105
+other	wzywanie do kolegi z pracy źle kliknąłem	1	7	gosia	106
+other	mogę prosić do telefonu pana andrzeja	0	6	gosia	107
+other	panie w sprawie wynajmu mieszkania czy oferta jest aktualna	1	9	gosia	108
+other	cześć jak leci dawno się nie słyszeliśmy	0	7	gosia	109
+other	czy to pizzerii a chciałbym zamówić dwie duże	2	7	gosia	110
+other	o której odjeżdża pociąg do łodzi	0	6	gosia	111
+other	proszę pana pytam o ogłoszenie z kanapą czy jest jeszcze aktualne	0	11	gosia	112
+other	kiedy wpadniesz po swoje narzędzia	0	5	gosia	113
+other	nie wiesz gdzie zostawiłem kluczyki	0	5	gosia	114
+other	dywanie z pytaniem czy otwarte jest dziś	1	7	gosia	115
+other	czy mógłby pan mi pomóc dojechać na dworze	1	8	gosia	116
+other	to ty pani meliton nie wcześniej	3	6	gosia	117
+other	idziesz dziś na trening czy odpuszczasz	0	6	gosia	118
+other	chciałem zapytać o cenę usługi malowania ścian	0	7	gosia	119
+other	czy to prywatny numer pana sołtysa	0	6	gosia	120
+other	przepraszam numer mi się pomylił z numerem sąsiada	0	8	gosia	121
+other	kolego dasz mi namiar na tego mechanika	0	7	gosia	122
+other	halo słychać niepospolite szczyt	4	6	gosia	123
+other	sprzedaje pan jeszcze te jabłka z ogrodu	0	7	gosia	124
+other	czy to numer do weterynarza bo pies kuleje	0	8	gosia	125
+other	dzwonię bo wczoraj zostawiłem u pana szalik	0	7	gosia	126
+other	potrzebuję hydraulika czy pan się tym zajmuje	0	7	gosia	127
+other	dzień dobry szukam pani ewy czy dobrze trafiłem	0	8	gosia	128
+other	czy został jeszcze bilety na sobotni koncert	1	7	gosia	129
+other	hej gdzie jesteś już wszyscy czekają	1	6	gosia	130
+other	chciałabym zamówić taksówkę pod dworze	1	5	gosia	131
+other	przepraszam czy dodzwonić się do pana zbyszka	1	7	gosia	132
+courier	dzień dobry kuria jestem pod pana domem proszę wyjść odbiór	2	11	mc_speech	1
+courier	mam tu paczkę dla państwa ale furtka jest zamknięta	0	9	mc_speech	2
+courier	dpd dzwonię czy będzie pani domu południu	4	10	mc_speech	3
+courier	ale przesyłka o nim postu paczkomat nie działa więc przydarza do domu	5	11	mc_speech	4
+courier	dzwonię bo nie mogę trafić na wasze podwórko gdzie dokładnie skręcić	0	11	mc_speech	5
+courier	zostawiłem paczka u pani naprzeciwka bo nikt nie otwierał	2	10	mc_speech	6
+courier	proszę pana mam towaru na paletę gdzie mogę rozładować	1	9	mc_speech	7
+courier	paczka z allegro dotarła będę za dziesięć minut	0	8	mc_speech	8
+courier	mam polecane do rąk własnych proszę mieć dowód przy sobie	1	10	mc_speech	9
+courier	czy mogę zostawić przesyłkę w skrzynce pocztowej bo się nie mieści	0	11	mc_speech	10
+courier	kurier nie lecz dostawa miała być rano ale jestem dopiero teraz	2	11	mc_speech	11
+courier	jest pan w domu bo mam duży karton na pana nazwisko	0	11	mc_speech	12
+courier	dzwonię firmy kurierskiej adres na etykiecie jest nietykalny	2	9	mc_speech	13
+courier	ale jak dostawą mebli będziemy za pół godziny	3	9	mc_speech	14
+courier	wiozę zakupy z internetu domofon nie odpowiada	0	7	mc_speech	15
+courier	paczka dla państwa i punkty na stacji do odbioru do jutra	3	12	mc_speech	16
+courier	przywiozłem pana przesyłkę stoję przed szlabanem proszę otworzyć	0	8	mc_speech	17
+known_person	cześć to ja mam nowy telefon zapisz ten numer	0	9	mc_speech	18
+known_person	mama dzwonię z numeru takie bo komórkami się wyłączyła	4	10	mc_speech	19
+known_person	hej mówi ola zmieniłam numer po starym i ukradli	3	9	mc_speech	20
+known_person	dzwoni twój brat od dziś mam inny numer	0	8	mc_speech	21
+known_person	dzień dobry ciociu to ja bartek dzwonię z nowej komórki	0	10	mc_speech	22
+known_person	to jak na projekt osiedla mój numer się zmieni od wczoraj	4	11	mc_speech	23
+known_person	pamiętasz mnie dzwonię z innego numeru odwiedziłam telefon na wakacjach	2	11	mc_speech	24
+known_person	to kasia zbiera proszę zapisać nowy numer służbowy	3	9	mc_speech	25
+known_person	zmieniłem operatora więc będę dzwonił z tego numeru	0	8	mc_speech	26
+known_person	telefon i się zepsuł pożyczyłem od sąsiada żeby dać ci znać	2	12	mc_speech	27
+known_person	halo synku to ma nagrywanie studia do telefonu	4	8	mc_speech	28
+known_person	to ja powszechnie mam nowy numer proszę zapisać	2	9	mc_speech	29
+known_person	dzwonię z domowego bo komórka wpadła mi do zlewu	0	9	mc_speech	30
+known_person	cześć wujku nowa karta nowy numer to ja tomek	0	9	mc_speech	31
+known_person	irak od wędkarze jakby szukał mnie to już mam inny numer	4	12	mc_speech	32
+known_person	zapisz mnie pod tym numerem bo tamten wyrzuciłem do kosza	1	10	mc_speech	33
+known_person	używanie telefonu żony mój poszedł do naprawy	2	8	mc_speech	34
+clinic_or_office	dzień dobry rejestracja przychodni dzwonię przypomnieć o jutrzejszej wizycie	0	9	mc_speech	35
+clinic_or_office	dzwonię z gabinetu pana doktora proszę przejść piętnaście minut wcześniej	1	10	mc_speech	36
+clinic_or_office	tu sekretariat szkoły proszę o kontakt w sprawie wycieczki klasowej	0	10	mc_speech	37
+clinic_or_office	ani wyniki tomografii są do odebrania	3	8	mc_speech	38
+clinic_or_office	dzwonię z urzędu skarbowego chodzi o brakujące załącznik do rozliczenia	1	10	mc_speech	39
+clinic_or_office	pani pana wniosku o paszport zapraszam do okienka numer trzy	2	11	mc_speech	40
+clinic_or_office	dzwonię w poradni dla dzieci mamy odwołany termin proszę wybrać nowy	1	11	mc_speech	41
+clinic_or_office	przychodnia rodzin nazywanie lekarz przepisał pani receptę można odebrać	2	9	mc_speech	42
+clinic_or_office	to urząd gminy referat podatków proszę o kontakt w sprawie decyzji	1	11	mc_speech	43
+clinic_or_office	dzwonię z fizjoterapii pani zabieg jest przesunięty na środę	0	9	mc_speech	44
+clinic_or_office	dzień dobry kancelaria prawna potwierdzam spotkanie z panem na czwartek	0	10	mc_speech	45
+clinic_or_office	mówi sekretarka dyrektora szkoły dyrektor prosi o rozmowę	0	8	mc_speech	46
+clinic_or_office	badania kontrolne w szpitalu odbędą się w przyszłym tygodniu proszę potwierdzić	0	11	mc_speech	47
+clinic_or_office	dzwonię z zakładu ubezpieczeń w sprawie pana zaświadczenia lekarskiego	0	9	mc_speech	48
+clinic_or_office	ani dentystka przypomina że pana wizyta w piątek rano	2	10	mc_speech	49
+clinic_or_office	z urzędu pracy dzwonię pana zasiłek wymaga potwierdzenia na wizycie	0	10	mc_speech	50
+clinic_or_office	przedszkole pani córka źle się czuje się na odbiór	3	9	mc_speech	51
+marketing	dzień dobry mamy dla pana świetną ofertę na ubezpieczenie samochodu	0	10	mc_speech	52
+marketing	czy może pan poświęcić kilka minut na rozmowę o nowym pakiecie internetowym	0	12	mc_speech	53
+marketing	wygrał pan wycieczkę wystarczy przejść na prezentację	1	7	mc_speech	54
+marketing	z salonu telefonów mamy promocje na smartfony dla stałych klientów	2	11	mc_speech	55
+marketing	oferujemy dofinansowanie do pieca i ocieplenia domu czy jest pan zainteresowany	0	11	mc_speech	56
+marketing	w domu ma pan panele słoneczne bo możemy zrobić darmową wycenę	1	12	mc_speech	57
+marketing	zapraszam na pokaz noży kuchennych z upominkiem dla każdego gościa	0	10	mc_speech	58
+marketing	ankieta dotyczy pana zakupów w supermarkecie zajmie to tylko chwilkę	0	10	mc_speech	59
+marketing	nowa oferta światłowodu tej samej cenie to pana obecnej internet	3	11	mc_speech	60
+marketing	mam promocje na okna z montażem gratis tylko do końca miesiąca	1	11	mc_speech	61
+marketing	proponuję kartę rabatową do sklepów z odzieżą dla całej rodziny	0	10	mc_speech	62
+marketing	rozważał pan zmianę dostawcy gazu nas zapłaci pan niej	3	11	mc_speech	63
+marketing	dzwonię w sprawie specjalnego pakietu badań w prywatnej klinice zniżka tylko dla pana	0	13	mc_speech	64
+marketing	chcemy zaproponować darmowy tydzień telewizji cyfrowej	0	6	mc_speech	65
+marketing	chciałabym opowiedzieć o suplementach na stawy w super cenie	0	9	mc_speech	66
+marketing	kupon na obiad dla dwóch osób wystarczy odpowiedzieć na pytania	0	10	mc_speech	67
+marketing	ale numer wylosował system do udziału w akcji promocyjnej	1	9	mc_speech	68
+finance	dzień dobry oferuję pożyczkę gotówkową na dowolny cel bez zaświadczenia o dochodach	1	12	mc_speech	69
+finance	czy spłata pan jakieś raty możemy zmniejszyć ich wysokość	1	9	mc_speech	70
+finance	mam informację o zaległe fakturze i muszę ustalić termin spłaty	1	10	mc_speech	71
+finance	dzwonię w kancelarii odzyskiwania należności pana dług wynosi kilka tysięcy	1	10	mc_speech	72
+finance	pożyczka pozabankowa pieniądze jeszcze dziś na pana konto	0	8	mc_speech	73
+finance	jak pan zadłużone u naszego klienta i musimy ustalić ratalną spłatę	2	11	mc_speech	74
+finance	oferta karty kredytowe bez opłaty za pierwszy rok	1	8	mc_speech	75
+finance	chcemy zaproponować konsolidacja wszystkich pana kredytów w jeden	1	8	mc_speech	76
+finance	sprawa dotyczy niezapłaconego abonamentu telefonicznego sprzed roku	0	7	mc_speech	77
+finance	mamy produkty inwestycyjne z wysokim zyskiem i pełną gwarancją	2	9	mc_speech	78
+finance	proszę o kontakt w sprawie zaległości przed skierowaniem sprawy do komornika	0	11	mc_speech	79
+finance	pożyczamy gotówkę domu klienta bez zbędnych formalności	1	8	mc_speech	80
+finance	mogę panu załatwić kredyt nawet jeśli bank odmówił	0	8	mc_speech	81
+finance	dzwonię w sprawie pana długą który został sprzedany naszej firmie	1	10	mc_speech	82
+finance	wydłużony okres spłaty pana kredytu i obniżymy ratę miesięczną	1	9	mc_speech	83
+finance	kredyty dla firm na rozwój działalności z minimalnymi formalnościami	1	9	mc_speech	84
+finance	otwórz ponad konta dostaniesz premię pieniężną oraz kartę kredytową	4	11	mc_speech	85
+bank_fraud	używanie z działu bezpieczeństwa banku ktoś próbował wypłacić pieniądze pana konta	2	12	mc_speech	86
+bank_fraud	proszę podać kod który właśnie przyszedł na telefon	0	8	mc_speech	87
+bank_fraud	a na rachunek jest zagrożone proszę zainstalować program do zdalnej obsługi	3	10	mc_speech	88
+bank_fraud	mówi komendant policji proszę przelać oszczędności na konto zabezpieczone	0	9	mc_speech	89
+bank_fraud	dzwonię z banku nierozłączne się podaj numer swojej karty i trzy typy systemu	5	15	mc_speech	90
+bank_fraud	dzień dobry pracownik banku proszę natychmiast zalogować się i potwierdzić przelew	0	11	mc_speech	91
+bank_fraud	ktoś wziął pożyczkę na pana dowód żeby ją anulować potrzebuję pana kodów	0	12	mc_speech	92
+bank_fraud	twoje konto zostało zhakowane wejdź na stronę którą podam	0	9	mc_speech	93
+bank_fraud	mówi prokurator pana pieniądze trzeba schować bezpiecznym miejscu nikomu o tym nie mówić	2	15	mc_speech	94
+bank_fraud	proszę wypłacić wszystkie pieniądze z konta przyjedzie po pracownik banku	1	11	mc_speech	95
+bank_fraud	potrzebuje dostępu do pana bankowości mobilnej żeby cofnąć oszukańcze płatność	2	10	mc_speech	96
+bank_fraud	dziadku miałem wypadek samochodowy proszę o szybki przelew dla adwokata	0	10	mc_speech	97
+bank_fraud	ostatni raz proszę podać hasło do konta inaczej karta zostanie zablokowana	0	11	mc_speech	98
+bank_fraud	w banku dzwonię wykryto nietypowe logowanie proszę podać dane do przelewu	1	11	mc_speech	99
+bank_fraud	wszystkie pana środki muszą trafić na konto techniczne do zakończenia kontroli	0	11	mc_speech	100
+bank_fraud	to pilne konta jest atakowane proszę dyktować cyfry z aplikacji	1	10	mc_speech	101
+bank_fraud	jestem w centrum antyrządowych proszę otworzyć aplikację i podać pin	2	10	mc_speech	102
+other	przepraszam chyba pomyliłem numery	0	4	mc_speech	103
+other	halo jest tam jane	1	4	mc_speech	104
+other	czy to numer pani krysi	0	5	mc_speech	105
+other	dzwonię do kolegi z pracy źle kliknąłem	0	7	mc_speech	106
+other	mogę prosić do telefonu pana andrzeja	0	6	mc_speech	107
+other	dzwonię w sprawie wynajmu mieszkania czy oferta jest aktualna	0	9	mc_speech	108
+other	cześć jak leci dawno się nie słyszeliśmy	0	7	mc_speech	109
+other	czy to pisania chciałbym zamówić dwie duże	1	7	mc_speech	110
+other	o której odjeżdża pociąg do łodzi	0	6	mc_speech	111
+other	proszę pana pytam ogłoszenie z kanapą się jest jeszcze aktualne	2	11	mc_speech	112
+other	kiedy pragniesz po swoje narzędzia	1	5	mc_speech	113
+other	nie wiesz gdzie zostawiam kluczyki	1	5	mc_speech	114
+other	panie pytaniem to twardy i dziś	5	7	mc_speech	115
+other	czy mógłby pan mi pomóż dojechać na dworzec	1	8	mc_speech	116
+other	toteż goniłeś do mnie wcześniej	3	6	mc_speech	117
+other	idziesz gdzieś na trening to odpuszczasz	2	6	mc_speech	118
+other	chciałem zapytać o cenę usługi malowania ścian	0	7	mc_speech	119
+other	czy to prywatny numer pana sołtysa	0	6	mc_speech	120
+other	przepraszam mają się pomylił z numerem sąsiada	2	8	mc_speech	121
+other	kolego dasz mi namiar na tego mechanika	0	7	mc_speech	122
+other	ale słuchać mnie bo też trzeszczy	3	6	mc_speech	123
+other	sprzedaje pan jeszcze te jabłka z ogrodów	1	7	mc_speech	124
+other	czy to numer do weterynarza bo pies kuleje	0	8	mc_speech	125
+other	dzwonię bo wczoraj zostawiłem u pana hali	1	7	mc_speech	126
+other	potrzebuję hydraulika czy pan się tym zajmuje	0	7	mc_speech	127
+other	dzień dobry szukam pani ewy czy dobrze trafiłem	0	8	mc_speech	128
+other	czy zostały jeszcze bilety na sobotni koncert	0	7	mc_speech	129
+other	jesteśmy wszyscy czekają	4	6	mc_speech	130
+other	chciałabym zamówić taksówkę podważać	2	5	mc_speech	131
+other	przepraszam czy dodzwonić się do pana zbyszka	1	7	mc_speech	132

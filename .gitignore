@@ -29,6 +29,9 @@ phone/src/main/assets/vosk-model-*/
 *.ogg
 *.m4a
 *.mp3
+*.aiff
+*.flac
+scripts/ml/audio/
 
 # Python
 __pycache__/

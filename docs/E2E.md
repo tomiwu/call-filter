@@ -106,10 +106,12 @@ The helper `scripts/e2e/ui.py` finds a view by the end of its resource id (`:id/
 | `answer_delay` | `answer_delay` | Sets the ring delay to 5 s. An unknown caller (`+48111000011`, with a greeting) calls. The log (`logcat -v epoch`, tag `CallFilter`) has the line `ring: decision Ring, answer after 5000 ms` and then `answer: requested`. The time between the two lines must be at least 4.8 s and at most 8 s: the filter does not answer before the delay. | `answered-after-delay` |
 | `hangup_during_delay` | `hangup_during_delay` | Sets the ring delay to 5 s. An unknown caller (`+48111000012`) calls and hangs up after 2 s. The harness waits 5 s more. The log has no `answer:`, no `screening: started` and no greeting. The provider has one row: direction `missed`, empty note. | `no-answer-no-note` |
 | `missed_contact` | `missed_contact` | The harness clears the call log. Base `contact_rings`. The caller hangs up and nobody answered. The provider has one row: direction `missed`, empty note. | `missed-no-note` |
+| `clips_all` | `clips_settings` | Copies a test clip to `files/connecting.wav`, `files/ask_again.wav` and `files/cannot_talk.wav` (the three extra clips, issue #65). Opens the settings screen with `am start -n` (the screen is not exported, and the harness runs as root). The harness scrolls until each clip status shows its file name. | `clips-all-imported` |
+| `clips_none` | `clips_settings` | Deletes the three clip files. Opens the settings screen. Each clip status must show the rule for a missing clip: `connecting` mutes the caller and rings with no message, `ask_again` asks no second question and passes an unclear call, `cannot_talk` hangs up with no message. | `clips-none-imported` |
 
 The rows of `scenarios.tsv` run with a ring delay of 0 (the harness sets it before each call), so the filter answers at once as before. The harness sets the delay with the debug provider: `adb shell content call --uri content://io.github.tomiwu.callfilter.debug.calllog/entries --method answer_delay --arg 5`. The answer holds the stored value (`answer_delay_s=5`). The provider has no other write command, and a release build has no provider. The harness sets the delay back to 0 at the end.
 
-Failure results name the step that failed, for example `delay-not-set`, `no-ring-line`, `no-answer`, `answered-at-<seconds>s`, `answered`, `pad-no-number`, `no-call-button`, `no-outbound-call`, `no-end-button`, `call-not-ended`, `no-number-on-screen`, `no-log-row`, `rows=<n>`, `bad-log-row(<direction>	<note>)`, `note-not-on-screen`.
+Failure results name the step that failed, for example `delay-not-set`, `no-ring-line`, `no-answer`, `answered-at-<seconds>s`, `answered`, `pad-no-number`, `no-call-button`, `no-outbound-call`, `no-end-button`, `call-not-ended`, `no-number-on-screen`, `no-log-row`, `rows=<n>`, `bad-log-row(<direction>	<note>)`, `note-not-on-screen`, `clip-not-shown(<file>)`, `rule-not-shown(<text>)`.
 
 The debug provider is `content://io.github.tomiwu.callfilter.debug.calllog/entries` (columns `direction`, `number`, `started_at`, `duration`, `note`). A release build has no such provider.
 
@@ -217,3 +219,19 @@ Status: the scripts were written for issue #78 in a sandbox with no macOS, no Sw
 ## Target safety
 
 The scripts talk to one emulator only. `ANDROID_SERIAL` must start with `emulator-`. If it is not set, exactly one emulator must be online. The scripts refuse a real phone, even when it is the only device on USB.
+
+## Clips (issue #65)
+
+The settings screen has an import slot for each extra clip next to the greeting: `connecting`, `ask_again`
+and `cannot_talk`. They use the same import path and the same size checks as the greeting, and the copy is
+private to the app. The rules for a missing clip are in `ClipSlot` and `clipAction` in `:core`:
+
+| Clip | When it is missing |
+| --- | --- |
+| `connecting` | The app mutes the caller and rings the owner with no message. |
+| `ask_again` | The app asks no second question. The call passes as Unclear. |
+| `cannot_talk` | The app hangs up with no message. |
+
+`SpeakerClipPlayer` and `SpeakerGreetingPlayer` share one player (`SpeakerFilePlayer`): the same call stream, the same
+full volume. The rows `clips_all` and `clips_none` check the status text of the settings screen. The flow
+does not play the clips yet: a later issue connects them.

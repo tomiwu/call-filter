@@ -14,6 +14,7 @@ import io.github.tomiwu.callfilter.app.audio.customGreetingFile
 import io.github.tomiwu.callfilter.app.audio.greetingDurationMillis
 import io.github.tomiwu.callfilter.app.audio.hasCustomGreeting
 import io.github.tomiwu.callfilter.app.audio.importPicked
+import io.github.tomiwu.callfilter.app.audio.importPickedClip
 import io.github.tomiwu.callfilter.app.audio.removeGreeting
 import io.github.tomiwu.callfilter.app.ifPresent
 import io.github.tomiwu.callfilter.app.settings.ScreeningSettings
@@ -24,7 +25,7 @@ import io.github.tomiwu.callfilter.core.statusRows
 
 /**
  * Edge: the settings of the call filter. Rows: the filter switch, the ring delay ("Answer after", 0 to 30 s),
- * the greeting (import, play, remove),
+ * the greeting (import, play, remove), the three extra clips (the same buttons and a status for each),
  * the Telegram notice (off by default; the token and the chat id only in masked fields) and a status block.
  * It has no branch: the pure helpers in SettingsScreen.kt and `:core` decide.
  * It never logs the token or the chat id, and it never fills a secret back into a field.
@@ -33,6 +34,7 @@ class ScreeningSettingsActivity : Activity() {
     private val settings by lazy { ScreeningSettings(this) }
     private val telegram by lazy { TelegramDeviceSettings(this) }
     private val player by lazy { GreetingTestPlayer(this) }
+    private val clips by lazy { ClipRows(this, settings) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -51,6 +53,7 @@ class ScreeningSettingsActivity : Activity() {
         onClick(R.id.settings_greeting_import) { startActivityForResult(greetingPickerIntent(), REQUEST_PICK_GREETING) }
         onClick(R.id.settings_greeting_play) { player.play().onLeft { toast(R.string.settings_play_failed) } }
         onClick(R.id.settings_greeting_remove) { removeAndRender() }
+        eachClip { slot -> clips.wire(slot, ::render) }
         onClick(R.id.settings_telegram_save) { saveTelegramAndRender() }
     }
 
@@ -61,6 +64,7 @@ class ScreeningSettingsActivity : Activity() {
 
     override fun onDestroy() {
         player.stop()
+        clips.stopAll()
         super.onDestroy()
     }
 
@@ -75,6 +79,10 @@ class ScreeningSettingsActivity : Activity() {
             toast(IMPORT_MESSAGES.getValue(importPicked(this, uri)))
             render()
         }
+        pickedClip(requestCode, resultCode, data, Intent::getData).ifPresent { (slot, uri) ->
+            toast(CLIP_IMPORT_MESSAGES.getValue(importPickedClip(this, slot, uri)))
+            render()
+        }
     }
 
     private fun render() {
@@ -83,6 +91,7 @@ class ScreeningSettingsActivity : Activity() {
         find<SeekBar>(R.id.settings_answer_delay).progress = settings.answerDelaySeconds()
         showAnswerDelay(settings.answerDelaySeconds())
         renderGreeting()
+        eachClip(clips::render)
         find<TextView>(R.id.settings_telegram_token_status).text =
             getString(R.string.settings_telegram_token_status, getString(secretStatusRes(telegram.hasToken())))
         find<TextView>(R.id.settings_telegram_chat_status).text =

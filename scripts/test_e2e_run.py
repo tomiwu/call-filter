@@ -208,6 +208,43 @@ class RunTest(unittest.TestCase):
         time.sleep(0.3)
         self.assertEqual((self.dir / "poll").read_text(), polls)
 
+    def clips_dump(self, *texts: str) -> None:
+        nodes = "".join(f'<node text="{text}" resource-id="PKG:id/clip_summary" bounds="[0,0][1,1]" />' for text in texts)
+        (self.dir / "ui.xml").write_text(f"<hierarchy>{nodes}</hierarchy>".replace("PKG", PKG))
+
+    def test_clips_all_pushes_three_files_and_passes_when_each_status_shows_its_file(self) -> None:
+        self.clips_dump("connecting.wav (1.2 s)", "ask_again.wav (1.4 s)", "cannot_talk.wav (1.6 s)")
+        result = self.run_script("clips_all")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("| clips_all | clips_settings | clips-all-imported | clips-all-imported | PASS |", self.summary())
+        calls = (self.dir / "calls.log").read_text()
+        for name in ("connecting.wav", "ask_again.wav", "cannot_talk.wav"):
+            self.assertIn(f"files/{name}", calls)
+        self.assertIn("ScreeningSettingsActivity", calls)
+
+    def test_clips_all_fails_when_one_status_is_missing(self) -> None:
+        self.clips_dump("connecting.wav", "cannot_talk.wav")
+        result = self.run_script("clips_all")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("clip-not-shown(ask_again.wav) | FAIL", self.summary())
+
+    def test_clips_none_removes_the_files_and_passes_when_each_status_shows_its_rule(self) -> None:
+        self.clips_dump(
+            "Not imported. The app mutes the caller and rings you with no message.",
+            "Not imported. The app asks no second question and passes an unclear call.",
+            "Not imported. The app hangs up with no message.",
+        )
+        result = self.run_script("clips_none")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("| clips_none | clips_settings | clips-none-imported | clips-none-imported | PASS |", self.summary())
+        self.assertIn("rm -f files/ask_again.wav", (self.dir / "calls.log").read_text())
+
+    def test_clips_none_fails_when_a_clip_still_shows_as_imported(self) -> None:
+        self.clips_dump("connecting.wav", "Not imported. The app asks no second question.", "x")
+        result = self.run_script("clips_none")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("rule-not-shown(mutes the caller and rings you with no message) | FAIL", self.summary())
+
     def test_a_name_that_matches_no_row_exits_non_zero(self) -> None:
         self.assertEqual(self.run_script("no_such_row").returncode, 1)
 

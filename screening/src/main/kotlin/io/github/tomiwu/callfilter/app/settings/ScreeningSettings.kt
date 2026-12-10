@@ -1,13 +1,14 @@
 package io.github.tomiwu.callfilter.app.settings
 
 import android.content.Context
+import io.github.tomiwu.callfilter.core.ClipSlot
 import io.github.tomiwu.callfilter.core.DEFAULT_ANSWER_DELAY_SECONDS
 import io.github.tomiwu.callfilter.core.clampAnswerDelaySeconds
 
 /**
  * Edge: the settings of the call filter in private app preferences.
  * The Telegram values live in [TelegramDeviceSettings].
- * This class holds the filter switch, the name of the greeting and the ring delay.
+ * This class holds the filter switch, the names of the greeting and of the extra clips, and the ring delay.
  */
 class ScreeningSettings(
     context: Context,
@@ -28,6 +29,16 @@ class ScreeningSettings(
         prefs.edit().putString(KEY_GREETING_NAME, name).apply()
     }
 
+    /** The file name that the owner picked for the clip of [slot]. Empty when none was stored. */
+    fun clipName(slot: ClipSlot): String = prefs.getString(clipKey(slot), "").orEmpty()
+
+    fun setClipName(
+        slot: ClipSlot,
+        name: String,
+    ) {
+        prefs.edit().putString(clipKey(slot), name).apply()
+    }
+
     /** How long an unknown call rings before the filter answers it: 0 to 30 seconds, 10 by default. */
     fun answerDelaySeconds(): Int =
         clampAnswerDelaySeconds(prefs.getInt(KEY_ANSWER_DELAY_S, DEFAULT_ANSWER_DELAY_SECONDS))
@@ -41,5 +52,7 @@ class ScreeningSettings(
         const val KEY_FILTER_ON = "filter_on"
         const val KEY_GREETING_NAME = "greeting_name"
         const val KEY_ANSWER_DELAY_S = "answer_delay_s"
+
+        fun clipKey(slot: ClipSlot): String = "clip_name_${slot.key}"
     }
 }

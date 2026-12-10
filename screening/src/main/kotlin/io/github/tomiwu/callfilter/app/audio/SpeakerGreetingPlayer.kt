@@ -8,6 +8,7 @@ import arrow.core.left
 import io.github.tomiwu.callfilter.app.logStep
 import io.github.tomiwu.callfilter.app.logWarn
 import io.github.tomiwu.callfilter.core.CallFilterError
+import io.github.tomiwu.callfilter.core.ClipSlot
 import io.github.tomiwu.callfilter.core.GreetingPlayerPort
 import io.github.tomiwu.callfilter.core.catchingGreetingStart
 import io.github.tomiwu.callfilter.core.greetingAssetSizeOk
@@ -58,7 +59,7 @@ internal class MediaPlayback(
             true
         }
         player.start()
-        logStep("greeting", "playing ${player.duration} ms of the imported greeting")
+        logStep("greeting", "playing ${player.duration} ms of the imported file")
     }
 
     override fun await(): Either<CallFilterError, Unit> = wait.await().onRight { logStep("greeting", "finished") }
@@ -82,13 +83,19 @@ internal class MediaPlayback(
     }
 }
 
-/** The check of the greeting file: it must exist and have a valid size. */
-internal fun greetingFileCheck(file: File): Either<CallFilterError, Unit> =
+/** The check of an imported file ([label] is "greeting" or a clip key): it must exist and have a valid size. */
+internal fun clipFileCheck(
+    label: String,
+    file: File,
+): Either<CallFilterError, Unit> =
     if (file.isFile) {
         greetingAssetSizeOk(file.length())
     } else {
-        CallFilterError.InvalidGreetingAsset("no greeting imported").left()
+        CallFilterError.InvalidGreetingAsset("no $label imported").left()
     }
+
+/** The check of the greeting file: it must exist and have a valid size. */
+internal fun greetingFileCheck(file: File): Either<CallFilterError, Unit> = clipFileCheck("greeting", file)
 
 /** A greeting player that can stop its wait when the call ends. */
 interface CancellableGreeting : GreetingPlayerPort {
@@ -97,39 +104,68 @@ interface CancellableGreeting : GreetingPlayerPort {
 }
 
 /**
- * Edge: plays the imported greeting on the call stream. The call route (speaker) is set by Telecom
- * in TelecomCallControl, not here, so the two do not fight over the route.
- * There is no bundled fallback tone: a tone is not a human greeting and the caller does not hear it.
+ * Edge: plays one imported file (the greeting or a clip) on the call stream. The greeting player and the
+ * clip players share this class, so they use the same route and the same call volume.
+ * The call route (speaker) is set by Telecom in TelecomCallControl, not here, so the two do not fight over the route.
+ * There is no bundled fallback tone: a tone is not a human voice and the caller does not hear it.
+ * [label] names the file in the log. [whenNotReady] says what the flow does without the file.
  */
-class SpeakerGreetingPlayer internal constructor(
-    private val greetingFile: () -> File,
+internal class SpeakerFilePlayer(
+    private val label: String,
+    private val whenNotReady: String,
+    private val file: () -> File,
     private val newPlayback: () -> Playback,
 ) : CancellableGreeting {
-    constructor(context: Context) : this({ customGreetingFile(context) }, ::MediaPlayback)
-
     @Volatile private var playback: Playback = Playback.None
 
     override fun check(): Either<CallFilterError, Unit> =
-        greetingFileCheck(greetingFile())
-            .onLeft { logWarn("greeting", "not ready: ${it.message}. The call is not answered and keeps ringing.") }
+        clipFileCheck(label, file())
+            .onLeft { logWarn(label, "not ready: ${it.message}. $whenNotReady") }
 
     override fun start(): Either<CallFilterError, Unit> =
         catchingGreetingStart {
             discardPlayback()
             playback = newPlayback()
-            playback.play(greetingFile())
+            playback.play(file())
         }.onLeft {
-            logWarn("greeting", "start failed: ${it.message}")
+            logWarn(label, "start failed: ${it.message}")
             discardPlayback()
         }
 
     override fun awaitFinished(): Either<CallFilterError, Unit> = playback.await().also { discardPlayback() }
 
-    /** The call ended: the wait for the end of the greeting stops at once, and the player is released. */
+    /** The call ended: the wait for the end of the file stops at once, and the player is released. */
     override fun cancel() = playback.cancel()
 
     private fun discardPlayback() {
         playback.release()
         playback = Playback.None
     }
+}
+
+/** Edge: plays the imported greeting on the call stream. If the file is missing the call is not answered. */
+class SpeakerGreetingPlayer internal constructor(
+    greetingFile: () -> File,
+    newPlayback: () -> Playback,
+) : CancellableGreeting by SpeakerFilePlayer(
+        "greeting",
+        "The call is not answered and keeps ringing.",
+        greetingFile,
+        newPlayback,
+    ) {
+    constructor(context: Context) : this({ customGreetingFile(context) }, ::MediaPlayback)
+}
+
+/** Edge: plays one extra clip on the call stream. A missing clip follows the rule of its slot (`:core`). */
+class SpeakerClipPlayer internal constructor(
+    slot: ClipSlot,
+    clip: () -> File,
+    newPlayback: () -> Playback,
+) : CancellableGreeting by SpeakerFilePlayer(
+        slot.key,
+        "The rule is ${slot.whenMissing}.",
+        clip,
+        newPlayback,
+    ) {
+    constructor(context: Context, slot: ClipSlot) : this(slot, { clipFile(context, slot) }, ::MediaPlayback)
 }

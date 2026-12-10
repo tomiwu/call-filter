@@ -4,11 +4,12 @@ import android.content.Context
 import android.media.AudioAttributes
 import arrow.core.Either
 import io.github.tomiwu.callfilter.core.CallFilterError
+import io.github.tomiwu.callfilter.core.ClipSlot
 import io.github.tomiwu.callfilter.core.catching
 import java.io.File
 
 /**
- * Edge: the "Play" test button of the settings screen. It plays the greeting file on the media stream.
+ * Edge: the "Play" test button of the settings screen. It plays the greeting file or a clip file on the media stream.
  * Nothing is recorded. A new play stops the one before.
  */
 internal class GreetingTestPlayer(
@@ -33,3 +34,9 @@ internal class GreetingTestPlayer(
         playback = Playback.None
     }
 }
+
+/** Edge: one test player for each clip slot. The files are read at play time. */
+internal fun clipTestPlayers(context: Context): Map<ClipSlot, GreetingTestPlayer> =
+    ClipSlot.entries.associateWith { slot ->
+        GreetingTestPlayer({ clipFile(context, slot) }, { MediaPlayback(AudioAttributes.USAGE_MEDIA) })
+    }

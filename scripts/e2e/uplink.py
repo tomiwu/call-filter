@@ -187,8 +187,7 @@ def checked_samples(samples: list[Sample], window: Window) -> list[Sample]:
     """The samples of a window without the grace at the start and the margin at a change at the end."""
     low = window.start + GRACE_S
     high = window.end - (MARGIN_S if window.ends_with_change else 0.0)
-    inside = [sample for sample in samples if low <= sample.time <= high]
-    return inside
+    return [sample for sample in samples if low <= sample.time <= high]
 
 
 def judge_window(samples: list[Sample], window: Window, expect: Expect, origin: float) -> tuple[str, str]:

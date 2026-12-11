@@ -36,5 +36,6 @@ These changes are part of the import. They are not patches.
 
 - `upstream.sha256` has the SHA-256 of each upstream file as imported. `scripts/ci/patches-check.sh` uses it.
   Our own files are not in the list: `build.gradle.kts`, `lint-baseline.xml`, `PATCHES.md`, `UPSTREAM.md`, `upstream.sha256`.
-- After you merge a new upstream version, make `upstream.sha256` again from the new upstream copy.
+- After you merge a new upstream version, make `upstream.sha256` again with `scripts/upstream/sha256.sh`.
+  `scripts/upstream/diff.sh` compares `phone/` with upstream at the commit above. `docs/UPSTREAM.md` says how to take an update.
 - `lint-baseline.xml` is made by Android lint. Do not edit it by hand. See `docs/CODING_STANDARDS.md`, "Fork scope".

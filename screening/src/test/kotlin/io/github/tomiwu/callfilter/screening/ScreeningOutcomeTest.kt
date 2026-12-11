@@ -12,9 +12,12 @@ import io.github.tomiwu.callfilter.core.NoteDecision
 import io.github.tomiwu.callfilter.core.PassReason
 import io.github.tomiwu.callfilter.core.SalesCategory
 import io.github.tomiwu.callfilter.core.ScreeningNote
+import io.github.tomiwu.callfilter.core.ScreeningResult
 import io.github.tomiwu.callfilter.core.StoredNote
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+
+private fun resultOf(decision: CallDecision) = ScreeningResult(decision, decision.note).right()
 
 class ScreeningOutcomeTest {
     @Test
@@ -73,19 +76,19 @@ class ScreeningOutcomeTest {
     fun `a decision gives its note`() {
         assertEquals(
             Some(ScreeningNote(NoteDecision.Pass, "courier")),
-            noteOf(CallDecision.Pass(PassReason.Courier).right(), handedOver = false),
+            noteOf(resultOf(CallDecision.Pass(PassReason.Courier)), handedOver = false),
         )
         assertEquals(
             Some(ScreeningNote(NoteDecision.Dropped, "finance offer")),
-            noteOf(CallDecision.Drop(SalesCategory.Finance).right(), handedOver = false),
+            noteOf(resultOf(CallDecision.Drop(SalesCategory.Finance)), handedOver = false),
         )
     }
 
     @Test
     fun `a handed over call, an error and a ring give no note`() {
-        assertEquals(None, noteOf(CallDecision.Drop(SalesCategory.Finance).right(), handedOver = true))
+        assertEquals(None, noteOf(resultOf(CallDecision.Drop(SalesCategory.Finance)), handedOver = true))
         assertEquals(None, noteOf(CallFilterError.CallEnded.left(), handedOver = false))
-        assertEquals(None, noteOf(CallDecision.Ring.right(), handedOver = false))
+        assertEquals(None, noteOf(resultOf(CallDecision.Ring), handedOver = false))
     }
 
     @Test

@@ -2,7 +2,7 @@
 """Make the greeting and the caller fixtures (16 kHz mono 16-bit) from scenarios.tsv with a free offline voice.
 
 macOS: `say -v Zosia`. Linux: `espeak-ng -v pl`. Output: scripts/e2e/fixtures/ (gitignored, made on demand).
-The greeting is a test stand-in for Tomasz's own recorded greeting.
+The greeting and the ask-again clip are test stand-ins for the own recorded clips of the owner.
 """
 import pathlib
 import shutil
@@ -13,6 +13,7 @@ import wave
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE / "fixtures"
 GREETING = "Dzień dobry. Tu automatyczna sekretarka. Proszę powiedzieć, w jakiej sprawie pan dzwoni."
+ASK_AGAIN = "Przepraszam, nie dosłyszałem. Proszę powtórzyć, w jakiej sprawie pan dzwoni."
 
 
 def tts(text: str, wav: pathlib.Path) -> None:
@@ -45,6 +46,7 @@ def pcm_of(wav: pathlib.Path, lead_silence_ms: int = 0) -> None:
 def main() -> None:
     OUT.mkdir(exist_ok=True)
     tts(GREETING, OUT / "greeting.wav")
+    tts(ASK_AGAIN, OUT / "ask_again.wav")
     for line in (HERE / "scenarios.tsv").read_text(encoding="utf-8").splitlines():
         if not line or line.startswith("#"):
             continue

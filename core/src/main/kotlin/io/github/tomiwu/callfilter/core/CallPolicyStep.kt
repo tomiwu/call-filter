@@ -46,29 +46,17 @@ fun callPolicyStep(
             unknownSilenceStep(state, event)
         }
 
-        state is CallPolicyState.Classifying -> {
-            classifyingStep(state, event)
-        }
-
         else -> {
             localPolicyStep(state, event)
         }
     }
 
+/** A state that waits for no event ignores every event. Only the greeting state reads its event. */
 private fun localPolicyStep(
     state: CallPolicyState,
     event: CallPolicyEvent,
 ): Either<CallFilterError, CallPolicyStepResult> =
-    when {
-        state == CallPolicyState.ContactRing -> {
-            CallPolicyStepResult(CallPolicyState.ContactRing, none()).right()
-        }
-
-        state == CallPolicyState.Finished -> {
-            CallPolicyStepResult(CallPolicyState.Finished, none()).right()
-        }
-
-        else -> {
-            greetingDoneStep(event)
-        }
+    when (state) {
+        CallPolicyState.AwaitingGreetingDone -> greetingDoneStep(event)
+        else -> CallPolicyStepResult(state, none()).right()
     }

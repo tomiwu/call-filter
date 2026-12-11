@@ -1,12 +1,18 @@
 package io.github.tomiwu.callfilter.screening
 
+import arrow.core.None
+import arrow.core.Some
 import arrow.core.left
 import arrow.core.right
 import io.github.tomiwu.callfilter.core.CallDecision
 import io.github.tomiwu.callfilter.core.CallFilterError
 import io.github.tomiwu.callfilter.core.CallLogKey
+import io.github.tomiwu.callfilter.core.CallOutcome
+import io.github.tomiwu.callfilter.core.CallerCategory
 import io.github.tomiwu.callfilter.core.NO_GREETING_NOTE
+import io.github.tomiwu.callfilter.core.NoteContent
 import io.github.tomiwu.callfilter.core.NoteDecision
+import io.github.tomiwu.callfilter.core.NoteSlots
 import io.github.tomiwu.callfilter.core.PassReason
 import io.github.tomiwu.callfilter.core.SalesCategory
 import io.github.tomiwu.callfilter.core.ScreeningNote
@@ -147,6 +153,28 @@ class ScreeningNoteSavingTest {
         coordinator.release(call.key)
 
         assertEquals(1, deps.controls.single().restored)
+    }
+
+    @Test
+    fun `the category and the slots of the classifier go to the note store`() {
+        val content =
+            NoteContent(
+                CallOutcome.Passed,
+                Some(CallerCategory.Courier),
+                Some(0.91),
+                NoteSlots.EMPTY.copy(company = Some("DPD")),
+                None,
+            )
+        val note = ScreeningNote(NoteDecision.Pass, "courier", Some(content))
+        val deps = FakeDeps(result = { CallDecision.Pass(PassReason.Courier).right() })
+        deps.noteFor = { Some(note) }
+        val call = FakeCall(handle = number)
+        val coordinator = coordinator(deps)
+        coordinator.admit(call)
+
+        coordinator.release(call.key)
+
+        assertEquals(listOf(stored(note)), deps.saved)
     }
 }
 

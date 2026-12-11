@@ -21,6 +21,10 @@ enum class CallOutcome(
     CallerLeft("Caller left"),
 }
 
+/** The outcome with this name (the enum name, as stored), or none. */
+fun callOutcomeOf(name: String): Option<CallOutcome> =
+    Option.fromNullable(CallOutcome.entries.firstOrNull { outcome -> outcome.name == name })
+
 /** When the app listened: the time of day and the seconds of speech. */
 data class HeardInfo(
     val hour: Int,

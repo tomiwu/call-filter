@@ -60,3 +60,23 @@ private fun routeAndPlay(
         .let { playGreeting(player) }
         .also { control.muteUplink() }
         .also { control.noteRoute("greeting-end") }
+
+/**
+ * Plays the "ask again" clip. The uplink is live during the clip, like during the greeting: the microphone of
+ * the phone carries the loudspeaker to the caller. It is muted again as soon as the clip ends, also when the
+ * clip failed, and before the next listen starts.
+ */
+fun playAskClip(
+    control: CallControlPort,
+    player: GreetingPlayerPort,
+): Either<CallFilterError, Unit> =
+    if (!control.callLive()) {
+        CallFilterError.CallEnded.left()
+    } else {
+        control
+            .also { it.noteRoute("ask-start") }
+            .also { it.unmuteUplink() }
+            .let { playGreeting(player) }
+            .also { control.muteUplink() }
+            .also { control.noteRoute("ask-end") }
+    }

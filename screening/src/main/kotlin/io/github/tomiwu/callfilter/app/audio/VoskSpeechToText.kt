@@ -12,7 +12,8 @@ import io.github.tomiwu.callfilter.app.ifPresent
 import io.github.tomiwu.callfilter.app.logStep
 import io.github.tomiwu.callfilter.app.permissionGranted
 import io.github.tomiwu.callfilter.core.CallFilterError
-import io.github.tomiwu.callfilter.core.OfflineClassifierEvent
+import io.github.tomiwu.callfilter.core.EndpointerDelays
+import io.github.tomiwu.callfilter.core.SpeechEvent
 import io.github.tomiwu.callfilter.core.SpeechToTextPort
 import org.vosk.Model
 import org.vosk.Recognizer
@@ -49,11 +50,18 @@ class VoskSpeechToText(
             session = openSession(modelLoader.takeModel().bind()).bind()
         }
 
-    override fun nextEvent(): Either<CallFilterError, OfflineClassifierEvent> =
+    override fun nextEvent(): Either<CallFilterError, SpeechEvent> =
         session.foldNullable(
             { CallFilterError.SpeechToTextFailed("read", "listener not started").left() },
             SttSession::listenOnce,
         )
+
+    override fun discardHeard(): Either<CallFilterError, Unit> =
+        session
+            .foldNullable(
+                { CallFilterError.SpeechToTextFailed("discard", "listener not started").left() },
+                SttSession::discardHeard,
+            ).also { microphone.discardBuffered() }
 
     override fun stop(): Either<CallFilterError, Unit> =
         sttCatching("stop") {
@@ -67,7 +75,7 @@ class VoskSpeechToText(
                 CallFilterError.SpeechToTextFailed("start", "microphone permission missing")
             }
             val recognizer =
-                sttCatching("recognizer") { VoskRecognizer(Recognizer(model, SAMPLE_RATE_HZ.toFloat())) }
+                sttCatching("recognizer") { VoskRecognizer(newRecognizer(model)) }
                     .onLeft { model.close() }
                     .bind()
             val record =
@@ -94,6 +102,16 @@ class VoskSpeechToText(
     }
 
     private companion object {
+        /** The Vosk endpointer of ADR 0008: 5 s to the first word, 0.4 s of silence ends an utterance, 12 s at most. */
+        fun newRecognizer(model: Model): Recognizer =
+            Recognizer(model, SAMPLE_RATE_HZ.toFloat()).also { recognizer ->
+                recognizer.setEndpointerDelays(
+                    EndpointerDelays.START_MAX_S,
+                    EndpointerDelays.END_S,
+                    EndpointerDelays.UTTERANCE_MAX_S,
+                )
+            }
+
         const val VOSK_MODEL_ASSET = "vosk-model-small-pl-0.22"
         const val MODEL_TARGET_DIR = "vosk-model"
         const val SAMPLE_RATE_HZ = 16_000
@@ -114,6 +132,8 @@ internal class VoskRecognizer(
     override fun result(): String = recognizer.result
 
     override fun partialResult(): String = recognizer.partialResult
+
+    override fun reset() = recognizer.reset()
 
     override fun close() = recognizer.close()
 }

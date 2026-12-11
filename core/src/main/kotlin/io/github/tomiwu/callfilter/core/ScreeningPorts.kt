@@ -9,4 +9,8 @@ data class ScreeningPorts(
     val stt: SpeechToTextPort,
     val notifier: TelegramNotifierPort,
     val clock: ElapsedClockPort,
+    val classifier: CallerClassifierPort,
+    /** The "ask again" clip. A clip that is not ready follows the rule of [ClipSlot.AskAgain]. */
+    val askAgain: GreetingPlayerPort,
+    val timingLog: TimingLogPort,
 )

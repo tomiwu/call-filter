@@ -1,7 +1,23 @@
 package io.github.tomiwu.callfilter.core
 
+/** The Telecom mute of the uplink. The microphone of the app is not touched. */
+interface UplinkControl {
+    /**
+     * Mutes the uplink of the call (Telecom mute). The app microphone stays open for the listen.
+     * The caller then hears nothing: not the room and not his own voice from the speaker.
+     * Runs as soon as the greeting ends, before the listen starts.
+     */
+    fun muteUplink()
+
+    /**
+     * Unmutes the uplink for the "ask again" clip, so the caller hears it. The flow mutes it again with
+     * [muteUplink] as soon as the clip ends.
+     */
+    fun unmuteUplink()
+}
+
 /** Edge port to answer or end an active call. Tests use in-memory fakes. */
-interface CallControlPort {
+interface CallControlPort : UplinkControl {
     fun answerAudioOnly()
 
     /**
@@ -10,13 +26,6 @@ interface CallControlPort {
      * The edge logs the result. A route that stays unconfirmed does not stop the flow.
      */
     fun routeToSpeaker()
-
-    /**
-     * Mutes the uplink of the call (Telecom mute). The app microphone stays open for the listen.
-     * The caller then hears nothing: not the room and not his own voice from the speaker.
-     * Runs as soon as the greeting ends, before the listen starts.
-     */
-    fun muteUplink()
 
     /**
      * Hands the answered call to the owner after a pass. The edge unmutes the uplink and puts back the

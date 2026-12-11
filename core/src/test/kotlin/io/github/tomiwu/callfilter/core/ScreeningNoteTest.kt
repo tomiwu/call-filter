@@ -47,11 +47,6 @@ class ScreeningNoteTest {
     }
 
     @Test
-    fun `the unclear default decision is not a sales drop`() {
-        assertEquals(CallDecision.Drop(SalesCategory.Unclear), CLASSIFIER_UNCLEAR_DEFAULT)
-    }
-
-    @Test
     fun `a ring decision has no note`() {
         assertEquals(None, CallDecision.Ring.note)
     }

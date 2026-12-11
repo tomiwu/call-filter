@@ -33,8 +33,11 @@ class ModelLoadDuringGreetingTest {
                     LoggingSpeechToText(log, stt),
                     LoggingNotifier(log, RecordingTelegramNotifier()),
                     clock,
+                    flowClassifier(),
+                    LoggingAskClip(log),
+                    { },
                 ),
-            )
+            ).map { it.decision }
 
         assertEquals(CallDecision.Pass(PassReason.Courier).right(), result)
         assertEquals(1, stt.preloadCalls)
@@ -66,16 +69,18 @@ class ModelLoadDuringGreetingTest {
                     stt,
                     LoggingNotifier(log, RecordingTelegramNotifier()),
                     clock,
+                    flowClassifier(),
+                    LoggingAskClip(log),
+                    { },
                 ),
-            )
+            ).map { it.decision }
 
         assertEquals(CallDecision.Pass(PassReason.Courier).right(), result)
         assertEquals(greetingMs, stt.listenStartedAtMs)
         assertTrue(stt.listenStartedAtMs - stt.preloadStartedAtMs >= modelLoadMs)
     }
 
-    private fun heard(text: String): Either<CallFilterError, OfflineClassifierEvent> =
-        OfflineClassifierEvent.TranscriptHeard(text, 3_000L).right()
+    private fun heard(text: String): Either<CallFilterError, SpeechEvent> = SpeechEvent.Final(text).right()
 
     private class ClockState {
         var nowMs: Long = 0L
@@ -142,8 +147,9 @@ class ModelLoadDuringGreetingTest {
             }
         }
 
-        override fun nextEvent(): Either<CallFilterError, OfflineClassifierEvent> =
-            OfflineClassifierEvent.TranscriptHeard("kurier z paczką", 1_000L).right()
+        override fun nextEvent(): Either<CallFilterError, SpeechEvent> = SpeechEvent.Final("kurier z paczką").right()
+
+        override fun discardHeard(): Either<CallFilterError, Unit> = Unit.right()
 
         override fun stop(): Either<CallFilterError, Unit> {
             log.add("stt-stop")

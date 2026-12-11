@@ -4,10 +4,12 @@ import android.content.Context
 import android.media.AudioManager
 import android.os.SystemClock
 import arrow.core.Either
+import arrow.core.getOrElse
 import io.github.tomiwu.callfilter.app.audio.CancellableGreeting
 import io.github.tomiwu.callfilter.app.audio.MicPostAnswerTiming
 import io.github.tomiwu.callfilter.app.audio.MicrophoneReady
 import io.github.tomiwu.callfilter.app.audio.SharedMicrophone
+import io.github.tomiwu.callfilter.app.audio.SpeakerClipPlayer
 import io.github.tomiwu.callfilter.app.audio.SpeakerGreetingPlayer
 import io.github.tomiwu.callfilter.app.audio.VoskSpeechToText
 import io.github.tomiwu.callfilter.app.audio.captureStateText
@@ -20,19 +22,25 @@ import io.github.tomiwu.callfilter.app.settings.TelegramDeviceSettings
 import io.github.tomiwu.callfilter.app.telegram.TelegramBotNotifier
 import io.github.tomiwu.callfilter.app.telegram.TelegramOffNotifier
 import io.github.tomiwu.callfilter.core.CallControlPort
-import io.github.tomiwu.callfilter.core.CallDecision
 import io.github.tomiwu.callfilter.core.CallFilterError
+import io.github.tomiwu.callfilter.core.CallerClassifierPort
+import io.github.tomiwu.callfilter.core.ClipSlot
 import io.github.tomiwu.callfilter.core.ContactsPort
 import io.github.tomiwu.callfilter.core.DEFAULT_REQUIRED_SILENCE_MS
 import io.github.tomiwu.callfilter.core.ElapsedClockPort
+import io.github.tomiwu.callfilter.core.NoteSlots
 import io.github.tomiwu.callfilter.core.PhoneNumber
 import io.github.tomiwu.callfilter.core.RemoteSpeechPattern
 import io.github.tomiwu.callfilter.core.ScreeningPorts
+import io.github.tomiwu.callfilter.core.ScreeningResult
 import io.github.tomiwu.callfilter.core.TelegramNotifierPort
+import io.github.tomiwu.callfilter.core.TimingLogPort
 import io.github.tomiwu.callfilter.core.answerDelayMillis
+import io.github.tomiwu.callfilter.core.extractBundledSlots
 import io.github.tomiwu.callfilter.core.screenIncomingCall
 import io.github.tomiwu.callfilter.core.selectTelegramNotifier
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.concurrent.thread
 
 /** Edge: the device wiring of the engine. It only builds objects: it has no branch of its own. */
 internal class DeviceScreeningDeps(
@@ -46,6 +54,13 @@ internal class DeviceScreeningDeps(
 
     override val notes: NoteSaver by lazy { ScreeningNoteStore(context) }
 
+    /** The classifier reads its model once for the whole process, at the first call that needs it. */
+    private val classifier: CallerClassifierPort by lazy {
+        NgramClassifierAdapter.fromAssets(context.assets::open) { text ->
+            extractBundledSlots(text).getOrElse { NoteSlots.EMPTY }
+        }
+    }
+
     override fun filterEnabled(): Boolean = allOn(config.filterEnabled, ScreeningSettings(context)::filterOn)
 
     override fun answerDelayMs(): Long = answerDelayMillis(ScreeningSettings(context).answerDelaySeconds())
@@ -57,7 +72,10 @@ internal class DeviceScreeningDeps(
     override fun newGreeting(): CancellableGreeting = SpeakerGreetingPlayer(context)
 
     override fun newSession(greeting: CancellableGreeting): ScreeningSession =
-        DeviceScreeningSession(context, config, greeting)
+        DeviceScreeningSession(context, config, greeting, classifier).also { warmUpClassifier() }
+
+    /** Reads the model and the slot tables off the call thread, so the first result of a call need not wait. */
+    private fun warmUpClassifier() = thread(isDaemon = true) { classifier.classify("") }
 
     override fun newControl(call: ScreenedCall): ScreenControl =
         TelecomCallControl(
@@ -80,7 +98,9 @@ internal class DeviceScreeningSession(
     private val context: Context,
     private val config: ScreeningConfig,
     private val greeting: CancellableGreeting,
+    private val classifier: CallerClassifierPort,
 ) : ScreeningSession {
+    private val askClip = SpeakerClipPlayer(context, ClipSlot.AskAgain)
     private val uplinkMuted = AtomicBoolean(false)
     private val microphone =
         SharedMicrophone(::startedMicrophone) { device, window ->
@@ -93,7 +113,7 @@ internal class DeviceScreeningSession(
         number: PhoneNumber,
         contacts: ContactsPort,
         control: CallControlPort,
-    ): Either<CallFilterError, CallDecision> =
+    ): Either<CallFilterError, ScreeningResult> =
         screenIncomingCall(
             number,
             contacts,
@@ -110,6 +130,9 @@ internal class DeviceScreeningSession(
             VoskSpeechToText(context, microphone, debugBuild = config.debugBuild),
             telegramNotifier(),
             ElapsedClockPort { SystemClock.elapsedRealtime() },
+            classifier,
+            askClip,
+            TimingLogPort { line -> logStep("timing", line) },
         )
 
     /** Off by default. Only when the owner turns the setting on, the notifier uses the token and chat id. */
@@ -122,6 +145,7 @@ internal class DeviceScreeningSession(
 
     override fun stopReads() {
         greeting.cancel()
+        askClip.cancel()
         microphone.cancel()
     }
 

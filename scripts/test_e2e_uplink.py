@@ -430,7 +430,7 @@ class CommandLineTest(unittest.TestCase):
             {
                 "courier": "greeting,listen,pass",
                 "sales_finance": "greeting,listen,drop",
-                "silent_caller": "greeting,listen,drop",
+                "silent_caller": "greeting,listen,pass",
                 "new_number": "greeting,listen,pass",
             },
         )

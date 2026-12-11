@@ -10,7 +10,7 @@ internal fun greetingDoneStep(event: CallPolicyEvent): Either<CallFilterError, C
     when (event) {
         CallPolicyEvent.GreetingFinished -> {
             CallPolicyStepResult(
-                CallPolicyState.Classifying(OfflineClassifierState.Listening),
+                CallPolicyState.Listening,
                 CallAction.Listen.some(),
             ).right()
         }
@@ -27,22 +27,6 @@ internal fun unknownSilenceStep(
     when (event) {
         is CallPolicyEvent.Silence -> afterSilenceTimingEvent(state, event.event)
         else -> invalidPolicyEvent("post-answer timing event expected during silence window")
-    }
-
-internal fun classifyingStep(
-    state: CallPolicyState.Classifying,
-    event: CallPolicyEvent,
-): Either<CallFilterError, CallPolicyStepResult> =
-    when (event) {
-        is CallPolicyEvent.Classifier -> {
-            offlineClassifierStep(state.classifier, event.event).map { nextClassifier ->
-                classifierToPolicyResult(nextClassifier)
-            }
-        }
-
-        else -> {
-            invalidPolicyEvent("classifier event expected while listening")
-        }
     }
 
 private fun afterSilenceTimingEvent(
@@ -98,28 +82,6 @@ private fun outcomeToPolicyResult(outcome: SilenceWindowOutcome): CallPolicyStep
                 CallAction.Drop(SalesCategory.AutoDialer).some(),
             )
         }
-    }
-
-private fun classifierToPolicyResult(classifier: OfflineClassifierState): CallPolicyStepResult =
-    when (classifier) {
-        OfflineClassifierState.Listening -> {
-            CallPolicyStepResult(CallPolicyState.Classifying(classifier), none())
-        }
-
-        is OfflineClassifierState.Decided -> {
-            decidedClassifierResult(classifier)
-        }
-    }
-
-private fun decidedClassifierResult(classifier: OfflineClassifierState.Decided): CallPolicyStepResult =
-    classifier.decision.let { decision ->
-        val action =
-            if (decision is CallDecision.Drop) {
-                CallAction.Drop(decision.category)
-            } else {
-                CallAction.Pass((decision as CallDecision.Pass).reason)
-            }
-        CallPolicyStepResult(CallPolicyState.Finished, action.some())
     }
 
 private fun invalidPolicyEvent(reason: String): Either<CallFilterError, CallPolicyStepResult> =

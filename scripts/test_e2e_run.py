@@ -253,7 +253,11 @@ class RunTest(unittest.TestCase):
     MIC_OPEN = "I/CallFilter( 1): mic-timing: microphone open for the silence window\n"
     STT_OPEN = "I/CallFilter( 1): stt: model loaded and microphone open\n"
     HEARD = "I/CallFilter( 1): stt: transcript: oferta kredytu\n"
-    HANG_UP = "I/CallFilter( 1): hang-up: uplink muted, disconnect requested\nI/CallFilter( 1): screening: decision Drop\n"
+    TIMING = "I/CallFilter( 1): timing: decision_ms=120 early=false category=finance p=0.95\n"
+    HANG_UP = (
+        TIMING + "I/CallFilter( 1): hang-up: uplink muted, disconnect requested\n"
+        "I/CallFilter( 1): screening: decision Drop\n"
+    )
 
     def capture_log(self, stt: str = "reads=40 zeroReads=3 peak=12000") -> str:
         return (
@@ -323,6 +327,34 @@ class RunTest(unittest.TestCase):
         self.assertEqual(row[:5], ["sales_insurance", "incoming", "drop", "drop", "PASS"])
         self.assertEqual(row[7:], ["12000", "3", "oferta kredytu"])
         self.assertIn("| 12000 | 3 | oferta kredytu |", self.summary())
+
+    # --- The decision time (issue #64): at most 300 ms from the final result to the action call ---
+
+    def timing_result(self, log: str) -> list[str]:
+        (self.dir / "logcat.txt").write_text(log)
+        self.mic_run("sales_insurance")
+        return self.results()[1]
+
+    def test_a_right_result_with_a_slow_decision_fails_with_the_time(self) -> None:
+        slow = self.capture_log().replace("decision_ms=120", "decision_ms=450")
+        row = self.timing_result(slow)
+        self.assertEqual(row[2:5], ["drop", "slow-decision(450ms)", "FAIL"])
+
+    def test_a_decision_at_the_limit_passes(self) -> None:
+        at_limit = self.capture_log().replace("decision_ms=120", "decision_ms=300")
+        self.assertEqual(self.timing_result(at_limit)[2:5], ["drop", "drop", "PASS"])
+
+    def test_the_slowest_timing_line_counts(self) -> None:
+        two = self.capture_log().replace(self.TIMING, self.TIMING + self.TIMING.replace("120", "301"))
+        self.assertEqual(self.timing_result(two)[3], "slow-decision(301ms)")
+
+    def test_a_row_that_listened_and_has_no_timing_line_fails(self) -> None:
+        no_timing = self.capture_log().replace(self.TIMING, "")
+        self.assertEqual(self.timing_result(no_timing)[2:5], ["drop", "no-timing-line", "FAIL"])
+
+    def test_the_limit_can_be_set_with_the_environment(self) -> None:
+        self.env["E2E_DECISION_MS_MAX"] = "100"
+        self.assertEqual(self.timing_result(self.capture_log())[3], "slow-decision(120ms)")
 
     def test_the_transcript_is_printed_for_a_row_with_audio(self) -> None:
         (self.dir / "logcat.txt").write_text(self.capture_log())

@@ -1,6 +1,9 @@
 package io.github.tomiwu.callfilter.core
 
 import arrow.core.Either
+import arrow.core.None
+import arrow.core.Option
+import arrow.core.Some
 import arrow.core.flatMap
 import arrow.core.left
 import arrow.core.right
@@ -15,6 +18,8 @@ import arrow.core.right
  * mutes the microphone and ends the call: the app never leaves an open line to the room.
  * The one exception is a microphone failure after the answer: the call stays connected for the owner, unmuted.
  * An error after a decision (for example a failed Telegram send) keeps the call as the decision says.
+ * The decision comes from the streaming loop of [listenForDecision]. The timing line of the decision goes to
+ * [ScreeningPorts.timingLog] before the action runs. The result holds the note with the category and the slots.
  * The function blocks, so the caller must run it off the main thread.
  */
 fun screenIncomingCall(
@@ -22,18 +27,19 @@ fun screenIncomingCall(
     contacts: ContactsPort,
     requiredSilenceMs: Long,
     ports: ScreeningPorts,
-): Either<CallFilterError, CallDecision> =
+    unclearSetting: UnclearSetting = UnclearSetting.Pass,
+): Either<CallFilterError, ScreeningResult> =
     readyToAnswer(callerKind(number, contacts), ports)
         .flatMap { incomingCallStart(number, contacts, requiredSilenceMs, ports.control) }
         .flatMap { started ->
             when (started) {
                 CallPolicyState.ContactRing -> {
-                    CallDecision.Ring.right()
+                    ScreeningResult(CallDecision.Ring, None).right()
                 }
 
                 else -> {
                     ports.stt.preloadModel().flatMap {
-                        val outcome = screenUnknown(number, started, ports)
+                        val outcome = screenUnknown(number, started, ports, unclearSetting)
                         val stopped = ports.stt.stop()
                         outcome.flatMap { decision -> stopped.map { decision } }
                     }
@@ -54,26 +60,27 @@ private fun screenUnknown(
     number: PhoneNumber,
     state: CallPolicyState,
     ports: ScreeningPorts,
-): Either<CallFilterError, CallDecision> =
-    decideUnknown(state, ports)
+    unclearSetting: UnclearSetting,
+): Either<CallFilterError, ScreeningResult> =
+    decideUnknown(state, ports, unclearSetting)
         .onLeft { error -> endFailedScreening(error, ports.control) }
-        .flatMap { decision -> actOnDecision(number, decision, ports) }
+        .flatMap { decided -> actOnDecision(number, decided, ports) }
 
 private fun decideUnknown(
     state: CallPolicyState,
     ports: ScreeningPorts,
-): Either<CallFilterError, CallDecision> =
+    unclearSetting: UnclearSetting,
+): Either<CallFilterError, Decided> =
     awaitSilenceAction(state.also { ports.control.routeToSpeaker() }, ports).flatMap { action ->
         when (action) {
             is CallAction.Drop -> {
-                CallDecision.Drop(action.category).right()
+                Decided(CallDecision.Drop(action.category), None).right()
             }
 
             else -> {
-                playGreetingOnSpeaker(
-                    ports.control,
-                    ports.greeting,
-                ).flatMap { listenForDecision(ports.stt, releaseAfter = false) }
+                playGreetingOnSpeaker(ports.control, ports.greeting)
+                    .flatMap { listenForDecision(ports, unclearSetting) }
+                    .map { heard -> Decided(heard.step.toDecision(), Some(heard)) }
             }
         }
     }
@@ -142,16 +149,3 @@ private fun readSilenceStep(
     timing: PostAnswerTimingPort,
 ): Either<CallFilterError, CallPolicyStepResult> =
     timing.nextEvent().flatMap { event -> callPolicyStep(state, CallPolicyEvent.Silence(event)) }
-
-private fun actOnDecision(
-    number: PhoneNumber,
-    decision: CallDecision,
-    ports: ScreeningPorts,
-): Either<CallFilterError, CallDecision> =
-    decision.action.let { action ->
-        performScreeningAction(action, ports.control)
-        when (action) {
-            is CallAction.Pass -> notifyPass(number, action.reason, ports.notifier).map { decision }
-            else -> decision.right()
-        }
-    }

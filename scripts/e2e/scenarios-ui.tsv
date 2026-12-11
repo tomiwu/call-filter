@@ -1,12 +1,12 @@
 # name	kind	number	base	expect	arg
 # kind: dial_out | incall_pass | calllog_note | missed_contact | answer_delay | hangup_during_delay | clips_settings. "-" means not used. See docs/E2E.md.
 # number: the number to dial (dial_out only). base: a scenario of scenarios.tsv that the harness runs first (not dial_out).
-# arg: the note text that must be in the provider row and on the call list screen (calllog_note only),
+# arg: the start of the note text that must be in the provider row and on the call list screen (calllog_note only),
 #      the ring delay in seconds (answer_delay), "delay,hangup" in seconds (hangup_during_delay),
 #      or all | none (clips_settings: all three extra clips imported, or none).
 dial_out	dial_out	+48111000009	-	outgoing-unscreened	-
 incall_pass	incall_pass	-	courier	call-ended	-
-calllog_note	calllog_note	-	sales_finance	note-listed	Unknown caller: finance offer (dropped)
+calllog_note	calllog_note	-	sales_finance	note-listed	Dropped · Finance offer
 missed_contact	missed_contact	-	contact_rings	missed-no-note	-
 answer_delay	answer_delay	+48111000011	-	answered-after-delay	5
 hangup_during_delay	hangup_during_delay	+48111000012	-	no-answer-no-note	5,2

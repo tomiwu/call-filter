@@ -1,6 +1,8 @@
 package io.github.tomiwu.callfilter.core
 
 import arrow.core.Either
+import arrow.core.None
+import arrow.core.Some
 import arrow.core.left
 import arrow.core.right
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -16,16 +18,27 @@ class UnknownCallScreeningTest {
     private var connected = true
     private var microphone: MicrophoneReadyPort = LoggingMicrophone(log)
     private var clock = ElapsedClockPort { 0L }
+    private val timingLines = mutableListOf<String>()
+    private val classifier = flowClassifier()
     private val enoughSilence =
         listOf(PostAnswerTimingEvent.Silence(1_000L).right(), PostAnswerTimingEvent.Silence(1_000L).right())
 
     private fun screen(
         number: PhoneNumber,
         timing: List<Either<CallFilterError, PostAnswerTimingEvent>>,
-        speech: List<Either<CallFilterError, OfflineClassifierEvent>> = emptyList(),
+        speech: List<Either<CallFilterError, SpeechEvent>> = emptyList(),
         greeting: GreetingPlayerPort = LoggingGreetingPlayer(log),
         notifier: TelegramNotifierPort = LoggingNotifier(log, telegram),
     ): Either<CallFilterError, CallDecision> =
+        screenResult(number, timing, speech, greeting, notifier).map { it.decision }
+
+    private fun screenResult(
+        number: PhoneNumber,
+        timing: List<Either<CallFilterError, PostAnswerTimingEvent>>,
+        speech: List<Either<CallFilterError, SpeechEvent>> = emptyList(),
+        greeting: GreetingPlayerPort = LoggingGreetingPlayer(log),
+        notifier: TelegramNotifierPort = LoggingNotifier(log, telegram),
+    ): Either<CallFilterError, ScreeningResult> =
         screenIncomingCall(
             number,
             contacts,
@@ -38,11 +51,13 @@ class UnknownCallScreeningTest {
                 LoggingSpeechToText(log, ScriptedSpeechToTextPort(speech)),
                 notifier,
                 { clock.nowMs() },
+                classifier,
+                LoggingAskClip(log),
+                { line -> timingLines.add(line) },
             ),
         )
 
-    private fun heard(text: String): Either<CallFilterError, OfflineClassifierEvent> =
-        OfflineClassifierEvent.TranscriptHeard(text, 3_000L).right()
+    private fun heard(text: String): Either<CallFilterError, SpeechEvent> = SpeechEvent.Final(text).right()
 
     @Test
     fun `ten thousand speech reads before the silence do not overflow the stack`() {
@@ -98,31 +113,14 @@ class UnknownCallScreeningTest {
     @Test
     fun `obvious robocall is dropped before the greeting`() {
         val robocall = PostAnswerTimingEvent.RemoteSpeech(RemoteSpeechPattern.ObviousAutoDialer).right()
-        val stt = ScriptedSpeechToTextPort(emptyList())
 
-        val result =
-            screenIncomingCall(
-                inventedUnknown,
-                contacts,
-                DEFAULT_REQUIRED_SILENCE_MS,
-                ScreeningPorts(
-                    LoggingCallControl(log),
-                    ScriptedTimingPort(log, listOf(robocall)),
-                    LoggingGreetingPlayer(log),
-                    LoggingMicrophone(log),
-                    LoggingSpeechToText(log, stt),
-                    LoggingNotifier(log, telegram),
-                    { clock.nowMs() },
-                ),
-            )
+        val result = screen(inventedUnknown, listOf(robocall))
 
         assertEquals(CallDecision.Drop(SalesCategory.AutoDialer).right(), result)
         assertEquals(
             listOf("greeting-check", "mic-check", "answer", "stt-preload", "speaker", "timing", "hangUp", "stt-stop"),
             log.entries,
         )
-        assertEquals(1, stt.stopCalls)
-        assertEquals(0, stt.startCalls)
         assertEquals(emptyList<String>(), telegram.sent)
     }
 
@@ -348,5 +346,109 @@ class UnknownCallScreeningTest {
 
         assertEquals(true, log.entries.contains("hangUp"))
         assertEquals(false, log.entries.contains("hand-over"))
+    }
+
+    @Test
+    fun `the timing line has the time from the result that decided to the action call and no words`() {
+        var now = 0L
+        clock = ElapsedClockPort { (now + 50L).also { now = it } }
+
+        screen(inventedUnknown, enoughSilence, listOf(heard("kurier z paczką")))
+
+        assertEquals(listOf("decision_ms=50 early=false category=courier p=0.90"), timingLines)
+    }
+
+    @Test
+    fun `the timing line is written before the action runs`() {
+        screen(inventedUnknown, enoughSilence, listOf(heard("dzień dobry mam ofertę kredytu")))
+
+        assertEquals(1, timingLines.size)
+        assertEquals(true, timingLines.single().startsWith("decision_ms=0 early=false category=finance p=0.95"))
+    }
+
+    @Test
+    fun `an early decision on two partial results is logged as early`() {
+        val partial = SpeechEvent.Partial("dzień dobry mam ofertę kredytu").right()
+
+        val result = screen(inventedUnknown, enoughSilence, listOf(partial, partial))
+
+        assertEquals(CallDecision.Drop(SalesCategory.Finance).right(), result)
+        assertEquals(listOf("decision_ms=0 early=true category=finance p=0.95"), timingLines)
+    }
+
+    @Test
+    fun `a robocall drop writes no timing line and its note has no category`() {
+        val robocall = PostAnswerTimingEvent.RemoteSpeech(RemoteSpeechPattern.ObviousAutoDialer).right()
+
+        val result = screenResult(inventedUnknown, listOf(robocall)).getOrNull()
+
+        assertEquals(emptyList<String>(), timingLines)
+        assertEquals(Some(ScreeningNote(NoteDecision.Dropped, "auto-dialer")), result?.note)
+    }
+
+    @Test
+    fun `the note of a pass holds the category, the probability and the slots`() {
+        val note = screenResult(inventedUnknown, enoughSilence, listOf(heard("kurier z paczką"))).getOrNull()?.note
+
+        assertEquals(
+            Some(
+                NoteContent(
+                    CallOutcome.Passed,
+                    Some(CallerCategory.Courier),
+                    Some(0.90),
+                    NoteSlots.EMPTY.copy(company = Some("DPD")),
+                    None,
+                ),
+            ),
+            note?.getOrNull()?.content,
+        )
+        assertEquals(
+            "Passed · Courier · DPD",
+            note
+                ?.getOrNull()
+                ?.content
+                ?.getOrNull()
+                ?.let(::noteRow),
+        )
+    }
+
+    @Test
+    fun `a contact has no note`() {
+        assertEquals(ScreeningResult(CallDecision.Ring, None).right(), screenResult(inventedContact, emptyList()))
+    }
+
+    @Test
+    fun `an unsure caller hears the ask clip, then the joined answers pass the call`() {
+        val result =
+            screenResult(inventedUnknown, enoughSilence, listOf(heard("halo"), heard("kurier z paczką"))).getOrNull()
+
+        assertEquals(CallDecision.Pass(PassReason.Courier), result?.decision)
+        assertEquals(listOf("halo", "halo kurier z paczką"), classifier.texts)
+        assertEquals(
+            listOf("stt-start", "ask-check", "route:ask-start", "unmute", "ask-start", "ask-done", "mute"),
+            log.entries.dropWhile { it != "stt-start" }.take(7),
+        )
+        assertEquals(1, log.entries.count { it == "stt-discard" })
+        assertEquals(listOf(passMessageText(inventedUnknown, PassReason.Courier)), telegram.sent)
+    }
+
+    @Test
+    fun `a caller who stays unclear after the ask passes with the note Unclear, passed`() {
+        val result = screenResult(inventedUnknown, enoughSilence, listOf(heard("halo"), heard("halo"))).getOrNull()
+
+        assertEquals(CallDecision.Pass(PassReason.Unclear), result?.decision)
+        assertEquals(
+            "Unclear, passed",
+            result
+                ?.note
+                ?.getOrNull()
+                ?.content
+                ?.getOrNull()
+                ?.let(::noteRow),
+        )
+        assertEquals(true, log.entries.contains("release"))
+        assertEquals(false, log.entries.contains("hangUp"))
+        assertEquals(1, telegram.sent.size)
+        assertEquals(listOf("decision_ms=0 early=false category=marketing p=0.40"), timingLines)
     }
 }

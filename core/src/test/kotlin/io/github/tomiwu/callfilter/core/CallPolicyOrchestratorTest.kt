@@ -17,7 +17,6 @@ class CallPolicyOrchestratorTest {
     fun `contact start rings and never screens on later events`() {
         assertEquals(contactStart(), callPolicyStart(CallerKind.Contact, requiredSilenceMs = 2_000))
         listOf(
-            marketingClassifierEvent(),
             CallPolicyEvent.Silence(PostAnswerTimingEvent.Silence(500)),
             CallPolicyEvent.GreetingFinished,
         ).forEach { event ->
@@ -60,14 +59,9 @@ class CallPolicyOrchestratorTest {
         )
     }
 
-    @ParameterizedTest
-    @MethodSource("classifierOutcomes")
-    fun `unknown classifies after greeting`(case: ClassifierOutcomeCase) {
-        assertEquals(listenAfterGreeting(), afterGreeting(case.timing))
-        assertEquals(
-            case.expected,
-            callPolicyStep(listening(), CallPolicyEvent.Classifier(case.event)),
-        )
+    @Test
+    fun `unknown listens after the greeting`() {
+        assertEquals(listenAfterGreeting(), afterGreeting(listOf(PostAnswerTimingEvent.Silence(2_000))))
     }
 
     @ParameterizedTest
@@ -107,12 +101,6 @@ class CallPolicyOrchestratorTest {
                 )
             }
         }
-
-    data class ClassifierOutcomeCase(
-        val timing: List<PostAnswerTimingEvent>,
-        val event: OfflineClassifierEvent,
-        val expected: Either<CallFilterError, CallPolicyStepResult>,
-    )
 
     data class StartSilenceErrorCase(
         val requiredSilenceMs: Long,
@@ -157,54 +145,10 @@ class CallPolicyOrchestratorTest {
         private fun listenAfterGreeting() =
             Either.Right(
                 CallPolicyStepResult(
-                    CallPolicyState.Classifying(OfflineClassifierState.Listening),
+                    CallPolicyState.Listening,
                     CallAction.Listen.some(),
                 ),
             )
-
-        private fun listening() = CallPolicyState.Classifying(OfflineClassifierState.Listening)
-
-        private fun marketingClassifierEvent() =
-            CallPolicyEvent.Classifier(
-                OfflineClassifierEvent.TranscriptHeard("marketing offer today only", listenedMs = 5_000),
-            )
-
-        private val courierOutcome =
-            ClassifierOutcomeCase(
-                timing = listOf(PostAnswerTimingEvent.Silence(2_000)),
-                event =
-                    OfflineClassifierEvent.TranscriptHeard(
-                        "dzien dobry kurier z paczką testową",
-                        listenedMs = 1_000,
-                    ),
-                expected =
-                    Either.Right(
-                        CallPolicyStepResult(
-                            CallPolicyState.Finished,
-                            CallAction.Pass(PassReason.Courier).some(),
-                        ),
-                    ),
-            )
-
-        private val financeDropOutcome =
-            ClassifierOutcomeCase(
-                timing = listOf(PostAnswerTimingEvent.Silence(2_000)),
-                event =
-                    OfflineClassifierEvent.TranscriptHeard(
-                        "dzień dobry oferta kredytu testowego",
-                        listenedMs = 1_000,
-                    ),
-                expected =
-                    Either.Right(
-                        CallPolicyStepResult(
-                            CallPolicyState.Finished,
-                            CallAction.Drop(SalesCategory.Finance).some(),
-                        ),
-                    ),
-            )
-
-        @JvmStatic
-        fun classifierOutcomes(): List<ClassifierOutcomeCase> = listOf(courierOutcome, financeDropOutcome)
 
         @JvmStatic
         fun startSilenceErrors(): List<StartSilenceErrorCase> =
@@ -220,38 +164,20 @@ class CallPolicyOrchestratorTest {
                 ),
             )
 
-        private val classifierStillListening =
+        private val listeningIgnoresEvents =
             OrchestratorCase(
-                name = "classifier keeps listening without action",
-                state = CallPolicyState.Classifying(OfflineClassifierState.Listening),
-                event =
-                    CallPolicyEvent.Classifier(
-                        OfflineClassifierEvent.TranscriptHeard(
-                            "witam dzwonię w sprawie",
-                            listenedMs = 1_000,
-                        ),
-                    ),
-                expected =
-                    Either.Right(
-                        CallPolicyStepResult(
-                            CallPolicyState.Classifying(OfflineClassifierState.Listening),
-                            none(),
-                        ),
-                    ),
+                name = "listening ignores events: the streaming loop decides",
+                state = CallPolicyState.Listening,
+                event = CallPolicyEvent.GreetingFinished,
+                expected = Either.Right(CallPolicyStepResult(CallPolicyState.Listening, none())),
             )
 
-        private val finishedIgnoresClassifier =
+        private val finishedIgnoresEvents =
             OrchestratorCase(
-                name = "finished ignores further classifier events",
+                name = "finished ignores further events",
                 state = CallPolicyState.Finished,
-                event =
-                    CallPolicyEvent.Classifier(
-                        OfflineClassifierEvent.TranscriptHeard("courier", listenedMs = 1),
-                    ),
-                expected =
-                    Either.Right(
-                        CallPolicyStepResult(CallPolicyState.Finished, none()),
-                    ),
+                event = CallPolicyEvent.GreetingFinished,
+                expected = Either.Right(CallPolicyStepResult(CallPolicyState.Finished, none())),
             )
 
         private val invalidPolicyEventCases =
@@ -278,21 +204,10 @@ class CallPolicyOrchestratorTest {
                             ),
                         ),
                 ),
-                OrchestratorCase(
-                    name = "classifying rejects silence events",
-                    state = CallPolicyState.Classifying(OfflineClassifierState.Listening),
-                    event = CallPolicyEvent.Silence(PostAnswerTimingEvent.Silence(500)),
-                    expected =
-                        Either.Left(
-                            CallFilterError.InvalidCallPolicy(
-                                "classifier event expected while listening",
-                            ),
-                        ),
-                ),
             )
 
         @JvmStatic
         fun orchestratorStepCases(): List<OrchestratorCase> =
-            listOf(classifierStillListening, finishedIgnoresClassifier) + invalidPolicyEventCases
+            listOf(listeningIgnoresEvents, finishedIgnoresEvents) + invalidPolicyEventCases
     }
 }

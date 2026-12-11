@@ -6,9 +6,9 @@ import arrow.core.left
 import io.github.tomiwu.callfilter.app.ifPresent
 import io.github.tomiwu.callfilter.app.logStep
 import io.github.tomiwu.callfilter.core.CallFilterError
-import io.github.tomiwu.callfilter.core.OfflineClassifierEvent
+import io.github.tomiwu.callfilter.core.PARTIAL_INTERVAL_MS
+import io.github.tomiwu.callfilter.core.SpeechEvent
 import io.github.tomiwu.callfilter.core.VoskField
-import io.github.tomiwu.callfilter.core.sttEvent
 import io.github.tomiwu.callfilter.core.voskText
 
 /** The speech recognizer that [SttSession] feeds with PCM. For Vosk it is a thin wrapper. */
@@ -22,6 +22,9 @@ internal interface SpeechRecognizer : AutoCloseable {
     fun result(): String
 
     fun partialResult(): String
+
+    /** Drops the running utterance and the audio that it holds. */
+    fun reset()
 }
 
 /** The text that the recognizer heard in one call. [finished] is the text of the utterances that already ended. */
@@ -39,6 +42,12 @@ internal class Transcript {
     fun heardWith(running: String): String = joinHeard(finished, running).also { all -> latest = all }
 
     fun latest(): String = latest
+
+    /** Starts a new answer. The text of the old answer is gone. */
+    fun reset() {
+        finished = ""
+        latest = ""
+    }
 }
 
 internal fun joinHeard(
@@ -47,7 +56,8 @@ internal fun joinHeard(
 ): String = listOf(first, second).filter { part -> part.isNotBlank() }.joinToString(" ")
 
 /**
- * Open recognizer state for one call: it reads one chunk of PCM at a time and turns it into an event.
+ * Open recognizer state for one call: it reads one chunk of PCM (one partial interval) at a time and turns it
+ * into one event: a partial result, or a final result when the endpointer ends an utterance.
  * Privacy (ADR 0003): the chunk is one reused in-memory array. The session hands out text only.
  */
 internal class SttSession(
@@ -62,10 +72,17 @@ internal class SttSession(
     private val stats = CaptureStats("stt")
     private val transcript = Transcript()
 
-    fun listenOnce(): Either<CallFilterError, OfflineClassifierEvent> =
+    fun listenOnce(): Either<CallFilterError, SpeechEvent> =
         sttCatching("read") { record.read(chunk) }.flatMap { count -> recognizeOrFail(count) }
 
-    private fun recognizeOrFail(count: Int): Either<CallFilterError, OfflineClassifierEvent> =
+    /** The next answer starts clean: the old text and the running utterance are gone. */
+    fun discardHeard(): Either<CallFilterError, Unit> =
+        sttCatching("discard") {
+            transcript.reset()
+            recognizer.reset()
+        }
+
+    private fun recognizeOrFail(count: Int): Either<CallFilterError, SpeechEvent> =
         if (count > 0) {
             stats.add(chunk, count)
             recognize(count)
@@ -73,15 +90,14 @@ internal class SttSession(
             CallFilterError.MicrophoneUnavailable("audio read returned $count").left()
         }
 
-    private fun recognize(count: Int): Either<CallFilterError, OfflineClassifierEvent> =
-        sttCatching("recognize") { heard(recognizer.accept(chunk, count)) }
-            .flatMap { heard -> heard.map { text -> sttEvent(text, listenedMs()) } }
+    private fun recognize(count: Int): Either<CallFilterError, SpeechEvent> =
+        sttCatching("recognize") { heard(recognizer.accept(chunk, count)) }.flatMap { heard -> heard }
 
-    private fun heard(ended: Boolean): Either<CallFilterError, String> =
+    private fun heard(ended: Boolean): Either<CallFilterError, SpeechEvent> =
         if (ended) {
-            voskText(recognizer.result(), VoskField.Final).map(transcript::finish)
+            voskText(recognizer.result(), VoskField.Final).map(transcript::finish).map(SpeechEvent::Final)
         } else {
-            voskText(recognizer.partialResult(), VoskField.Partial).map(transcript::heardWith)
+            voskText(recognizer.partialResult(), VoskField.Partial).map(transcript::heardWith).map(SpeechEvent::Partial)
         }
 
     private fun listenedMs(): Long = clockMs() - startedAtMs
@@ -95,6 +111,7 @@ internal class SttSession(
     }
 
     private companion object {
-        const val CHUNK_SAMPLES = 1_600
+        const val SAMPLES_PER_MS = 16
+        const val CHUNK_SAMPLES = PARTIAL_INTERVAL_MS * SAMPLES_PER_MS
     }
 }

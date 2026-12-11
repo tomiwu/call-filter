@@ -106,6 +106,50 @@ class SummaryTest(unittest.TestCase):
     def test_summary_of_no_rows_says_nothing_ran(self) -> None:
         self.assertIn("0 of 0 passed", ui.summary("scenario\tkind\texpect\tgot\tresult\tuplink\tseconds\n"))
 
+STT_CLOSED = "I/CallFilter( 1): stt: closed after 3100 ms, reads=31 zeroReads=4 peak=13391"
+MIC_CLOSED = "I/CallFilter( 1): mic-timing: closed, reads=20 zeroReads=6 peak=9000 fullScaleReads=1 firstFullScaleRead=3"
+
+
+class CaptureTest(unittest.TestCase):
+    def test_reads_zero_reads_and_peak_are_summed_over_both_capture_windows(self) -> None:
+        got = ui.capture("\n".join([MIC_CLOSED, STT_CLOSED, "I/CallFilter( 1): stt: transcript: dzien dobry kurier"]))
+        self.assertEqual(got, ui.Capture(reads=51, zero_reads=10, peak=13391, transcript="dzien dobry kurier"))
+        self.assertFalse(got.all_zero)
+
+    def test_the_last_transcript_wins(self) -> None:
+        log = "stt: transcript: a\nstt: transcript: kurier z paczka\n"
+        self.assertEqual(ui.capture(log).transcript, "kurier z paczka")
+
+    def test_a_log_with_no_capture_line_has_no_numbers(self) -> None:
+        got = ui.capture("I/CallFilter( 1): screening: decision Drop\n")
+        self.assertEqual(got, ui.Capture(reads=0, zero_reads=0, peak=0, transcript=""))
+        self.assertFalse(got.all_zero)
+
+    def test_a_capture_of_only_zero_reads_is_all_zero(self) -> None:
+        got = ui.capture("stt: closed after 10100 ms, reads=101 zeroReads=101 peak=0\n")
+        self.assertTrue(got.all_zero)
+
+    def test_the_command_prints_one_tab_line_with_dashes_for_a_missing_value(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp) / "l.log"
+            log.write_text(STT_CLOSED + "\n")
+            ok = subprocess.run([sys.executable, "-I", str(SCRIPT), "capture", str(log)], capture_output=True, text=True)
+            log.write_text("nothing\n")
+            none = subprocess.run([sys.executable, "-I", str(SCRIPT), "capture", str(log)], capture_output=True, text=True)
+        self.assertEqual(ok.stdout, "31\t4\t13391\t-\n")
+        self.assertEqual(none.stdout, "-\t-\t-\t-\n")
+
+
+class SummaryColumnsTest(unittest.TestCase):
+    def test_extra_columns_of_the_header_get_a_title(self) -> None:
+        tsv = (
+            "scenario\tkind\texpect\tgot\tresult\tuplink\tseconds\tpeak\tzeroReads\ttranscript\n"
+            "courier\tincoming\tpass\tpass\tPASS\tok\t12\t13391\t10\tdzien dobry\n"
+        )
+        md = ui.summary(tsv)
+        self.assertIn("| Scenario | Kind | Expected | Got | Result | Uplink | Seconds | Peak | Zero reads | Transcript |", md)
+        self.assertIn("| courier | incoming | pass | pass | PASS | ok | 12 | 13391 | 10 | dzien dobry |", md)
+
 
 class CommandLineTest(unittest.TestCase):
     def run_ui(self, *args: str) -> subprocess.CompletedProcess:

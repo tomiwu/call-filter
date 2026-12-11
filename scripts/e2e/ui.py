@@ -6,6 +6,9 @@
   ui.py digits  DUMP.xml NUMBER    exit 0 when a node text has the digits of NUMBER (spaces and signs ignored)
   ui.py rows    ROWS.txt NUMBER    print "direction<TAB>note" for each provider row of NUMBER
   ui.py summary RESULTS.tsv        print the Markdown summary table
+  ui.py capture LOG.txt            print "reads<TAB>zeroReads<TAB>peak<TAB>transcript" of the microphone capture of one
+                                   row ("-" for a missing value). Reads and zero reads are summed over the capture
+                                   windows (mic-timing and stt), the peak is the largest, the transcript is the last.
   ui.py gap     LOG.txt START END  print the seconds between the first CallFilter log line with START and the first
                                    with END (exit 1: a line is missing). LOG.txt comes from `logcat -d -v epoch`.
 
@@ -16,6 +19,7 @@ from __future__ import annotations
 import re
 import sys
 import xml.etree.ElementTree as ET
+from typing import NamedTuple
 
 BOUNDS = re.compile(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]")
 ROW = re.compile(r"^Row: \d+ direction=(?P<direction>[^,]*), number=(?P<number>[^,]*),.*? note=(?P<note>.*)$")
@@ -83,12 +87,56 @@ def cell(value: str) -> str:
     return value.replace("|", "\\|")
 
 
+class Capture(NamedTuple):
+    reads: int
+    zero_reads: int
+    peak: int
+    transcript: str
+
+    @property
+    def all_zero(self) -> bool:
+        """True when the app read audio and every read was zero: the caller audio did not reach the app."""
+        return self.reads > 0 and self.zero_reads == self.reads
+
+
+CAPTURE_CLOSED = re.compile(r"(?:stt: closed after \d+ ms|mic-timing: closed), reads=(\d+) zeroReads=(\d+) peak=(\d+)")
+TRANSCRIPT = re.compile(r"stt: transcript: (.*)$", re.MULTILINE)
+
+
+def capture(log: str) -> Capture:
+    """The microphone capture of one row, from the `closed` summary lines of the app and the last transcript."""
+    windows = [tuple(int(number) for number in match.groups()) for match in CAPTURE_CLOSED.finditer(log)]
+    transcripts = TRANSCRIPT.findall(log)
+    return Capture(
+        reads=sum(w[0] for w in windows),
+        zero_reads=sum(w[1] for w in windows),
+        peak=max((w[2] for w in windows), default=0),
+        transcript=transcripts[-1].strip().replace("\t", " ") if transcripts else "",
+    )
+
+
+def capture_line(log: str) -> str:
+    got = capture(log)
+    if got.reads == 0:
+        return "-\t-\t-\t" + (got.transcript or "-")
+    return f"{got.reads}\t{got.zero_reads}\t{got.peak}\t{got.transcript or '-'}"
+
+
+TITLES = {"expect": "Expected", "got": "Got", "zeroReads": "Zero reads"}
+
+
+def title(column: str) -> str:
+    return TITLES.get(column, column[:1].upper() + column[1:])
+
+
 def summary(results_tsv: str) -> str:
-    """One Markdown table of the result rows, and a total line."""
-    lines = [line.split("\t") for line in results_tsv.splitlines()[1:] if line.strip()]
+    """One Markdown table of the result rows, and a total line. The titles come from the header line."""
+    header, *body = results_tsv.splitlines() or [""]
+    lines = [line.split("\t") for line in body if line.strip()]
     rows = [f"| {' | '.join(cell(value) for value in fields)} |" for fields in lines]
     passed = sum(1 for fields in lines if len(fields) > 4 and fields[4] == "PASS")
-    head = ["| Scenario | Kind | Expected | Got | Result | Uplink | Seconds |", "| --- | --- | --- | --- | --- | --- | --- |"]
+    titles = [title(column) for column in header.split("\t")]
+    head = [f"| {' | '.join(titles)} |", f"| {' | '.join('---' for _ in titles)} |"]
     return "\n".join(["# E2E summary", "", *head, *rows, "", f"{passed} of {len(lines)} passed", ""])
 
 
@@ -115,6 +163,9 @@ def run(argv: list[str]) -> int:
         seconds = gap_seconds(read(args[0]), args[1], args[2])
         print(f"{seconds:.2f}" if seconds is not None else "", end="\n" if seconds is not None else "")
         return 0 if seconds is not None else 1
+    if command == "capture" and len(args) == 1:
+        print(capture_line(read(args[0])))
+        return 0
     if command == "summary" and len(args) == 1:
         print(summary(read(args[0])), end="")
         return 0

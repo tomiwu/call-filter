@@ -5,6 +5,10 @@
 #   Rows: scenarios.tsv (incoming calls) and scenarios-ui.tsv (dial pad, in-call screen, call list).
 # Output: scripts/e2e/out/<time>/ with one log per row, results.tsv and summary.md. A row with an uplink check
 #   (uplink.tsv) also has <row>.uplink.raw (samples) and <row>.uplink.tsv (phase timeline). A wrong phase fails the row. Exit code 1 on any failure.
+# E2E_MIC=blackhole: the real microphone path (docs/E2E.md, issue #107). The harness pushes no before.pcm / after.pcm. It plays
+#   <row>.before.wav into BlackHole 2ch when the log shows "mic-timing: microphone open", and <row>.after.wav 0.3 s after
+#   "stt: model loaded and microphone open". Run it through scripts/e2e/mic/blackhole-run.sh. The row result also has the
+#   peak, the zero reads and the transcript. A row with a WAV whose capture has only zero reads is "no-audio" (one retry).
 # Target: one emulator only (ANDROID_SERIAL=emulator-NNNN, or exactly one online emulator); real devices are refused.
 # Needs: adb (ADB env or on PATH), a booted emulator from an AOSP userdebug image, python3.
 set -u
@@ -12,6 +16,19 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 ADB="${ADB:-adb}"
 # shellcheck source=target.sh
 . "$HERE/target.sh"
+MIC="${E2E_MIC:-}"
+CFAUDIO="${CFAUDIO:-$HERE/mic/.build/cfaudio}"
+BLACKHOLE_NAME="${BLACKHOLE_NAME:-BlackHole 2ch}"
+case "$MIC" in
+  "") ;;
+  blackhole)
+    [ -x "$CFAUDIO" ] || { echo "E2E: cfaudio helper missing: $CFAUDIO. Run scripts/e2e/mic/install-blackhole.sh first." >&2; exit 2; }
+    # The emulator reads the default input. Never let it read a real microphone.
+    hole="$("$CFAUDIO" list | awk -F'\t' -v n="$BLACKHOLE_NAME" '$2 == n { print $1; exit }')"
+    [ -n "$hole" ] && [ "$("$CFAUDIO" get)" = "$hole" ] \
+      || { echo "E2E: E2E_MIC=blackhole needs '$BLACKHOLE_NAME' as the default input. Run this script through scripts/e2e/mic/blackhole-run.sh." >&2; exit 2; } ;;
+  *) echo "E2E: E2E_MIC=$MIC is not supported. Use E2E_MIC=blackhole or leave it unset." >&2; exit 2 ;;
+esac
 PKG=io.github.tomiwu.callfilter.debug
 SERVICE=io.github.tomiwu.callfilter.app.dialer.CallAudioAccessibilityService
 PROVIDER="content://$PKG.calllog/entries"
@@ -148,7 +165,37 @@ set_delay() { # seconds
   log "ring delay not set to $1: $reply"; return 1
 }
 
+# --- Real microphone path (E2E_MIC=blackhole): play the caller WAV into BlackHole while the app listens. ---
+FEEDERS=""
+play_wav() { # file: the helper plays to the BlackHole output only and refuses any other device
+  if [ -n "${E2E_MIC_VOLUME:-}" ]; then "$CFAUDIO" play-blackhole "$1" "$E2E_MIC_VOLUME"; else "$CFAUDIO" play-blackhole "$1"; fi
+}
+feed_part() { # name part pattern delay_seconds: when the log shows the pattern, play <name>.<part>.wav
+  [ -f "$FIX/$1.$2.wav" ] || return 0
+  (
+    wait_log "$3" 60 || exit 0
+    [ "$4" = 0 ] || sleep "$4"
+    play_wav "$FIX/$1.$2.wav"
+  ) >> "$OUT/$1.feed.log" 2>&1 </dev/null &
+  FEEDERS="$FEEDERS $!"
+}
+feed_blackhole() { # name: start the two feeders. The log was cleared just before.
+  [ "$MIC" = blackhole ] || return 0
+  feed_part "$1" before "mic-timing: microphone open" 0
+  feed_part "$1" after "stt: model loaded and microphone open" 0.3
+}
+stop_feeders() {
+  local pid
+  for pid in $FEEDERS; do
+    pkill -P "$pid" 2>/dev/null; kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null; pkill -P "$pid" 2>/dev/null
+  done
+  FEEDERS=""
+}
+has_wav() { [ -f "$FIX/$1.before.wav" ] || [ -f "$FIX/$1.after.wav" ]; }
+
 # --- Incoming call rows (scenarios.tsv) ---
+# The first decision line of the screening engine. Not "ring: decision Silent": that line is about the ringer.
+first_decision() { grep -oE 'screening: (decision [A-Za-z]+|stopped.*)' "$1" | head -1 | sed 's/^screening: //'; }
 check() { # name expect number
   local L="$OUT/$1.log" got
   "$ADB" logcat -d -s CallFilter:V </dev/null > "$L"
@@ -167,12 +214,12 @@ check() { # name expect number
     not-answered)
       grep -q "greeting: not ready" "$L" && ! grep -q "answer:" "$L" && got="not-answered" || got="answered" ;;
     drop)
-      grep -q "hang-up:" "$L" && got="drop" || got="no-drop($(grep -oE 'decision [A-Za-z]+|stopped.*' "$L" | head -1))" ;;
+      grep -q "hang-up:" "$L" && got="drop" || got="no-drop($(first_decision "$L"))" ;;
     pass)
-      if grep -q "screening: decision Pass" "$L" && [ "$(call_state)" = 2 ]; then got="pass"; else got="no-pass($(grep -oE 'decision [A-Za-z]+|stopped.*' "$L" | head -1))"; fi ;;
+      if grep -q "screening: decision Pass" "$L" && [ "$(call_state)" = 2 ]; then got="pass"; else got="no-pass($(first_decision "$L"))"; fi ;;
     pass-word)
       if grep -q "screening: decision Pass" "$L" && grep -qiE 'stt: transcript:.*kurier' "$L" && [ "$(call_state)" = 2 ]; then got="pass-word"
-      else got="no-pass-word($(grep -oE 'decision [A-Za-z]+|stt: transcript:.*' "$L" | head -1))"; fi ;;
+      else got="no-pass-word($(first_decision "$L"))"; fi ;;
   esac
   echo "$got"
 }
@@ -187,10 +234,12 @@ start_incoming() { # name
   [ "$contact" = yes ] && add_contact "$S_NUMBER"
   if [ "$greeting" = yes ]; then put_file "$FIX/greeting.wav" files/greeting.wav; else rm_file files/greeting.wav; fi
   for part in before after; do
-    if [ -f "$FIX/$name.$part.pcm" ]; then put_file "$FIX/$name.$part.pcm" files/e2e/$part.pcm; else rm_file files/e2e/$part.pcm; fi
+    if [ "$MIC" = blackhole ]; then rm_file files/e2e/$part.pcm  # the real microphone path: no PCM seam
+    elif [ -f "$FIX/$name.$part.pcm" ]; then put_file "$FIX/$name.$part.pcm" files/e2e/$part.pcm; else rm_file files/e2e/$part.pcm; fi
   done
   set_delay 0 || return 1
   "$ADB" logcat -c </dev/null
+  feed_blackhole "$name"
   "$ADB" emu gsm call "$S_NUMBER" >/dev/null </dev/null
   case "$S_EXPECT" in
     ring|not-answered) wait_log "screening: (decision|stopped)" 15; sleep 3 ;;
@@ -206,7 +255,7 @@ cancel_call() { # number
 # --- Uplink check (docs/E2E.md): the mute flag and the audio route of Telecom, sampled while a row runs. ---
 UPLINK="$HERE/uplink-check.sh"
 # A poller must not outlive the run (Ctrl-C, or a failed setup).
-trap 'for pidfile in "$OUT"/*.uplink.raw.pid; do [ -f "$pidfile" ] && "$UPLINK" stop "${pidfile%.pid}"; done' EXIT
+trap 'stop_feeders; for pidfile in "$OUT"/*.uplink.raw.pid; do [ -f "$pidfile" ] && "$UPLINK" stop "${pidfile%.pid}"; done' EXIT
 # The phases of a row of scenarios.tsv (uplink.tsv), or nothing when the row has no uplink check.
 uplink_phases() { awk -F'\t' -v n="$1" '$1 == n { print $2; exit }' "$HERE/uplink.tsv"; }
 # "heard" when the caller says a phrase after the greeting: the muted app must still hear it.
@@ -217,32 +266,52 @@ uplink_verdict() { # name phases: stop the poller and print "ok" or the first wr
   "$UPLINK" verdict "$OUT/$1.uplink.raw" "$OUT/$1.epoch.log" "$2" "$OUT/$1.uplink.tsv" $(uplink_heard "$1")
 }
 
-RESULTS="$OUT/results.tsv"; printf "scenario\tkind\texpect\tgot\tresult\tuplink\tseconds\n" > "$RESULTS"
+RESULTS="$OUT/results.tsv"; printf "scenario\tkind\texpect\tgot\tresult\tuplink\tseconds\tpeak\tzeroReads\ttranscript\n" > "$RESULTS"
 fails=0; ran=0
-record() { # name kind expect got start_seconds [uplink]: uplink is "-" (no check), "ok" or the first wrong phase
+record() { # name kind expect got start_seconds [uplink [peak zeroReads transcript]]: uplink is "-" (no check), "ok" or the first wrong phase
   local r=PASS up="${6:--}"
   [ "$4" = "$3" ] || r=FAIL
   case "$up" in -|ok) ;; *) r=FAIL; log "  uplink: $up" ;; esac
   [ "$r" = PASS ] || fails=$((fails + 1))
   ran=$((ran + 1))
-  printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\n" "$1" "$2" "$3" "$4" "$r" "$up" "$((SECONDS - $5))" >> "$RESULTS"
+  printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n" "$1" "$2" "$3" "$4" "$r" "$up" "$((SECONDS - $5))" "${7:--}" "${8:--}" "${9:--}" >> "$RESULTS"
   [ -f "$UIDUMP" ] && mv "$UIDUMP" "$OUT/$1.ui.xml"
   log "  -> $r ($4)"
+  [ "${7:--}" = - ] || log "  capture: peak=$7 zeroReads=$8 transcript: \"$9\""
 }
 selected() { [[ "$ONLY" == "  " || "$ONLY" == *" $1 "* ]]; }
 
 # --- Rows of scenarios.tsv ---
+# One try of a row. It sets GOT, UP (uplink verdict), PEAK, ZERO, HEARD and NO_AUDIO. The call stays up: the caller cancels it.
+incoming_try() { # name expect number
+  local phases reads
+  phases="$(uplink_phases "$1")"
+  [ -n "$phases" ] && "$UPLINK" start "$OUT/$1.uplink.raw"
+  start_incoming "$1"
+  GOT="$(check "$1" "$2" "$3")"
+  UP="-"; [ -n "$phases" ] && UP="$(uplink_verdict "$1" "$phases")"
+  stop_feeders
+  IFS=$'\t' read -r reads ZERO PEAK HEARD < <(ui capture "$OUT/$1.log")
+  NO_AUDIO=0
+  # Only a row that plays a WAV can lose it. A silent caller has only zero reads by design.
+  if [ "$MIC" = blackhole ] && has_wav "$1" && [ "$reads" != - ] && [ "$reads" = "$ZERO" ]; then NO_AUDIO=1; fi
+}
+
 while IFS=$'\t' read -r -u 3 name number _contact _greeting _before _after expect _lead; do
   [[ -z "$name" || "$name" == \#* ]] && continue
   selected "$name" || continue
   log "scenario $name ($expect)"
   t0=$SECONDS
-  phases="$(uplink_phases "$name")"
-  [ -n "$phases" ] && "$UPLINK" start "$OUT/$name.uplink.raw"
-  start_incoming "$name"
-  got="$(check "$name" "$expect" "$number")"
-  up="-"; [ -n "$phases" ] && up="$(uplink_verdict "$name" "$phases")"
-  record "$name" incoming "$expect" "$got" $t0 "$up"
+  incoming_try "$name" "$expect" "$number"
+  if [ "$NO_AUDIO" = 1 ]; then
+    # The caller WAV did not reach the app (issue #107). The result of this try says nothing: try once more.
+    log "  no-audio: every read was zero. Try again once."
+    mv "$OUT/$name.log" "$OUT/$name.attempt1.log"
+    cancel_call "$number"
+    incoming_try "$name" "$expect" "$number"
+    [ "$NO_AUDIO" = 1 ] && GOT="no-audio"
+  fi
+  record "$name" incoming "$expect" "$GOT" $t0 "$UP" "$PEAK" "$ZERO" "$HEARD"
   cancel_call "$number"
 done 3< "$HERE/scenarios.tsv"
 

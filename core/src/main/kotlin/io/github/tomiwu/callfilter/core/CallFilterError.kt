@@ -102,6 +102,13 @@ sealed interface CallFilterError {
         override val message: String get() = "invalid model file: $reason"
     }
 
+    /** A slot table (company, name, cue, reason, hour or minute table) has a row that is not valid. */
+    data class InvalidSlotTable(
+        val reason: String,
+    ) : CallFilterError {
+        override val message: String get() = "invalid slot table: $reason"
+    }
+
     /** The Telegram bot token or chat id is not set. [setting] names the missing item. */
     data class TelegramNotConfigured(
         val setting: String,

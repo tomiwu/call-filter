@@ -1,0 +1,72 @@
+# Reason phrases (ADR 0008). One row: cue words, TAB, phrase for the note (at most 40 characters).
+# The rows are tried from the top. The first row with a cue in the text gives the phrase.
+# A word that ends with * matches each word that starts with the same letters.
+# Fraud and money
+kod blik	asks for a code
+kod* z sms*	asks for a code
+kod* autoryzacyj*	asks for a code
+zdalnej pomocy	asks to install an app
+zainstalować aplikację	asks to install an app
+zainstalować program	asks to install an app
+pobrać program	asks to install an app
+bezpieczne konto	asks to move money
+bezpiecznego konta	asks to move money
+konto techniczne	asks to move money
+konto depozytowe	asks to move money
+przelać*	asks to move money
+podejrzan* transakcj*	suspicious transaction
+pożyczk*	loan offer
+kredyt*	loan offer
+chwilówk*	loan offer
+windykac*	debt
+zaległ*	debt
+dług*	debt
+zadłużeni*	debt
+# Delivery
+gdzie ją zostawić	where to leave it
+gdzie zostawić	where to leave it
+gdzie mam zostawić	where to leave it
+zostawić paczkę	where to leave it
+awizo	missed delivery
+kod* odbioru	pickup code
+paczkomat*	parcel locker
+za pobraniem	cash on delivery
+dostaw*	delivery
+kurier*	delivery
+paczk*	delivery
+przesyłk*	delivery
+# Known person
+now* numer*	new number
+inn* numer*	new number
+star* numer*	new number
+zmieni* numer*	new number
+numer* się zmieni*	new number
+now* telefon*	new number
+now* komórk*	new number
+now* kart*	new number
+# Clinic, school and office
+wizyt*	appointment
+wizyc*	appointment
+termin*	appointment
+skierowani*	referral
+wynik*	test results
+recept*	prescription
+szczepieni*	vaccination
+zebrani*	meeting
+wniosk*	application
+dokument*	documents
+# Offers
+fotowoltaik*	solar panels
+panel* słoneczn*	solar panels
+pomp* ciepła	heat pump
+abonament*	phone plan
+ubezpiecz*	insurance
+nagrod*	prize
+konkurs*	contest
+ankiet*	survey
+promocj*	promotion
+ofert*	offer
+# Other
+pomyli*	wrong number
+pomyłk*	wrong number
+źle wybra*	wrong number

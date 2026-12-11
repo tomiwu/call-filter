@@ -63,9 +63,10 @@ private fun onEvent(
     ports.classifier.classify(arrival.text).fold(
         { error -> ListenStep.Done(error.left()) },
         { assessment ->
-            when {
-                arrival.ended -> endOfAnswer(ports, unclearSetting, listen, arrival, assessment)
-                else -> earlyOrContinue(listen, arrival, assessment)
+            if (arrival.ended) {
+                endOfAnswer(ports, unclearSetting, listen, arrival, assessment)
+            } else {
+                earlyOrContinue(listen, arrival, assessment)
             }
         },
     )

@@ -41,7 +41,7 @@ fun screenIncomingCall(
                     ports.stt.preloadModel().flatMap {
                         val outcome = screenUnknown(number, started, ports, unclearSetting)
                         val stopped = ports.stt.stop()
-                        outcome.flatMap { decision -> stopped.map { decision } }
+                        outcome.flatMap { result -> stopped.map { result } }
                     }
                 }
             }

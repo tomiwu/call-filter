@@ -9,11 +9,13 @@ import org.fossify.commons.FossifyApp
 import org.fossify.phone.activities.CallActivity
 import org.fossify.phone.helpers.CallManager
 import org.fossify.phone.helpers.CallNotificationManager
+import org.fossify.phone.helpers.silenceCommonsAppChecks
 
 /** Extends the upstream app. Holds the last-resort guard (class name only) and installs the screening engine. */
 class CallFilterApplication : FossifyApp(), TelecomActions {
     override fun onCreate() {
         super.onCreate()
+        silenceCommonsAppChecks() // issue #106
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, cause ->
             Log.e("CallFilter", "Unexpected failure: ${cause.javaClass.name}")

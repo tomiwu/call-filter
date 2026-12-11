@@ -1,0 +1,8 @@
+# Minute words (ADR 0008). One row: word, TAB, minutes.
+# A tens word of 20 or more can take the word pięć: czterdzieści pięć is 45.
+dziesięć	10
+piętnaście	15
+dwadzieścia	20
+trzydzieści	30
+czterdzieści	40
+pięćdziesiąt	50

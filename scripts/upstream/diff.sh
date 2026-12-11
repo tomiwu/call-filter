@@ -49,13 +49,10 @@ for file in "${changed[@]}"; do
   fi
 done
 
+changed_list="$(printf '%s\n' "${changed[@]}")"
 while IFS= read -r file; do
   [[ -n "$file" ]] || continue
-  listed=0
-  for changed_file in "${changed[@]}"; do
-    [[ "$changed_file" == "$file" ]] && listed=1
-  done
-  if ((listed == 0)); then
+  if ! grep -qxF -- "$file" <<<"$changed_list"; then
     echo "diff.sh: phone/PATCHES.md lists phone/$file but the file is equal to upstream" >&2
     failed=1
   fi

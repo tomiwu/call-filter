@@ -37,6 +37,22 @@ def log_line(at: float, text: str) -> str:
     return f"{BASE + at:.3f}  100  100 I CallFilter: {text}\n"
 
 
+def telecom_line(at: float, muted: str, route: str) -> str:
+    """The Telecom line of the Android 16 emulator (a different tag than CallFilter)."""
+    state = f"[AudioState isMuted: {muted}, route: {route}, supportedRouteMask: SPEAKER]"
+    return f"{BASE + at:.3f}  500  520 D Telecom: CallAudioRouteStateMachine: updateCallAudioState: {state}\n"
+
+
+def app_audio_line(at: float, muted: str, route: str) -> str:
+    return log_line(at, f"audio: muted={muted} route={route}")
+
+
+def bare_run(start: float, stop: float, call: int) -> str:
+    """Samples every 0.2 s with no audio line: `dumpsys telecom` of the emulator has no isMuted line."""
+    steps = int(round((stop - start) / 0.2))
+    return "".join(f"T {BASE + start + 0.2 * i:.3f}\nmCallState={call}\n" for i in range(steps))
+
+
 # Fixed times: the greeting plays from 2 s to 6 s, the listen runs to 10 s, the decision comes at 10 s.
 PASS_LOG = (
     log_line(1.0, "answer: requested, state RINGING")
@@ -176,13 +192,37 @@ class VerdictTest(unittest.TestCase):
         samples = uplink.parse_raw(GOOD_PASS + raw_run((13.0, 14.0, "false", "SPEAKER", 0)))
         self.assertEqual(uplink.echo_after_decision(samples, PASS_LOG), "")
 
-    def test_a_blocked_release_ends_the_listen_phase_and_fails_the_pass_while_it_stays_muted(self) -> None:
-        log = PASS_LOG.replace("uplink: released route=EARPIECE confirmed=true", "uplink: release blocked route=SPEAKER")
+    BLOCKED_LOG = PASS_LOG.replace("uplink: released route=EARPIECE confirmed=true", "uplink: release blocked route=SPEAKER")
+
+    def test_a_blocked_release_on_the_speaker_with_the_mute_kept_is_ok(self) -> None:
+        # Issue #116: the emulator supports the speaker only. The app keeps the uplink muted. That is right.
         raw = raw_run((2.0, 6.0, "false", "SPEAKER", 2), (6.0, 13.0, "true", "SPEAKER", 2))
-        result = verdict(raw, log, "greeting,listen,pass")
+        result = verdict(raw, self.BLOCKED_LOG, "greeting,listen,pass")
+        self.assertTrue(result.ok, result.message)
+
+    def test_a_blocked_release_ends_the_listen_phase(self) -> None:
+        windows = uplink.windows(self.BLOCKED_LOG, ["listen"], BASE + 13.0)
+        self.assertEqual(windows[0].end, BASE + 10.0)
+
+    def test_a_mute_with_no_blocked_release_fails_the_pass(self) -> None:
+        raw = raw_run((2.0, 6.0, "false", "SPEAKER", 2), (6.0, 13.0, "true", "SPEAKER", 2))
+        result = verdict(raw, PASS_LOG, "greeting,listen,pass")
         self.assertFalse(result.ok)
         self.assertIn("phase pass", result.message)
         self.assertIn("muted=true", result.message)
+
+    def test_a_blocked_release_does_not_excuse_an_unmuted_speaker(self) -> None:
+        raw = raw_run((2.0, 6.0, "false", "SPEAKER", 2), (6.0, 10.0, "true", "SPEAKER", 2), (10.0, 13.0, "false", "SPEAKER", 2))
+        result = verdict(raw, self.BLOCKED_LOG, "greeting,listen,pass")
+        self.assertFalse(result.ok)
+        self.assertIn("route=SPEAKER", result.message)
+
+    def test_a_blocked_release_excuses_the_mute_only_after_the_blocked_line(self) -> None:
+        # The pass phase of a build with no release line starts 1.5 s after the decision, so the blocked line comes first.
+        late = PASS_LOG.replace("uplink: released route=EARPIECE confirmed=true", "uplink: muted")
+        late += log_line(12.8, "uplink: release blocked route=SPEAKER")
+        raw = raw_run((2.0, 6.0, "false", "SPEAKER", 2), (6.0, 13.0, "true", "SPEAKER", 2))
+        self.assertFalse(verdict(raw, late, "greeting,listen,pass").ok)
 
     def test_a_mute_that_stays_on_after_a_pass_fails(self) -> None:
         raw = raw_run((2.0, 6.0, "false", "SPEAKER", 2), (6.0, 10.0, "true", "SPEAKER", 2), (10.0, 13.0, "true", "EARPIECE", 2))
@@ -245,6 +285,89 @@ class VerdictTest(unittest.TestCase):
         self.assertIn("unknown phase", verdict(GOOD_PASS, PASS_LOG, "ringing").message)
 
 
+class LogcatStateTest(unittest.TestCase):
+    """Issue #116: the Android 16 emulator has no isMuted line in `dumpsys telecom`. The state comes from logcat."""
+
+    def test_a_telecom_line_gives_the_mute_and_the_route_to_a_sample_with_none(self) -> None:
+        log = telecom_line(1.0, "false", "SPEAKER") + telecom_line(6.0, "true", "SPEAKER")
+        samples = uplink.fill_from_log(uplink.parse_raw(bare_run(2.0, 8.0, 2)), log)
+        self.assertEqual({(s.muted, s.route) for s in samples if s.time < BASE + 6.0}, {("false", "SPEAKER")})
+        self.assertEqual({(s.muted, s.route) for s in samples if s.time >= BASE + 6.0}, {("true", "SPEAKER")})
+
+    def test_a_sample_before_every_event_stays_unknown(self) -> None:
+        samples = uplink.fill_from_log(uplink.parse_raw(bare_run(0.0, 1.0, 2)), telecom_line(5.0, "true", "SPEAKER"))
+        self.assertEqual({(s.muted, s.route) for s in samples}, {("?", "?")})
+
+    def test_the_app_audio_line_gives_the_mute_and_the_route(self) -> None:
+        samples = uplink.fill_from_log(uplink.parse_raw(bare_run(2.0, 3.0, 2)), app_audio_line(1.0, "true", "SPEAKER"))
+        self.assertEqual({(s.muted, s.route) for s in samples}, {("true", "SPEAKER")})
+
+    def test_the_uplink_lines_of_the_app_give_the_mute(self) -> None:
+        log = (telecom_line(1.0, "false", "SPEAKER") + log_line(6.0, "uplink: muted")
+               + log_line(10.0, "uplink: released route=EARPIECE confirmed=true"))
+        samples = {s.time - BASE: s.muted for s in uplink.fill_from_log(uplink.parse_raw(bare_run(2.0, 12.0, 2)), log)}
+        self.assertEqual((samples[3.0], samples[8.0], samples[11.0]), ("false", "true", "false"))
+
+    def test_a_blocked_release_keeps_the_mute(self) -> None:
+        log = telecom_line(1.0, "true", "SPEAKER") + log_line(10.0, "uplink: release blocked route=SPEAKER")
+        samples = uplink.fill_from_log(uplink.parse_raw(bare_run(11.0, 12.0, 2)), log)
+        self.assertEqual({s.muted for s in samples}, {"true"})
+
+    def test_a_hang_up_line_gives_the_mute(self) -> None:
+        log = telecom_line(1.0, "false", "SPEAKER") + log_line(10.0, "hang-up: uplink muted, disconnect requested")
+        samples = uplink.fill_from_log(uplink.parse_raw(bare_run(11.0, 12.0, 2)), log)
+        self.assertEqual({s.muted for s in samples}, {"true"})
+
+    def test_a_value_from_dumpsys_wins_over_the_log(self) -> None:
+        samples = uplink.fill_from_log(uplink.parse_raw(raw_sample(2.0, "false", "EARPIECE", 2)), telecom_line(1.0, "true", "SPEAKER"))
+        self.assertEqual((samples[0].muted, samples[0].route), ("false", "EARPIECE"))
+
+    def test_a_value_from_the_log_fills_only_the_missing_field(self) -> None:
+        raw = f"T {BASE + 2.0:.3f}\n  isMuted: true\nmCallState=2\n"
+        samples = uplink.fill_from_log(uplink.parse_raw(raw), telecom_line(1.0, "false", "SPEAKER"))
+        self.assertEqual((samples[0].muted, samples[0].route), ("true", "SPEAKER"))
+
+    def test_lines_of_the_log_in_any_order_are_used_by_time(self) -> None:
+        log = telecom_line(6.0, "true", "SPEAKER") + telecom_line(1.0, "false", "SPEAKER")
+        samples = uplink.fill_from_log(uplink.parse_raw(bare_run(2.0, 3.0, 2)), log)
+        self.assertEqual({s.muted for s in samples}, {"false"})
+
+    def test_a_telecom_line_with_no_state_is_ignored(self) -> None:
+        log = f"{BASE + 1.0:.3f}  5  5 D Telecom: updateCallAudioState: nothing here\n"
+        samples = uplink.fill_from_log(uplink.parse_raw(bare_run(2.0, 3.0, 2)), log)
+        self.assertEqual({s.muted for s in samples}, {"?"})
+
+    def test_a_good_emulator_pass_with_a_blocked_release_is_ok(self) -> None:
+        log = (telecom_line(1.0, "false", "SPEAKER") + PASS_LOG.replace("uplink: released route=EARPIECE confirmed=true",
+               "uplink: release blocked route=SPEAKER") + telecom_line(6.1, "true", "SPEAKER"))
+        result = verdict(bare_run(0.0, 13.0, 2), log, "greeting,listen,pass", heard=True)
+        self.assertTrue(result.ok, result.message)
+
+    def test_a_good_emulator_drop_is_ok(self) -> None:
+        log = telecom_line(1.0, "false", "SPEAKER") + DROP_LOG + telecom_line(6.1, "true", "SPEAKER")
+        raw = bare_run(0.0, 10.4, 2) + bare_run(10.4, 13.0, 0)
+        result = verdict(raw, log, "greeting,listen,drop", heard=True)
+        self.assertTrue(result.ok, result.message)
+
+    def test_the_build_before_115_fails_on_the_emulator(self) -> None:
+        # c944fd1: the release unmutes although the route is the speaker. Telecom shows unmuted plus speaker.
+        log = (telecom_line(1.0, "false", "SPEAKER") + telecom_line(6.1, "true", "SPEAKER")
+               + PASS_LOG.replace("route=EARPIECE", "route=SPEAKER") + telecom_line(10.05, "false", "SPEAKER"))
+        result = verdict(bare_run(0.0, 13.0, 2), log, "greeting,listen,pass")
+        self.assertFalse(result.ok)
+        self.assertIn("route=SPEAKER", result.message)
+
+    def test_no_state_in_the_dump_and_the_log_fails_with_unknown_values(self) -> None:
+        result = verdict(bare_run(0.0, 13.0, 2), PASS_LOG, "greeting")
+        self.assertFalse(result.ok)
+        self.assertIn("muted=?", result.message)
+
+    def test_the_timeline_shows_the_values_from_the_log(self) -> None:
+        log = telecom_line(1.0, "false", "SPEAKER") + DROP_LOG + telecom_line(6.1, "true", "SPEAKER")
+        row = verdict(bare_run(0.0, 10.4, 2) + bare_run(10.4, 13.0, 0), log, "greeting,listen,drop").timeline.splitlines()[2]
+        self.assertEqual(row.split("\t")[4:7], ["true", "SPEAKER", "active"])
+
+
 class TimelineTest(unittest.TestCase):
     def test_the_timeline_has_one_row_per_phase_and_no_audio_or_text(self) -> None:
         result = verdict(GOOD_PASS, PASS_LOG, "greeting,listen,pass")
@@ -265,7 +388,7 @@ class ExpectTest(unittest.TestCase):
         table = uplink.parse_expect(EXPECT)
         self.assertEqual((table["greeting"].muted, table["greeting"].route), ("false", "speaker"))
         self.assertEqual(table["listen"].muted, "true")
-        self.assertEqual((table["pass"].muted, table["pass"].route), ("false", "not-speaker"))
+        self.assertEqual((table["pass"].muted, table["pass"].route), ("released", "not-speaker"))
         self.assertEqual(table["drop"].call, "ended")
 
     def test_comments_and_blank_lines_are_skipped(self) -> None:
@@ -296,7 +419,7 @@ class CommandLineTest(unittest.TestCase):
         self.assertIn("phase listen", result.stdout)
         self.assertIn("FAIL", timeline)
 
-    def test_the_scenario_table_lists_the_three_scenarios_of_the_issue(self) -> None:
+    def test_the_scenario_table_lists_the_four_seam_rows(self) -> None:
         rows = {
             line.split("\t")[0]: line.split("\t")[1].strip()
             for line in (E2E / "uplink.tsv").read_text().splitlines()
@@ -308,6 +431,7 @@ class CommandLineTest(unittest.TestCase):
                 "courier": "greeting,listen,pass",
                 "sales_finance": "greeting,listen,drop",
                 "silent_caller": "greeting,listen,drop",
+                "new_number": "greeting,listen,pass",
             },
         )
 

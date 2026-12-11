@@ -262,7 +262,9 @@ uplink_phases() { awk -F'\t' -v n="$1" '$1 == n { print $2; exit }' "$HERE/uplin
 uplink_heard() { awk -F'\t' -v n="$1" '$1 == n && $6 != "-" { print "heard"; exit }' "$HERE/scenarios.tsv"; }
 uplink_verdict() { # name phases: stop the poller and print "ok" or the first wrong phase and its time
   "$UPLINK" stop "$OUT/$1.uplink.raw"
-  "$ADB" logcat -d -v epoch -s CallFilter:V </dev/null > "$OUT/$1.epoch.log"
+  # The lines of the app and the Telecom audio state lines (the emulator dump has no isMuted line, issue #116).
+  # Only those lines go to the file: it holds no other text of the device log.
+  "$ADB" logcat -d -v epoch </dev/null | grep -E 'CallFilter *:|updateCallAudioState' > "$OUT/$1.epoch.log" || true
   "$UPLINK" verdict "$OUT/$1.uplink.raw" "$OUT/$1.epoch.log" "$2" "$OUT/$1.uplink.tsv" $(uplink_heard "$1")
 }
 

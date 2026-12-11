@@ -8,9 +8,10 @@
 #   uplink-check.sh verdict RAW LOG PHASES TIMELINE [heard]
 #                                                  compare RAW with the expected values of each phase (uplink-phases.tsv).
 #                                                  Print "ok", or the first wrong phase and its time. Exit 1 on a wrong phase.
-#                                                  TIMELINE gets one row per phase. LOG is `logcat -d -v epoch -s CallFilter:V`.
+#                                                  TIMELINE gets one row per phase. LOG has the CallFilter and Telecom updateCallAudioState lines of `logcat -d -v epoch`.
 #
-# A sample has the device time, one line of `dumpsys telecom` with "isMuted:" and the telephony call state.
+# A sample has the device time, the lines of `dumpsys telecom` with "isMuted:" (the Android 16 emulator has none: the
+# verdict then reads the Telecom and app lines of the log) and the telephony call state.
 # It holds no audio, no transcript and no phone number. A sample takes one adb call, so the real period is
 # the sleep of E2E_UPLINK_INTERVAL (default 0.2 s) plus the time of that call.
 # Target: one emulator only (see target.sh).

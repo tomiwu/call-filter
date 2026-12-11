@@ -7,11 +7,12 @@
       PHASES is a comma list, for example greeting,listen,pass. "heard" means that the caller says a phrase:
       the log must then have a transcript line, so the muted app is not deaf.
 
-RAW.txt comes from scripts/e2e/uplink-check.sh. LOG.txt comes from `logcat -d -v epoch -s CallFilter:V`.
+RAW.txt comes from scripts/e2e/uplink-check.sh. LOG.txt has the CallFilter lines and the Telecom updateCallAudioState lines of `logcat -d -v epoch`.
 The files hold no audio and no transcript text. The timeline has only phase names, times and state values.
 """
 from __future__ import annotations
 
+import bisect
 import re
 import sys
 import time
@@ -23,6 +24,10 @@ PASS_FALLBACK_S = 1.5  # A build with no "uplink: released" line: the pass phase
 
 STAMP = re.compile(r"^\s*(?P<time>\d+\.\d+)\s.*?\bCallFilter\s*:\s(?P<text>.*)$")
 STATE = re.compile(r"AudioState\s+isMuted:\s*(true|false),\s*route:\s*([A-Z_]+)")
+TELECOM_STATE = re.compile(
+    r"^\s*(?P<time>\d+\.\d+)\s.*?updateCallAudioState.*?AudioState\s+isMuted:\s*(?P<muted>true|false),\s*route:\s*(?P<route>[A-Z_]+)"
+)
+APP_AUDIO = re.compile(r"^audio: muted=(?P<muted>true|false) route=(?P<route>\S+)")
 MUTED = re.compile(r"isMuted:\s*(true|false)")
 ROUTE = re.compile(r"\broute:\s*([A-Z_]+)")
 CALL = re.compile(r"mCallState=(\d)")
@@ -38,6 +43,15 @@ class Sample:
     muted: str
     route: str
     call: str
+
+
+@dataclass(frozen=True)
+class Event:
+    """A mute or route fact from the log. A field is None when the line does not tell it."""
+
+    time: float
+    muted: str | None
+    route: str | None
 
 
 @dataclass(frozen=True)
@@ -114,6 +128,55 @@ def parse_raw(raw: str) -> list[Sample]:
     return samples
 
 
+# --- The state from the log (the dump of the Android 16 emulator has no "isMuted:" line, issue #116) ---
+
+
+def app_event(text: str) -> tuple[str | None, str | None] | None:
+    """(muted, route) that a CallFilter line tells, or None. A blocked release changes nothing: the mute stays."""
+    audio = APP_AUDIO.match(text)
+    if audio:
+        return audio["muted"], audio["route"]
+    if text.startswith(("uplink: muted", "hang-up:")):
+        return "true", None
+    return ("false", None) if text.startswith("uplink: released") else None
+
+
+def event_of(line: str) -> Event | None:
+    """The event of a log line: a Telecom `updateCallAudioState` line, or an `audio:` or `uplink:` line of the app."""
+    telecom = TELECOM_STATE.match(line)
+    if telecom:
+        return Event(float(telecom["time"]), telecom["muted"], telecom["route"])
+    found = STAMP.match(line)
+    fact = app_event(found["text"]) if found else None
+    return Event(float(found["time"]), *fact) if found and fact else None
+
+
+def state_steps(log: str) -> list[Event]:
+    """The events in time order, each with the mute and the route that hold after it (a field is kept when the event has none)."""
+    steps: list[Event] = []
+    muted: str | None = None
+    route: str | None = None
+    events = (event_of(line) for line in log.splitlines())
+    for event in sorted((e for e in events if e), key=lambda e: e.time):
+        muted, route = event.muted or muted, event.route or route
+        steps.append(Event(event.time, muted, route))
+    return steps
+
+
+def fill_from_log(samples: list[Sample], log: str) -> list[Sample]:
+    """Give the mute and the route of the log to a sample that has none. A value of `dumpsys telecom` always wins."""
+    steps = state_steps(log)
+    times = [step.time for step in steps]
+    filled = []
+    for sample in samples:
+        index = bisect.bisect_right(times, sample.time) - 1
+        step = steps[index] if index >= 0 else Event(0.0, None, None)
+        muted = sample.muted if sample.muted != UNKNOWN else (step.muted or UNKNOWN)
+        route = sample.route if sample.route != UNKNOWN else (step.route or UNKNOWN)
+        filled.append(Sample(sample.time, muted, route, sample.call))
+    return filled
+
+
 # --- The phase windows, from the epoch log of the app ---
 
 
@@ -162,13 +225,18 @@ def parse_expect(text: str) -> dict[str, Expect]:
     return table
 
 
-def wrong_values(sample: Sample, expect: Expect) -> list[str]:
-    """The fields of a sample that differ from the expected values, as "name=value, expected ..." texts."""
+def wrong_values(sample: Sample, expect: Expect, blocked: bool = False) -> list[str]:
+    """The fields of a sample that differ from the expected values, as "name=value, expected ..." texts.
+    The muted value "released" is the rule of a pass: unmuted on a route that is not the speaker, or muted after the
+    app logged a blocked release (the route cannot leave the speaker, issue #116). Unmuted on the speaker is always wrong."""
+    kept_by_block = expect.muted == "released" and sample.muted == "true" and blocked
+    muted = "false" if expect.muted == "released" else expect.muted
     wrong = []
-    if expect.muted != "any" and sample.muted != expect.muted:
-        wrong.append(f"muted={sample.muted}, expected muted={expect.muted}")
+    if not kept_by_block and muted != "any" and sample.muted != muted:
+        wrong.append(f"muted={sample.muted}, expected muted={muted}")
     speaker = sample.route == "SPEAKER"
-    if (expect.route == "speaker" and not speaker) or (expect.route == "not-speaker" and (speaker or sample.route == UNKNOWN)):
+    bad_route = (expect.route == "speaker" and not speaker) or (expect.route == "not-speaker" and (speaker or sample.route == UNKNOWN))
+    if bad_route and not kept_by_block:
         wrong.append(f"route={sample.route}, expected route={expect.route}")
     if expect.call != "any" and sample.call != expect.call:
         wrong.append(f"call={sample.call}, expected call={expect.call}")
@@ -190,13 +258,13 @@ def checked_samples(samples: list[Sample], window: Window) -> list[Sample]:
     return [sample for sample in samples if low <= sample.time <= high]
 
 
-def judge_window(samples: list[Sample], window: Window, expect: Expect, origin: float) -> tuple[str, str]:
+def judge_window(samples: list[Sample], window: Window, expect: Expect, origin: float, blocked_at: float | None = None) -> tuple[str, str]:
     """(result, message). The result is ok, no-samples or FAIL. The message is empty when the phase is ok."""
     inside = checked_samples(samples, window)
     if not inside:
         return "no-samples", f"phase {window.phase}: no samples between the start and the end of the phase"
     for sample in inside[-1:] if expect.check == "last" else inside:
-        wrong = wrong_values(sample, expect)
+        wrong = wrong_values(sample, expect, blocked_at is not None and sample.time >= blocked_at)
         if wrong:
             return "FAIL", f"phase {window.phase}: {'; '.join(wrong)} at {moment(sample.time, origin)}"
     return "ok", ""
@@ -226,18 +294,19 @@ def echo_after_decision(samples: list[Sample], log: str) -> str:
 
 def judge(raw: str, log: str, phases: list[str], table: dict[str, Expect], heard: bool) -> Verdict:
     head = "phase\tfrom_s\tto_s\tsamples\tmuted\troute\tcall\tresult"
-    samples = parse_raw(raw)
+    samples = fill_from_log(parse_raw(raw), log)
     if not samples:
         return Verdict(False, "no samples from dumpsys telecom (the poller did not run?)", head + "\n")
     origin, last = samples[0].time, samples[-1].time
     rows, problems = [], []
+    blocked_at = first_line_time(log, ("uplink: release blocked",))
     for window in windows(log, phases, last):
         expect = table.get(window.phase)
         if not window.found or expect is None:
             problems.append(f"phase {window.phase}: {window.missing or 'no expected values'}")
             rows.append(f"{window.phase}\t\t\t0\t\t\t\tno-line")
             continue
-        result, message = judge_window(samples, window, expect, origin)
+        result, message = judge_window(samples, window, expect, origin, blocked_at)
         rows.append(timeline_row(samples, window, result, origin))
         problems.extend([message] if message else [])
     echo = echo_after_decision(samples, log) if "pass" in phases else ""

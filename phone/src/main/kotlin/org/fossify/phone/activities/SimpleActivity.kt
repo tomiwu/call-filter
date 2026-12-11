@@ -1,9 +1,28 @@
 package org.fossify.phone.activities
 
+import android.os.Bundle
 import org.fossify.commons.activities.BaseSimpleActivity
 import org.fossify.phone.R
+import org.fossify.phone.helpers.ModdedAppGuard
 
 open class SimpleActivity : BaseSimpleActivity() {
+    private var inCommonsOnCreate = false
+
+    // Issue #106: no "fake version" dialog. See ModdedAppGuard.
+    override fun onCreate(savedInstanceState: Bundle?) {
+        inCommonsOnCreate = true
+        try {
+            super.onCreate(savedInstanceState)
+        } finally {
+            inCommonsOnCreate = false
+        }
+    }
+
+    override fun getPackageName(): String {
+        val real = super.getPackageName()
+        return if (inCommonsOnCreate) ModdedAppGuard.packageFor(Throwable().stackTrace) ?: real else real
+    }
+
     override fun getAppIconIDs() = arrayListOf(
         R.mipmap.ic_launcher_red,
         R.mipmap.ic_launcher_pink,

@@ -66,3 +66,24 @@ Do the work on a new branch. Do not reformat upstream files (see `phone/UPSTREAM
 ## When a merge is too hard
 
 If a patch no longer applies in a small way, do not grow the patch. Open an issue, and think about a seam in `:screening` that needs a smaller patch. The target is fewer than 10 patched files.
+
+## Fossify "fake version" and sideloading dialogs (issue #106)
+
+Fossify Commons shows the dialog "You are using a fake version of the app" (with a Play Store link) when the package name does not start with `org.fossify.`. Our package is `io.github.tomiwu.callfilter`. The owner must never see it, and it blocks the E2E harness.
+
+Where Commons does it (version 7.1.3):
+
+| Place | Condition | Our answer |
+| --- | --- | --- |
+| `BaseSimpleActivity.onCreate` | `appRunCount % 100 == 0` or `(0..50).random() == 10` (about 1 start in 51) | `SimpleActivity` shows a Fossify package name to this one caller, only while `onCreate` runs (`ModdedAppGuard`). |
+| `AppTheme` (Compose) runs `FakeVersionCheck` | same condition | `phone/` has no Compose screen. The test `NoFakeVersionCallTest` fails when one comes in. |
+| `startCustomizationActivity` and `CustomizationActivity.pickPrimaryColor` | `appRunCount > 100` or `> 50` | `CallFilterApplication` caps `appRunCount` at 2 (`ModdedAppGuard.safeRunCount`). |
+| `checkAppSideloading` in `DialpadActivity` and `BaseSplashActivity` | `getDrawable(ic_camera_vector)` fails | We removed the call in `DialpadActivity` (a dialog plus `finish` on the dial pad). `CallFilterApplication` sets `appSideloadingStatus` to `SIDELOADING_FALSE`, so `BaseSplashActivity` skips the check. |
+
+Why the cap alone is not enough: the random branch has no switch. Only the package name changes it. The mask is narrow: `getPackageName` returns the Fossify name only when the flag is set and the direct caller is `BaseSimpleActivity`. Other callers (for example AndroidX in the same `onCreate`) see the real name.
+
+Known gap: the Commons screens that we cannot subclass (`AboutActivity`, `CustomizationActivity`, `ManageBlockedNumbersActivity`; the classes are final) run their own `onCreate`. They have the random branch (1 in 51 per open). The run count cap does not help for it. They open only from the menu and from the settings, never at the first launch. If the owner sees the dialog there, replace the screen with our own copy.
+
+After an upstream sync: run `./gradlew :phone:testDebugUnitTest` and check that `NoFakeVersionCallTest` still passes. When the Commons version changes, read `BaseSimpleActivity.onCreate`, `ActivityExtensions.fakeVersionCheck` and `AppTheme` again.
+
+Manual check: set `app_run_count` to 0 in `shared_prefs/Prefs.xml`, start the app, then run `uiautomator dump`. The dump must not hold the text "fake version".

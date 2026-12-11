@@ -222,6 +222,19 @@ class RunTest(unittest.TestCase):
         self.assertIn("phase listen: muted=false", result.stdout)
         self.assertIn("FAIL", next((self.dir / "out").glob("*/sales_finance.uplink.tsv")).read_text())
 
+    def test_an_emulator_with_no_ismuted_line_in_the_dump_passes_with_the_state_from_logcat(self) -> None:
+        # Issue #116: `dumpsys telecom` of the Android 16 emulator has no isMuted line. Telecom logcat lines give the state.
+        telecom = (up.telecom_line(1.0, "false", "SPEAKER") + up.telecom_line(6.1, "true", "SPEAKER"))
+        noise = "1700000003.000  9  9 I Other: call from +48111000004 secret text\n"
+        (self.dir / "logcat.txt").write_text(up.DROP_LOG + telecom + noise)
+        (self.dir / "telecom.raw").write_text(up.bare_run(0.0, 10.4, 2) + up.bare_run(10.4, 13.0, 0))
+        result = self.run_script("sales_finance")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.results()[1][:6], ["sales_finance", "incoming", "drop", "drop", "PASS", "ok"])
+        epoch = next((self.dir / "out").glob("*/sales_finance.epoch.log")).read_text()
+        self.assertIn("updateCallAudioState", epoch)
+        self.assertNotIn("secret text", epoch)
+
     def test_a_scenario_with_no_uplink_check_has_a_dash(self) -> None:
         (self.dir / "logcat.txt").write_text("1700000000.000  1  1 I CallFilter: greeting: not ready\n")
         result = self.run_script("no_greeting")

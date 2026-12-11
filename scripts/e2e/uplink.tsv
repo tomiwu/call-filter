@@ -3,3 +3,4 @@
 courier	greeting,listen,pass
 sales_finance	greeting,listen,drop
 silent_caller	greeting,listen,drop
+new_number	greeting,listen,pass

@@ -127,18 +127,26 @@ Issue #104. The owner cannot test each build with a live call. A live microphone
 
 ### How it works
 
-`run.sh` starts `scripts/e2e/uplink-check.sh` before the call of a row and stops it after the check of the row. The poller calls `adb shell` about every 200 ms (the sleep is `E2E_UPLINK_INTERVAL`, default 0.2 s, and the adb call adds its own time). One sample has three facts: the device time, the line of `dumpsys telecom` with `isMuted: ..., route: ...`, and the telephony call state. A sample has no audio, no transcript and no phone number.
+`run.sh` starts `scripts/e2e/uplink-check.sh` before the call of a row and stops it after the check of the row. The poller calls `adb shell` about every 200 ms (the sleep is `E2E_UPLINK_INTERVAL`, default 0.2 s, and the adb call adds its own time). One sample has three facts: the device time, the line of `dumpsys telecom` with `isMuted: ..., route: ...` (when the Android image has it), and the telephony call state. A sample has no audio, no transcript and no phone number.
 
 After the row, `scripts/e2e/uplink.py` cuts the samples into phases. It uses the epoch times of the `CallFilter` log lines of the app (`logcat -v epoch`). It compares each phase with the expected values and writes the phase timeline.
+
+The Android 16 emulator image has no `isMuted:` line in `dumpsys telecom` (issue #116). A sample with no mute or no route then gets the value from the logcat of the row. `run.sh` keeps only the `CallFilter` lines and the Telecom lines with `updateCallAudioState`. The latest event before the sample time wins, from these lines:
+
+- the Telecom line `updateCallAudioState ... AudioState isMuted: ..., route: ...` (mute and route);
+- the app line `audio: muted=... route=...` (mute and route);
+- the app lines `uplink: muted` and `hang-up:` (muted) and `uplink: released` (unmuted).
+
+A value of `dumpsys telecom` always wins over the log. A sample with no value in the dump and no event in the log still fails with `muted=?`.
 
 | Phase | Starts at the log line | Ends at | Expected (file `uplink-phases.tsv`) |
 | --- | --- | --- | --- |
 | `greeting` | `greeting: playing` | `greeting: finished` | unmuted, route speaker, call active |
 | `listen` | `greeting: finished` | `uplink: released`, `hang-up:`, `abort:`, `hand-over:` or `screening: decision` | muted, call active (the route is recorded, not checked) |
-| `pass` | `uplink: released` (or the decision `Pass` plus 1.5 s when the build has no such line) | the last sample | unmuted, route not speaker, call active |
+| `pass` | `uplink: released` (or the decision `Pass` plus 1.5 s when the build has no such line) | the last sample | unmuted on a route that is not the speaker, or muted after `uplink: release blocked route=SPEAKER`; call active |
 | `drop` | `hang-up:` | the last sample | call ended (the last sample of the phase is checked) |
 
-A row with the phase `pass` has one more rule (issue #113): from the first of `uplink: release` and `screening: decision`, no sample with an active call may show unmuted plus route speaker. This rule has no grace time. A release that Telecom blocks (`uplink: release blocked route=SPEAKER`) keeps the uplink muted, so the phase `pass` then fails with `muted=true`.
+A row with the phase `pass` has one more rule (issue #113): from the first of `uplink: release` and `screening: decision`, no sample with an active call may show unmuted plus route speaker. This rule has no grace time. A release that the app blocks (`uplink: release blocked route=SPEAKER`, issue #115) keeps the uplink muted. This is right when the route cannot leave the speaker, as on the emulator, which supports the speaker only. So the phase `pass` accepts a muted sample after that log line. A muted sample with no such line, and an unmuted sample on the speaker, still fail.
 
 The first 0.6 s of a phase and the last 0.3 s of a phase that ends with a change are not checked. Telecom needs a moment to apply a change.
 
@@ -149,6 +157,7 @@ The rows that have the check are in `uplink.tsv` (scenario name, then its phases
 | `courier` | `greeting`, `listen`, `pass` |
 | `sales_finance` | `greeting`, `listen`, `drop` |
 | `silent_caller` | `greeting`, `listen`, `drop` |
+| `new_number` | `greeting`, `listen`, `pass` |
 
 The other rows of `scenarios.tsv` and all rows of `scenarios-ui.tsv` have `-` in the column `uplink`.
 
@@ -165,13 +174,15 @@ A row whose caller says a phrase after the greeting (`courier`, `sales_finance`)
 ### Run it
 
 ```bash
-scripts/e2e/run.sh                                   # all rows, with the uplink check on its three rows
-scripts/e2e/run.sh courier sales_finance silent_caller
+scripts/e2e/run.sh                                   # all rows, with the uplink check on its four rows
+scripts/e2e/run.sh courier sales_finance silent_caller new_number
 scripts/e2e/uplink-check.sh start /tmp/up.raw        # by hand: sample while you make a call
 scripts/e2e/uplink-check.sh stop /tmp/up.raw
 ```
 
-Negative test: install a build of `main` before the fix of #102 (commit 05096d4) and run the three rows. The listen phase must fail with `muted=false`. A build with the fix must pass.
+Negative test: install a build of `main` before the fix of #102 (commit 05096d4) and run the rows. The listen phase must fail with `muted=false`. A build with the fix must pass.
+
+Negative test for #115: install the build c944fd1 (before #115) and run `courier`. It unmutes on the speaker, so the row must fail with `route=SPEAKER`. A build with #115 must pass on the emulator with the blocked release.
 
 ### What it proves, and what it cannot prove
 
@@ -187,9 +198,9 @@ It cannot prove:
 - That the caller hears no echo. The emulator has no acoustic path from the speaker to the microphone.
 - That the real S9 and its modem behave like the emulator Telecom. The owner test on the S9 stays (issue #103).
 - That the app capture stays alive on a real phone after the Telecom mute.
-- The format of `dumpsys telecom` on every Android version. The poller reads the `[AudioState isMuted: ..., route: ...]` text of `CallAudioState`, and it falls back to the loose lines `isMuted:` and `route:`. If a new Android version changes that text, the check fails with `muted=?`. It does not pass. Then change the parser in `uplink.py` (function `audio_state`).
+- The format of `dumpsys telecom` on every Android version. The poller reads the `[AudioState isMuted: ..., route: ...]` text of `CallAudioState`, and it falls back to the loose lines `isMuted:` and `route:`. When the dump has neither, the log gives the state (see above). If a new Android version changes both texts, the check fails with `muted=?`. It does not pass. Then change the parser in `uplink.py` (functions `audio_state` and `event_of`).
 
-Status: the sandbox that wrote the check had no emulator. The parser, the phase windows and the verdict have tests with invented samples (`scripts/test_e2e_uplink.py`). The wiring in `run.sh` has tests with a fake `adb` (`scripts/test_e2e_run.py`). The real `dumpsys telecom` text and the negative test on the Mac harness were **not run here**.
+Status: the sandbox that wrote the check had no emulator. The parser, the phase windows and the verdict have tests with invented samples (`scripts/test_e2e_uplink.py`). The wiring in `run.sh` has tests with a fake `adb` (`scripts/test_e2e_run.py`). The real `dumpsys telecom` text, the real Telecom logcat line (the test lines follow the text of the issue) and the negative tests on the Mac harness were **not run here**.
 
 ## Real microphone path on a Mac (BlackHole)
 

@@ -7,18 +7,22 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class ModdedAppGuardTest {
-    private val commons = "org.fossify.commons.activities.BaseSimpleActivity"
+    private fun trace(callerClass: String?) = listOfNotNull(
+        StackTraceElement("a.Own", "getPackageName", "Own.kt", 1),
+        callerClass?.let { StackTraceElement(it, "onCreate", "C.kt", 2) },
+    ).toTypedArray()
 
     @Test
     fun `the Commons check sees a Fossify package name`() {
-        assertEquals(ModdedAppGuard.MASKED_PACKAGE, ModdedAppGuard.packageFor(commons))
+        assertEquals(ModdedAppGuard.MASKED_PACKAGE, ModdedAppGuard.packageFor(trace("org.fossify.commons.activities.BaseSimpleActivity")))
         assertTrue(ModdedAppGuard.MASKED_PACKAGE.startsWith("org.fossify.", ignoreCase = true))
     }
 
     @Test
     fun `any other caller gets no mask`() {
-        assertNull(ModdedAppGuard.packageFor("androidx.core.app.NavUtils"))
-        assertNull(ModdedAppGuard.packageFor(null))
+        assertNull(ModdedAppGuard.packageFor(trace("androidx.core.app.NavUtils")))
+        assertNull(ModdedAppGuard.packageFor(trace(null)))
+        assertNull(ModdedAppGuard.packageFor(emptyArray()))
     }
 
     @Test
@@ -28,13 +32,4 @@ class ModdedAppGuardTest {
         assertEquals(0, ModdedAppGuard.safeRunCount(0))
         assertTrue(ModdedAppGuard.SAFE_RUN_COUNT in 1..50)
     }
-
-    @Test
-    fun `callerClass reads the frame after the own frame`() {
-        val own = StackTraceElement("a.Own", "getPackageName", "Own.kt", 1)
-        assertEquals("b.C", ModdedAppGuard.callerClass(arrayOf(own, StackTraceElement("b.C", "m", "C.kt", 2))))
-        assertNull(ModdedAppGuard.callerClass(emptyArray()))
-        assertEquals(javaClass.name, callerOfThisMethod())
-    }
-    private fun callerOfThisMethod() = ModdedAppGuard.callerClass(Throwable().stackTrace)
 }

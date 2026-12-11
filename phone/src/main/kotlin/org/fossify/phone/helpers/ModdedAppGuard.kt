@@ -19,22 +19,20 @@ internal fun Context.silenceCommonsAppChecks() = baseConfig.run {
  * Our package is `io.github.tomiwu.callfilter`. The random branch has no switch, so we do two things:
  * - `SimpleActivity` shows a Fossify package name to that one caller, and only while `onCreate` runs.
  * - `CallFilterApplication` caps the run count, so the other Commons conditions
- *   (`% 100 == 0`, `> 50` in Customization, `> 100` in the customize row) stay false.
+ *   (`> 50` in Customization, `> 100` in the customize row) stay false.
  * The object has no Android types, so a JVM unit test can check it.
  */
 internal object ModdedAppGuard {
     const val MASKED_PACKAGE = "org.fossify.phone"
 
-    /** Above 0 (the first-run work of Commons uses 0), not a multiple of 100, not above 50. */
+    /** Not above 50, so the `> 50` and `> 100` conditions stay false. */
     const val SAFE_RUN_COUNT = 2
 
     private const val COMMONS_CALLER = "org.fossify.commons.activities.BaseSimpleActivity"
 
     fun safeRunCount(count: Int): Int = count.coerceAtMost(SAFE_RUN_COUNT)
 
-    /** The masked name for the Commons check, or null when the caller needs the real name. */
-    fun packageFor(callerClass: String?): String? = MASKED_PACKAGE.takeIf { callerClass == COMMONS_CALLER }
-
-    /** Frame 0 is the own `getPackageName`. Frame 1 is its caller. */
-    fun callerClass(trace: Array<StackTraceElement>): String? = trace.getOrNull(1)?.className
+    /** The masked name for the Commons check, or null. [trace]: frame 0 is `getPackageName`, frame 1 its caller. */
+    fun packageFor(trace: Array<StackTraceElement>): String? =
+        MASKED_PACKAGE.takeIf { trace.getOrNull(1)?.className == COMMONS_CALLER }
 }

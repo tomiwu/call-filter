@@ -20,7 +20,7 @@ open class SimpleActivity : BaseSimpleActivity() {
 
     override fun getPackageName(): String {
         val real = super.getPackageName()
-        return if (inCommonsOnCreate) ModdedAppGuard.packageFor(ModdedAppGuard.callerClass(Throwable().stackTrace)) ?: real else real
+        return if (inCommonsOnCreate) ModdedAppGuard.packageFor(Throwable().stackTrace) ?: real else real
     }
 
     override fun getAppIconIDs() = arrayListOf(

@@ -71,4 +71,19 @@ class MuteWatchTest {
 
         assertFalse(muted.get())
     }
+
+    @Test
+    fun `the live uplink of the ask clip clears the mute memory and the next mute sets it again`() {
+        val muted = AtomicBoolean(false)
+        val inner = FakeControl()
+        val control = MuteWatchingControl(inner, muted)
+
+        control.muteUplink()
+        control.unmuteUplink()
+        assertFalse(muted.get())
+        control.muteUplink()
+
+        assertTrue(muted.get())
+        assertEquals(1, inner.unmuteCalls)
+    }
 }

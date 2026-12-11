@@ -6,9 +6,10 @@ import arrow.core.right
 
 /** Fake STT for tests and CI. It replays a script and loads no model. */
 class ScriptedSpeechToTextPort(
-    script: List<Either<CallFilterError, OfflineClassifierEvent>>,
+    script: List<Either<CallFilterError, SpeechEvent>>,
     private val startResult: Either<CallFilterError, Unit> = Unit.right(),
     private val stopResult: Either<CallFilterError, Unit> = Unit.right(),
+    private val discardResult: Either<CallFilterError, Unit> = Unit.right(),
 ) : SpeechToTextPort {
     private val remaining = ArrayDeque(script)
     var startCalls = 0
@@ -18,6 +19,8 @@ class ScriptedSpeechToTextPort(
     var eventsRead = 0
         private set
     var preloadCalls = 0
+        private set
+    var discardCalls = 0
         private set
 
     override fun preloadModel(): Either<CallFilterError, Unit> {
@@ -30,10 +33,15 @@ class ScriptedSpeechToTextPort(
         return startResult
     }
 
-    override fun nextEvent(): Either<CallFilterError, OfflineClassifierEvent> {
+    override fun nextEvent(): Either<CallFilterError, SpeechEvent> {
         eventsRead += 1
         return remaining.removeFirstOrNull()
             ?: CallFilterError.SpeechToTextFailed("read", "script exhausted").left()
+    }
+
+    override fun discardHeard(): Either<CallFilterError, Unit> {
+        discardCalls += 1
+        return discardResult
     }
 
     override fun stop(): Either<CallFilterError, Unit> {

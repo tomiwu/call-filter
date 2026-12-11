@@ -17,7 +17,7 @@ class UplinkMuteTest {
         listOf(PostAnswerTimingEvent.Silence(1_000L).right(), PostAnswerTimingEvent.Silence(1_000L).right())
 
     private fun screen(
-        speech: List<Either<CallFilterError, OfflineClassifierEvent>>,
+        speech: List<Either<CallFilterError, SpeechEvent>>,
         control: LoggingCallControl = LoggingCallControl(log),
         stt: SpeechToTextPort = LoggingSpeechToText(log, ScriptedSpeechToTextPort(speech)),
         greeting: GreetingPlayerPort = LoggingGreetingPlayer(log),
@@ -34,11 +34,13 @@ class UplinkMuteTest {
                 stt,
                 LoggingNotifier(log, telegram),
                 { 0L },
+                flowClassifier(),
+                LoggingAskClip(log),
+                { },
             ),
-        )
+        ).map { it.decision }
 
-    private fun heard(text: String): Either<CallFilterError, OfflineClassifierEvent> =
-        OfflineClassifierEvent.TranscriptHeard(text, 3_000L).right()
+    private fun heard(text: String): Either<CallFilterError, SpeechEvent> = SpeechEvent.Final(text).right()
 
     private fun entriesBetween(
         from: String,
@@ -167,7 +169,7 @@ class UplinkMuteTest {
     fun `no path leaves a live microphone on the loudspeaker after the greeting - timeout`() {
         val control = LoggingCallControl(log)
 
-        screen(listOf(OfflineClassifierEvent.ListenTimeout(10_000L).right()), control)
+        screen(listOf(SpeechEvent.Final("").right()), control)
 
         assertTrue(control.leaks.isEmpty(), "leaks: ${control.leaks}")
         assertTrue(control.muted || !control.onSpeaker)
@@ -192,5 +194,18 @@ class UplinkMuteTest {
         assertEquals(CallFilterError.CallEnded.left(), result)
         assertTrue(control.leaks.isEmpty(), "leaks: ${control.leaks}")
         assertTrue(control.muted)
+    }
+
+    @Test
+    fun `ask again - the uplink is live while the clip plays and muted again before the next listen`() {
+        val control = LoggingCallControl(log)
+
+        screen(listOf(heard("halo"), heard("kurier z paczką")), control)
+
+        assertEquals(
+            listOf("unmute", "ask-start", "ask-done", "mute", "route:ask-end", "stt-discard"),
+            log.entries.dropWhile { it != "unmute" }.take(6),
+        )
+        assertTrue(control.leaks.isEmpty(), "leaks: ${control.leaks}")
     }
 }

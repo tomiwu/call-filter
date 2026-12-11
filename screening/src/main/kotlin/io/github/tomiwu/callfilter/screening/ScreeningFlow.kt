@@ -28,7 +28,7 @@ internal fun runScreening(
             untilCallEnds(call.registrar, { stopOnCallEnd(session) }) {
                 catching("call screening") { session.screen(number, deps.contacts, entry.control) }
             }.flatMap { inner -> inner }
-        announce(call, result, entry.control.handedOver)
+        announce(call, result.map { it.decision }, entry.control.handedOver)
         noteOf(result, entry.control.handedOver)
     }
 

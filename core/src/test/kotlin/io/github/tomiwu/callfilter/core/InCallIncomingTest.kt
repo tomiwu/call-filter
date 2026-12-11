@@ -78,6 +78,8 @@ class InCallIncomingTest {
 
         override fun muteUplink() = Unit
 
+        override fun unmuteUplink() = Unit
+
         override fun releaseToOwner() = Unit
 
         override fun callLive() = true

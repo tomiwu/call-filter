@@ -87,6 +87,14 @@ class TelecomCallControlTest {
     }
 
     @Test
+    fun `unmuting the uplink for the ask clip asks Telecom to unmute and keeps the call`() {
+        control().unmuteUplink()
+
+        assertEquals(listOf("muted=false"), telecom.events)
+        assertEquals(0, call.disconnected)
+    }
+
+    @Test
     fun `hang up disconnects the call`() {
         control().hangUp()
 

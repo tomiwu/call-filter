@@ -2,7 +2,7 @@
 # The phrases are invented Polish caller lines (test data). The app hears them through the debug PCM seam.
 contact_rings	+48111000001	yes	yes	-	-	ring
 no_greeting	+48111000002	no	no	-	-	not-answered
-silent_caller	+48111000003	no	yes	-	-	drop
+silent_caller	+48111000003	no	yes	-	-	pass-ask
 sales_finance	+48111000004	no	yes	-	Dzień dobry, dzwonię z banku z ofertą kredytu gotówkowego.	drop
 sales_insurance	+48111000005	no	yes	-	Dzień dobry, chciałbym przedstawić ofertę ubezpieczenia na samochód.	drop
 courier	+48111000006	no	yes	-	Dzień dobry, jestem kurierem, mam dla pana paczkę.	pass
@@ -10,3 +10,5 @@ new_number	+48111000007	no	yes	-	Cześć, zmieniłem numer telefonu, to ja Marek
 robocall_first	+48111000008	no	yes	Halo, halo, mamy dla pana wyjątkową promocję.	Mamy dla pana wyjątkową promocję na abonament.	drop
 screened_silent	+48111000009	no	yes	-	Dzień dobry, jestem kurierem, mam dla pana paczkę.	silent
 early_first_word	+48111000010	no	yes	-	Kurier z paczką dla pana.	pass-word	500
+bank_fraud	+48111000013	no	yes	-	Dzień dobry, dzwonię z banku, na pana rachunku wykryliśmy podejrzany przelew, proszę podać hasło.	drop
+unclear_ask	+48111000014	no	yes	-	Halo, dzień dobry, czy mogę z kimś porozmawiać?	pass-ask

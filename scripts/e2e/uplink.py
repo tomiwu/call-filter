@@ -32,7 +32,7 @@ MUTED = re.compile(r"isMuted:\s*(true|false)")
 ROUTE = re.compile(r"\broute:\s*([A-Z_]+)")
 CALL = re.compile(r"mCallState=(\d)")
 CALL_NAMES = {"0": "ended", "1": "ringing", "2": "active"}
-LISTEN_ENDS = ("uplink: released", "uplink: release blocked", "hang-up:", "abort:", "hand-over:", "screening: decision", "screening: stopped")
+LISTEN_ENDS = ("uplink: live for the ask clip", "uplink: released", "uplink: release blocked", "hang-up:", "abort:", "hand-over:", "screening: decision", "screening: stopped")
 TRANSCRIPT = "stt: transcript:"
 UNKNOWN = "?"
 

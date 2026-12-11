@@ -37,7 +37,7 @@ sealed interface SalesCategory {
     /** The caller said nothing that the classifier could use before the listen budget ended. */
     data object Unclear : SalesCategory {
         override val label: String = "unclear"
-        override val noteLabel: String = "unclear after ${CLASSIFIER_UNCLEAR_TIMEOUT_MS / UNCLEAR_MS_PER_SECOND} s"
+        override val noteLabel: String = "unclear after ${LISTEN_BUDGET_MS / UNCLEAR_MS_PER_SECOND} s"
     }
 }
 

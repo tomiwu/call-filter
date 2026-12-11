@@ -79,18 +79,22 @@ Two files hold the rows. A row runs its own calls, so the order of rows does not
 
 ### `scenarios.tsv`: incoming calls
 
-Columns: name, invented number, contact yes/no, greeting yes/no, caller line before the greeting, caller line after it, expected result (`ring`, `not-answered`, `drop`, `pass`, `silent`, `pass-word`), and an optional lead of silence in ms before the "after" line. All 10 rows keep the expected results that they had before the move to `:phone`.
+Columns: name, invented number, contact yes/no, greeting yes/no, caller line before the greeting, caller line after it, expected result (`ring`, `not-answered`, `drop`, `pass`, `silent`, `pass-word`, `pass-ask`), and an optional lead of silence in ms before the "after" line. The harness pushes the test clip `ask_again.wav` before each row, so an unclear caller hears the ask.
 
 | Row | Expected | Meaning |
 | --- | --- | --- |
 | `contact_rings` | `ring` | A contact. The engine does not take the call, it is not answered, the state is ringing. |
 | `no_greeting` | `not-answered` | No greeting is imported: the call is not answered. |
-| `silent_caller` | `drop` | The caller says nothing: the filter hangs up. |
+| `silent_caller` | `pass-ask` | The caller says nothing: the filter asks again once, then the call passes as "Unclear, passed" (ADR 0008). |
 | `sales_finance`, `sales_insurance` | `drop` | A sales line: the filter hangs up. |
+| `bank_fraud` | `drop` | A bank-fraud line: the filter hangs up. |
+| `unclear_ask` | `pass-ask` | An unclear line: the log has `uplink: live for the ask clip` (the clip plays once), then the call passes. |
 | `courier`, `new_number` | `pass` | A courier, or a person who says that the number is new: the call stays up. |
 | `robocall_first` | `drop` | A robocall line before the greeting. |
 | `screened_silent` | `silent` | The filter answers and no ringtone player is active. |
 | `early_first_word` | `pass-word` | The first word comes early and is heard. |
+
+Every row that listens must also have a timing line `timing: decision_ms=<n> early=<true|false> category=<name> p=<0.xx>` with `n` at most 300 (`E2E_DECISION_MS_MAX`). A row with a right result and a slower decision gets the result `slow-decision(<n>ms)`, and a row with no timing line gets `no-timing-line`. The S9 value comes from issue #15. A row that never listens (a robocall drop) has no timing line and is not checked. The classifier lines of these rows also run through the real model in `E2eLinesTest` (`:screening`), so a row and the model cannot drift apart. That test does not replace the emulator run: Vosk may write other words than the line that the voice speaks.
 
 ### `scenarios-ui.tsv`: dial pad, in-call screen, call list
 
@@ -102,7 +106,7 @@ The helper `scripts/e2e/ui.py` finds a view by the end of its resource id (`:id/
 | --- | --- | --- | --- |
 | `dial_out` | `dial_out` | The harness clears the call log. `am start -a android.intent.action.DIAL -d tel:+48111000009`: the dial pad shows the number. Tap `dialpad_call_button`. `adb emu gsm list` shows an outbound call. Tap `call_end` on the in-call screen: the call is gone. The log has no `screening: started`, no `answer:` and no greeting. The provider row is `outgoing` with no note. | `outgoing-unscreened` |
 | `incall_pass` | `incall_pass` | Base `courier` (pass). The in-call screen shows the number. Tap `call_end`: the call ends. | `call-ended` |
-| `calllog_note` | `calllog_note` | The harness clears the call log. Base `sales_finance` (drop). The provider has exactly one row for the number: direction `dropped_by_filter`, note `Unknown caller: finance offer (dropped)`. The call list screen (`VIEW` of `vnd.android.cursor.dir/calls`) shows that text. | `note-listed` |
+| `calllog_note` | `calllog_note` | The harness clears the call log. Base `sales_finance` (drop). The provider has exactly one row for the number: direction `dropped_by_filter`, a note that starts with `Dropped · Finance offer` (the outcome and the category of the classifier, then the slot values that Vosk gave). The call list screen (`VIEW` of `vnd.android.cursor.dir/calls`) shows that start. | `note-listed` |
 | `answer_delay` | `answer_delay` | Sets the ring delay to 5 s. An unknown caller (`+48111000011`, with a greeting) calls. The log (`logcat -v epoch`, tag `CallFilter`) has the line `ring: decision Ring, answer after 5000 ms` and then `answer: requested`. The time between the two lines must be at least 4.8 s and at most 8 s: the filter does not answer before the delay. | `answered-after-delay` |
 | `hangup_during_delay` | `hangup_during_delay` | Sets the ring delay to 5 s. An unknown caller (`+48111000012`) calls and hangs up after 2 s. The harness waits 5 s more. The log has no `answer:`, no `screening: started` and no greeting. The provider has one row: direction `missed`, empty note. | `no-answer-no-note` |
 | `missed_contact` | `missed_contact` | The harness clears the call log. Base `contact_rings`. The caller hangs up and nobody answered. The provider has one row: direction `missed`, empty note. | `missed-no-note` |

@@ -284,4 +284,20 @@ class CallNoteTest {
             assertEquals(false, detail.contains(word))
         }
     }
+
+    @Test
+    fun `an outcome is found by its stored name`() {
+        CallOutcome.entries.forEach { outcome ->
+            assertEquals(Some(outcome), callOutcomeOf(outcome.name))
+        }
+        assertEquals(None, callOutcomeOf("Missing"))
+    }
+
+    @Test
+    fun `a category is found by its model key`() {
+        CallerCategory.entries.forEach { category ->
+            assertEquals(Some(category), categoryOfKey(category.key))
+        }
+        assertEquals(None, categoryOfKey("courier "))
+    }
 }

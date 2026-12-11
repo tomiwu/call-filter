@@ -9,7 +9,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Edge: remembers that the uplink is muted, so the pump log can tell a silent capture after the mute.
- * A release to the owner clears the memory: the uplink is live again. Every other call goes to [inner].
+ * A release to the owner and the live uplink of the ask clip clear the memory. Every other call goes to [inner].
  */
 internal class MuteWatchingControl(
     private val inner: CallControlPort,
@@ -18,6 +18,11 @@ internal class MuteWatchingControl(
     override fun muteUplink() {
         inner.muteUplink()
         muted.set(true)
+    }
+
+    override fun unmuteUplink() {
+        inner.unmuteUplink()
+        muted.set(false)
     }
 
     override fun releaseToOwner() {

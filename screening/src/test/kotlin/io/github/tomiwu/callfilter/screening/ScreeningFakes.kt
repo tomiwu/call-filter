@@ -2,6 +2,7 @@ package io.github.tomiwu.callfilter.screening
 
 import android.telecom.Call
 import arrow.core.Either
+import arrow.core.Option
 import arrow.core.left
 import arrow.core.right
 import io.github.tomiwu.callfilter.app.audio.CancellableGreeting
@@ -11,6 +12,8 @@ import io.github.tomiwu.callfilter.core.CallFilterError
 import io.github.tomiwu.callfilter.core.ContactsPort
 import io.github.tomiwu.callfilter.core.ElapsedClockPort
 import io.github.tomiwu.callfilter.core.PhoneNumber
+import io.github.tomiwu.callfilter.core.ScreeningNote
+import io.github.tomiwu.callfilter.core.ScreeningResult
 import io.github.tomiwu.callfilter.core.StoredNote
 import java.util.concurrent.AbstractExecutorService
 import java.util.concurrent.TimeUnit
@@ -122,6 +125,12 @@ internal class FakeControl : ScreenControl {
         muteCalls++
     }
 
+    var unmuteCalls = 0
+
+    override fun unmuteUplink() {
+        unmuteCalls++
+    }
+
     override fun releaseToOwner() {
         releaseCalls++
     }
@@ -136,7 +145,7 @@ internal class FakeControl : ScreenControl {
 }
 
 internal class FakeSession(
-    private val result: () -> Either<CallFilterError, CallDecision>,
+    private val result: () -> Either<CallFilterError, ScreeningResult>,
     val greeting: FakeGreeting,
 ) : ScreeningSession {
     var stopped = 0
@@ -147,7 +156,7 @@ internal class FakeSession(
         number: PhoneNumber,
         contacts: ContactsPort,
         control: CallControlPort,
-    ): Either<CallFilterError, CallDecision> {
+    ): Either<CallFilterError, ScreeningResult> {
         screened++
         return result()
     }
@@ -168,6 +177,8 @@ internal class FakeDeps(
     var result: () -> Either<CallFilterError, CallDecision> = { CallDecision.Ring.right() },
     private val saveFails: Boolean = false,
     private val delayMs: Long = 0,
+    /** The note of a decision. A test sets a note with the category and the slots. */
+    var noteFor: (CallDecision) -> Option<ScreeningNote> = { decision -> decision.note },
 ) : ScreeningDeps {
     private val numbers = contactNumbers.map { PhoneNumber(it) }.toSet()
     val sessions = mutableListOf<FakeSession>()
@@ -207,7 +218,11 @@ internal class FakeDeps(
     override fun newGreeting(): CancellableGreeting = FakeGreeting(greetingCheck)
 
     override fun newSession(greeting: CancellableGreeting): ScreeningSession =
-        FakeSession({ result() }, greeting as FakeGreeting).also { sessions.add(it) }
+        FakeSession({
+            result().map { decision ->
+                ScreeningResult(decision, noteFor(decision))
+            }
+        }, greeting as FakeGreeting).also { sessions.add(it) }
 
     override fun newControl(call: ScreenedCall): ScreenControl = FakeControl().also { controls.add(it) }
 

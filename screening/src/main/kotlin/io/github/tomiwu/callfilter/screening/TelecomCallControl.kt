@@ -207,6 +207,11 @@ internal class TelecomCallControl(
         logStep("uplink", "muted")
     }
 
+    override fun unmuteUplink() {
+        telecom.setMuted(false)
+        logStep("uplink", "live for the ask clip")
+    }
+
     override fun releaseToOwner() {
         val target = savedRoute.target()
         val confirmed = tryUntil(ROUTE_TRIES) { requestRoute(telecom, route, waiter, target) }

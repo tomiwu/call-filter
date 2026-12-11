@@ -14,10 +14,8 @@ sealed interface CallPolicyState {
     /** Unknown path: greeting is playing on the edge. */
     data object AwaitingGreetingDone : CallPolicyState
 
-    /** Unknown path: listening for Vosk classifier input. */
-    data class Classifying(
-        val classifier: OfflineClassifierState,
-    ) : CallPolicyState
+    /** Unknown path: the streaming listen loop of `listenForDecision` runs. It decides, not the policy. */
+    data object Listening : CallPolicyState
 
     /** Terminal: drop, pass, or robocall already emitted. */
     data object Finished : CallPolicyState

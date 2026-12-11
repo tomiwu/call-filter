@@ -50,6 +50,18 @@ File reader:
 - The app reads the file from the asset `callerclf.bin`. The `:screening` build copies it from `scripts/ml/model/`. `NgramClassifierAdapter` reads it once, at the first `classify`.
 - `NgramBenchmarkTest` prints the parse time and the median and p95 time of one line to the test log. It is not a CI gate. The emulator load time (target: less than 50 ms) is measured on a device.
 
+### Streaming decision loop (issue #64)
+
+`listenForDecision` in `:core` replaces the keyword state machine (`OfflineClassifier*` is removed).
+
+- Vosk: `setEndpointerDelays(5.0, 0.4, 12.0)`. The edge reads one result for each 200 ms of audio: a partial result, or a final result when the endpointer ends an utterance.
+- On each partial result the loop classifies the text and applies `earlyDecision`. On the final result it applies `decideAssessment`. A partial result never decides a drop or a pass alone: 2 sure results in a row are needed.
+- `AskAgain` plays the clip `ask_again` once. The uplink is live while it plays and muted again at its end. The heard text and the recognizer are reset, the caller answers again, and the text of both answers is classified together. A missing clip gives no ask: the call is unclear at once.
+- `PassUnclear` passes the call with the note "Unclear, passed". The setting "Unclear calls" has no screen yet, so the engine uses `Pass`. `UnclearSetting.Drop` is in the code path and has a test.
+- Each answer has a listen budget of 10 s. When it ends, the text so far counts as the final result.
+- The timing line is `timing: decision_ms=<n> early=<true|false> category=<key> p=<0.xx>`. It has no words. `decision_ms` runs from the final result (or the early partial result) to the action call.
+- The note store keeps the outcome, the category, the probability and the slot values of each classifier note. The call list shows `noteRow` for such a note. A note without them (a robocall drop, "no greeting imported") keeps the fixed line.
+
 ### Categories
 
 There are 7 categories.

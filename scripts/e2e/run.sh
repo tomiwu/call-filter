@@ -196,8 +196,20 @@ has_wav() { [ -f "$FIX/$1.before.wav" ] || [ -f "$FIX/$1.after.wav" ]; }
 # --- Incoming call rows (scenarios.tsv) ---
 # The first decision line of the screening engine. Not "ring: decision Silent": that line is about the ringer.
 first_decision() { grep -oE 'screening: (decision [A-Za-z]+|stopped.*)' "$1" | head -1 | sed 's/^screening: //'; }
+# The limit of the decision time in ms: from the final result (or the early partial result) to the action call.
+# The log line is `timing: decision_ms=<n> early=<true|false> category=<name> p=<0.xx>`. It has no words. The S9 value comes from issue #15.
+DECISION_MS_MAX="${E2E_DECISION_MS_MAX:-300}"
+# "ok", or why the time is wrong: no-timing-line, slow-decision(<ms>ms). A row that never listened has no timing line (a robocall drop).
+decision_ms_verdict() { # logfile
+  local worst
+  grep -q "stt: model loaded and microphone open" "$1" || { echo ok; return; }
+  worst="$(grep -oE 'decision_ms=[0-9]+' "$1" | cut -d= -f2 | sort -n | tail -1)"
+  if [ -z "$worst" ]; then echo no-timing-line
+  elif [ "$worst" -gt "$DECISION_MS_MAX" ]; then echo "slow-decision(${worst}ms)"
+  else echo ok; fi
+}
 check() { # name expect number
-  local L="$OUT/$1.log" got
+  local L="$OUT/$1.log" got verdict
   "$ADB" logcat -d -s CallFilter:V </dev/null > "$L"
   case "$2" in
     ring)
@@ -220,7 +232,13 @@ check() { # name expect number
     pass-word)
       if grep -q "screening: decision Pass" "$L" && grep -qiE 'stt: transcript:.*kurier' "$L" && [ "$(call_state)" = 2 ]; then got="pass-word"
       else got="no-pass-word($(first_decision "$L"))"; fi ;;
+    pass-ask)
+      # An unclear caller: the ask clip plays once (the uplink is live for it), then the call passes.
+      if grep -q "screening: decision Pass" "$L" && grep -q "uplink: live for the ask clip" "$L" && [ "$(call_state)" = 2 ]; then got="pass-ask"
+      else got="no-pass-ask($(first_decision "$L"))"; fi ;;
   esac
+  # A right result with a wrong decision time is a failure (issue #64: at most 300 ms on the emulator).
+  if [ "$got" = "$2" ]; then verdict="$(decision_ms_verdict "$L")"; [ "$verdict" = ok ] || got="$verdict"; fi
   echo "$got"
 }
 
@@ -237,6 +255,8 @@ start_incoming() { # name
     if [ "$MIC" = blackhole ]; then rm_file files/e2e/$part.pcm  # the real microphone path: no PCM seam
     elif [ -f "$FIX/$name.$part.pcm" ]; then put_file "$FIX/$name.$part.pcm" files/e2e/$part.pcm; else rm_file files/e2e/$part.pcm; fi
   done
+  # The ask clip (the extra clip of issue #65) is the invented test voice. Without the file the flow asks no second question.
+  if [ -f "$FIX/ask_again.wav" ]; then put_file "$FIX/ask_again.wav" files/ask_again.wav; else rm_file files/ask_again.wav; fi
   set_delay 0 || return 1
   "$ADB" logcat -c </dev/null
   feed_blackhole "$name"
@@ -361,7 +381,9 @@ kind_calllog_note() { # base note
   base_call "$1" || return
   rows_wait "$S_NUMBER" 20 || { GOT="no-log-row"; return; }
   [ "$(printf '%s\n' "$ROWS" | grep -c .)" = 1 ] || { GOT="rows=$(printf '%s\n' "$ROWS" | grep -c .)"; return; }
-  [ "$ROWS" = "$(printf 'dropped_by_filter\t%s' "$2")" ] || { GOT="bad-log-row($ROWS)"; return; }
+  # The note has the category and the slots of the classifier (ADR 0008). Vosk may write other words than the spoken line,
+  # so only the start of the note is fixed: the outcome and the category.
+  case "$ROWS" in "$(printf 'dropped_by_filter\t%s' "$2")"*) ;; *) GOT="bad-log-row($ROWS)"; return ;; esac
   adbs am start -p $PKG -a android.intent.action.VIEW -t vnd.android.cursor.dir/calls >/dev/null
   ui_wait 20 text "$2" || { GOT="note-not-on-screen"; return; }
   GOT="note-listed"

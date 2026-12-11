@@ -3,11 +3,11 @@ package io.github.tomiwu.callfilter.screening
 import arrow.core.Either
 import io.github.tomiwu.callfilter.app.audio.CancellableGreeting
 import io.github.tomiwu.callfilter.core.CallControlPort
-import io.github.tomiwu.callfilter.core.CallDecision
 import io.github.tomiwu.callfilter.core.CallFilterError
 import io.github.tomiwu.callfilter.core.ContactsPort
 import io.github.tomiwu.callfilter.core.ElapsedClockPort
 import io.github.tomiwu.callfilter.core.PhoneNumber
+import io.github.tomiwu.callfilter.core.ScreeningResult
 
 /** Edge: what the coordinator needs from the device. A fake takes its place in a unit test. */
 internal interface ScreeningDeps {
@@ -45,7 +45,7 @@ internal interface ScreeningSession : AutoCloseable {
         number: PhoneNumber,
         contacts: ContactsPort,
         control: CallControlPort,
-    ): Either<CallFilterError, CallDecision>
+    ): Either<CallFilterError, ScreeningResult>
 
     /** The call ended: the greeting wait and the microphone reads stop at once. It can run more than once. */
     fun stopReads()

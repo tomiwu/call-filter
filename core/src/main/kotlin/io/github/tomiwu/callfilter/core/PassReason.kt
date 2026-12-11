@@ -25,4 +25,9 @@ sealed interface PassReason {
     data object Other : PassReason {
         override val label: String = "other"
     }
+
+    /** The caller stayed unclear after the ask. The setting "Unclear calls" is Pass, so the call passes. */
+    data object Unclear : PassReason {
+        override val label: String = "unclear"
+    }
 }

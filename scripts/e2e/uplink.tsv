@@ -2,5 +2,5 @@
 # Rows of scenarios.tsv that run with the uplink check. A name that is not here has no uplink check.
 courier	greeting,listen,pass
 sales_finance	greeting,listen,drop
-silent_caller	greeting,listen,drop
+silent_caller	greeting,listen,pass
 new_number	greeting,listen,pass

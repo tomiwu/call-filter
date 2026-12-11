@@ -84,14 +84,8 @@ private fun ellipsize(
 ): String = text.take(maxChars - ELLIPSIS.length).trimEnd() + ELLIPSIS
 
 internal fun whoText(slots: NoteSlots): String =
-    slots.name.getOrElse { "" }.let { name ->
-        slots.company.getOrElse { "" }.let { company ->
-            when {
-                name.isEmpty() -> company
-                company.isEmpty() -> name
-                else -> "$name ($company)"
-            }
-        }
+    slots.name.fold({ slots.company.getOrElse { "" } }) { name ->
+        slots.company.fold({ name }) { company -> "$name ($company)" }
     }
 
 internal fun aboutText(slots: NoteSlots): String =

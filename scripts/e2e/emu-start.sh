@@ -4,6 +4,8 @@
 # Then run scripts/e2e/run.sh: it installs the :phone debug APK.
 # Needs ANDROID_HOME (default ~/Android/sdk) with emulator, platform-tools, and
 # system-images;android-36;default;x86_64. Host audio is off: the app gets the caller audio from the debug PCM seam.
+# With QEMU_AUDIO_IN_DRV or QEMU_AUDIO_OUT_DRV set, host audio is not forced off. scripts/e2e/mic/blackhole-run.sh sets them
+# (input coreaudio, output none) for the real microphone path (docs/E2E.md).
 set -u
 AVD="${1:-callfilter36}"
 ANDROID_SERIAL="${ANDROID_SERIAL:-emulator-5554}"
@@ -16,7 +18,8 @@ for _ in $(seq 1 15); do pgrep -f "qemu-system.*-avd $AVD" >/dev/null || break; 
 pkill -9 -f "qemu-system.*-avd $AVD" 2>/dev/null; sleep 1
 rm -f "$HOME/.android/avd/$AVD.avd/"*.lock
 "$ADB" kill-server >/dev/null 2>&1; "$ADB" start-server >/dev/null 2>&1
-QEMU_AUDIO_DRV=none nohup "$SDK/emulator/emulator" -avd "$AVD" -port "$PORT" -no-window -no-snapshot -no-boot-anim -no-metrics \
+[ -n "${QEMU_AUDIO_IN_DRV:-}${QEMU_AUDIO_OUT_DRV:-}" ] || export QEMU_AUDIO_DRV=none
+nohup "$SDK/emulator/emulator" -avd "$AVD" -port "$PORT" -no-window -no-snapshot -no-boot-anim -no-metrics \
   -gpu swiftshader_indirect > "$OUT/emulator.log" 2>&1 &
 for i in $(seq 1 75); do
   [ "$("$ADB" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && { echo "booted after ~$((i * 4)) s"; exit 0; }

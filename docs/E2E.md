@@ -193,28 +193,47 @@ Status: the sandbox that wrote the check had no emulator. The parser, the phase 
 
 ## Real microphone path on a Mac (BlackHole)
 
-The emulator reads the **current default input of the Mac** as its microphone. To test the real microphone path with no person and no real microphone, make BlackHole 2ch (a virtual device that gives digital silence) the default input while the harness runs. The scripts are in `scripts/e2e/mic/`:
+The emulator reads the **current default input of the Mac** as its microphone. To test the real microphone path with no person and no real microphone, make BlackHole 2ch the default input while the harness runs. Caller lines come from the Polish TTS WAV fixtures in `scripts/e2e/fixtures/`: the harness plays them into the BlackHole **output**, the emulator reads the BlackHole **input**, Vosk transcribes them, and the harness reads `screening: decision` from logcat (not the earlier `ring: decision Silent` line).
+
+Set `E2E_MIC=blackhole` on `scripts/e2e/run.sh`. The harness pushes no `before.pcm` or `after.pcm`. For each row it plays `<row>.before.wav` when the log shows `mic-timing: microphone open`, and `<row>.after.wav` 0.3 s after `stt: model loaded and microphone open`. The row result also shows `peak`, `zeroReads` and the transcript. A row whose capture has only zero reads is **no-audio** (not pass or drop). The harness retries that row once.
+
+Run it through `scripts/e2e/mic/blackhole-run.sh` with `E2E_MIC=blackhole`. That wrapper boots the emulator with `QEMU_AUDIO_IN_DRV=coreaudio` and `QEMU_AUDIO_OUT_DRV=none` (host input on, emulator audio output off), refuses to run when emulator output is not off, sets BlackHole as the default input for the command, and restores the old input on exit.
+
+The scripts are in `scripts/e2e/mic/`:
 
 - `install-blackhole.sh`: builds the helper and installs the BlackHole 2ch driver with Homebrew (`brew install --cask blackhole-2ch`). The repo holds no driver binary. Run it once.
-- `cfaudio.swift`: small CoreAudio helper (`cfaudio list | get | set <UID>`). It reads and sets the default **input** only. It has no output commands.
-- `blackhole-run.sh [COMMAND...]`: sets BlackHole as the default input, runs the command (default: `scripts/e2e/run.sh`), and restores the old input.
+- `cfaudio.swift`: CoreAudio helper. `cfaudio list | get | set <UID>` reads and sets the default **input** only. `cfaudio play-blackhole FILE [VOLUME]` plays a WAV to the BlackHole output and refuses any other output device.
+- `blackhole-run.sh [COMMAND...]`: holds BlackHole as the default input, optionally boots the emulator for `E2E_MIC=blackhole`, runs the command (default: `scripts/e2e/run.sh`), and restores the old input.
 
 ```bash
-scripts/e2e/mic/install-blackhole.sh                          # once
-ANDROID_SERIAL=emulator-5554 scripts/e2e/mic/blackhole-run.sh scripts/e2e/run.sh phone-debug.apk silent_caller
+scripts/e2e/mic/install-blackhole.sh   # once
+E2E_MIC=blackhole scripts/e2e/mic/blackhole-run.sh scripts/e2e/run.sh phone-debug.apk \
+  courier new_number sales_finance robocall_first silent_caller
 ```
 
-Start the emulator with host audio input on (not with `QEMU_AUDIO_DRV=none`, which `emu-start.sh` sets for the PCM-seam runs). Put no `before.pcm` or `after.pcm` in `files/e2e/` for a real-microphone run.
+For PCM-seam runs (default), `emu-start.sh` sets `QEMU_AUDIO_DRV=none`. Do not use that for the real microphone path.
+
+### What it proves, and what it cannot prove
+
+It proves:
+
+- The real microphone capture path in the app (not the debug PCM seam), the offline Vosk model, and the screening decision from logcat.
+- That the caller WAV fixtures can drive a pass or a drop end to end with no person.
+
+It cannot prove:
+
+- How a real caller hears the greeting or whether echo reaches them (issue #104). The emulator has no acoustic path from the speaker to the microphone, and this harness does not check the uplink on the caller side of the line.
+- That every run catches the caller audio on the first try. One flaky loss is expected; the harness retries a no-audio row once.
 
 Rules of the scripts:
 
 - **MODE=hold only.** The emulator follows the current default input, so the script holds BlackHole as the default input for the whole run. Any other `MODE` is refused.
 - **Emulator serial lock.** The target is pinned with `scripts/e2e/target.sh`: `emulator-NNNN` only, a real device is refused. The default input is shared by the whole Mac, so only one run can hold it. The lock is the directory `${TMPDIR:-/tmp}/callfilter-blackhole.lock`. It records the process ID and the emulator serial. A second run exits with code 3 and names the serial that holds the lock. A lock of a dead process, or a lock with no owner record after one second, is replaced.
 - **Default-input restore trap.** The script saves the current default input first. A trap on exit, Ctrl-C (`INT`), `TERM` and `HUP` stops the command and sets the saved input again. If the restore fails, the script prints a warning: set the input in System Settings > Sound. If the default input is already BlackHole at the start (an earlier run was killed with `KILL`), the script refuses, so it never saves BlackHole as the "old" input.
-- **No speaker output.** The scripts never change the output device and play no sound.
+- **No speaker output from the emulator.** `blackhole-run.sh` starts the emulator with `QEMU_AUDIO_OUT_DRV=none` and refuses when output is not off. `play-blackhole` routes WAV playback to BlackHole only and refuses any other output device. `blackhole-run.sh` does not change the Mac default output.
 - **Never record a real microphone.** The script checks that BlackHole is the default input after the change and before the command starts. If not, it refuses to run. Do not set a real microphone as the input during a run, and do not save audio from a run.
 
-Status: the scripts were written for issue #78 in a sandbox with no macOS, no Swift compiler and no emulator. The shell script has unit tests with a fake helper (`scripts/test_blackhole_run.py`). `cfaudio.swift` and `install-blackhole.sh` have **not** been run on a Mac yet.
+Status: the shell wiring has unit tests with a fake helper and a fake `adb` (`scripts/test_blackhole_run.py`, `scripts/test_e2e_run.py`). `cfaudio.swift` and `install-blackhole.sh` run on macOS only; they were not executed in the Linux sandbox.
 
 ## Target safety
 

@@ -12,6 +12,7 @@ from pathlib import Path
 import test_e2e_uplink as up
 
 RUN = Path(__file__).parent / "e2e" / "run.sh"
+SCENARIOS = RUN.parent / "scenarios.tsv"
 PKG = "io.github.tomiwu.callfilter.debug"
 NUMBER = "+48111000009"
 
@@ -23,9 +24,15 @@ case "$1" in
   devices) printf 'List of devices attached\nemulator-5554\tdevice\n'; exit 0 ;;
   exec-out) cat "$D/ui.xml"; exit 0 ;;
   emu)
+    [ "$2" = gsm ] && [ "$3" = call ] && echo $(( $(cat "$D/gsmcalls" 2>/dev/null || echo 0) + 1 )) > "$D/gsmcalls"
     [ "$2" = gsm ] && [ "$3" = list ] && [ -f "$D/outbound" ] && echo "outbound to  +48111000009 : active"
     echo OK; exit 0 ;;
-  logcat) case "$*" in *" -d"*) [ -f "$D/logcat.txt" ] && cat "$D/logcat.txt" ;; esac; exit 0 ;;
+  logcat)
+    case "$*" in *" -d"*)
+      # logcat.N.txt is the log of the Nth emulated call. Without it, logcat.txt is the log of every call.
+      f="$D/logcat.$(cat "$D/gsmcalls" 2>/dev/null || echo 0).txt"; [ -f "$f" ] || f="$D/logcat.txt"
+      [ -f "$f" ] && cat "$f" ;;
+    esac; exit 0 ;;
   shell) shift ;;
   *) exit 0 ;;
 esac
@@ -48,6 +55,20 @@ case "$1 $2" in
   "content query")
     if [ -f "$D/missed" ]; then echo "Row: 0 direction=missed, number=+48111000012, started_at=1, duration=0, note="; exit 0; fi
     [ -f "$D/row" ] && echo "Row: 0 direction=outgoing, number=+48111000009, started_at=1, duration=3, note=" || echo "No result found." ;;
+esac
+exit 0
+"""
+
+# The helper of the real microphone path: it lists the inputs, says which one is the default, and records each play.
+FAKE_CFAUDIO = r"""#!/bin/bash
+echo "$(python3 -c 'import time; print(time.time())') $*" >> "$FAKE_DIR/audio.log"
+case "$1" in
+  list) printf 'uid-mic\tBuilt-in Microphone\nuid-hole\tBlackHole 2ch\n' ;;
+  get) cat "$FAKE_DIR/input" ;;
+  play-blackhole)
+    [ "$(cat "$FAKE_DIR/output" 2>/dev/null || echo uid-hole)" = uid-hole ] \
+      || { echo "cfaudio: refusing to play: output is not BlackHole 2ch" >&2; exit 1; }
+    ;;
 esac
 exit 0
 """
@@ -88,6 +109,10 @@ class RunTest(unittest.TestCase):
         adb.write_text(FAKE_ADB)
         adb.chmod(0o755)
         (self.dir / "ui.xml").write_text(DUMP)
+        cfaudio = self.dir / "cfaudio"
+        cfaudio.write_text(FAKE_CFAUDIO)
+        cfaudio.chmod(0o755)
+        (self.dir / "input").write_text("uid-hole\n")
         (self.dir / "fix").mkdir()
         (self.dir / "fix" / "greeting.wav").write_bytes(b"")
         self.env = {
@@ -100,7 +125,9 @@ class RunTest(unittest.TestCase):
             "E2E_OUT": str(self.dir / "out"),
             "E2E_FIXTURES": str(self.dir / "fix"),
             "E2E_UPLINK_INTERVAL": "0.01",
+            "CFAUDIO": str(cfaudio),
         }
+        self.env.pop("E2E_MIC", None)
         self.env.pop("ANDROID_SERIAL", None)
 
     def run_script(self, *args: str) -> subprocess.CompletedProcess:
@@ -207,6 +234,168 @@ class RunTest(unittest.TestCase):
         polls = (self.dir / "poll").read_text()
         time.sleep(0.3)
         self.assertEqual((self.dir / "poll").read_text(), polls)
+
+    # --- E2E_MIC=blackhole: the caller WAV goes into BlackHole, the app reads it as its microphone (issue #107) ---
+
+    MIC_OPEN = "I/CallFilter( 1): mic-timing: microphone open for the silence window\n"
+    STT_OPEN = "I/CallFilter( 1): stt: model loaded and microphone open\n"
+    HEARD = "I/CallFilter( 1): stt: transcript: oferta kredytu\n"
+    HANG_UP = "I/CallFilter( 1): hang-up: uplink muted, disconnect requested\nI/CallFilter( 1): screening: decision Drop\n"
+
+    def capture_log(self, stt: str = "reads=40 zeroReads=3 peak=12000") -> str:
+        return (
+            self.MIC_OPEN + self.STT_OPEN + self.HEARD + f"I/CallFilter( 1): stt: closed after 4000 ms, {stt}\n" + self.HANG_UP
+        )
+
+    def mic_fixtures(self, *rows: str) -> None:
+        wanted = set(rows)
+        for line in SCENARIOS.read_text().splitlines():
+            if not line or line.startswith("#"):
+                continue
+            parts = line.split("\t")
+            if len(parts) < 7 or parts[0] not in wanted:
+                continue
+            name, before, after = parts[0], parts[4], parts[5]  # see scenarios.tsv header
+            if before != "-":
+                (self.dir / "fix" / f"{name}.before.wav").write_bytes(b"")
+            if after != "-":
+                (self.dir / "fix" / f"{name}.after.wav").write_bytes(b"")
+
+    def mic_run(self, *rows: str) -> subprocess.CompletedProcess:
+        self.env["E2E_MIC"] = "blackhole"
+        self.mic_fixtures(*rows)
+        return self.run_script(*rows)
+
+    def plays(self) -> list[tuple[float, str]]:
+        """(time, file name) of each play-blackhole call of the fake helper."""
+        lines = (self.dir / "audio.log").read_text().splitlines() if (self.dir / "audio.log").exists() else []
+        found = []
+        for line in lines:
+            at, command, *rest = line.split()
+            if command == "play-blackhole":
+                found.append((float(at), Path(rest[0]).name))
+        return found
+
+    def test_blackhole_plays_the_after_wav_and_pushes_no_pcm(self) -> None:
+        (self.dir / "logcat.txt").write_text(self.capture_log())
+        (self.dir / "fix" / "sales_insurance.after.pcm").write_bytes(b"")
+        result = self.mic_run("sales_insurance")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual([name for _, name in self.plays()], ["sales_insurance.after.wav"])
+        calls = (self.dir / "calls.log").read_text()
+        pushes = [line for line in calls.splitlines() if line.startswith("push ")]
+        self.assertTrue(all(".pcm" not in line for line in pushes), pushes)
+        self.assertIn("rm -f files/e2e/after.pcm", calls)
+        self.assertIn("rm -f files/e2e/before.pcm", calls)
+
+    def test_blackhole_plays_before_at_mic_open_and_after_0_3_s_after_the_stt_line(self) -> None:
+        (self.dir / "logcat.txt").write_text(self.capture_log())
+        result = self.mic_run("robocall_first")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        (first, first_name), (second, second_name) = self.plays()
+        self.assertEqual((first_name, second_name), ("robocall_first.before.wav", "robocall_first.after.wav"))
+        self.assertGreaterEqual(second - first, 0.25)
+
+    def test_blackhole_waits_for_the_stt_line_before_it_plays_the_after_wav(self) -> None:
+        (self.dir / "logcat.txt").write_text(self.MIC_OPEN + self.HANG_UP)
+        result = self.mic_run("robocall_first")
+        self.assertEqual([name for _, name in self.plays()], ["robocall_first.before.wav"])
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_the_row_result_has_peak_zero_reads_and_the_transcript(self) -> None:
+        (self.dir / "logcat.txt").write_text(self.capture_log())
+        self.mic_run("sales_insurance")
+        header, row = self.results()
+        self.assertEqual(header[7:], ["peak", "zeroReads", "transcript"])
+        self.assertEqual(row[:5], ["sales_insurance", "incoming", "drop", "drop", "PASS"])
+        self.assertEqual(row[7:], ["12000", "3", "oferta kredytu"])
+        self.assertIn("| 12000 | 3 | oferta kredytu |", self.summary())
+
+    def test_the_transcript_is_printed_for_a_row_with_audio(self) -> None:
+        (self.dir / "logcat.txt").write_text(self.capture_log())
+        result = self.mic_run("sales_insurance")
+        self.assertIn('transcript: "oferta kredytu"', result.stdout)
+
+    def test_a_row_with_only_zero_reads_is_no_audio_and_is_retried_once(self) -> None:
+        (self.dir / "logcat.txt").write_text(self.capture_log("reads=101 zeroReads=101 peak=0"))
+        result = self.mic_run("sales_insurance")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertEqual(self.results()[1][3:5], ["no-audio", "FAIL"])
+        self.assertEqual((self.dir / "gsmcalls").read_text().strip(), "2")
+        self.assertEqual(len(self.plays()), 2)
+        self.assertTrue(next((self.dir / "out").glob("*/sales_insurance.attempt1.log")).exists())
+
+    def test_the_retry_of_a_no_audio_row_can_pass(self) -> None:
+        (self.dir / "logcat.1.txt").write_text(self.capture_log("reads=101 zeroReads=101 peak=0"))
+        (self.dir / "logcat.2.txt").write_text(self.capture_log())
+        result = self.mic_run("sales_insurance")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.results()[1][3:5], ["drop", "PASS"])
+        self.assertEqual((self.dir / "gsmcalls").read_text().strip(), "2")
+
+    def test_a_row_with_no_wav_is_not_no_audio_when_all_reads_are_zero(self) -> None:
+        (self.dir / "logcat.txt").write_text(
+            "I/CallFilter( 1): greeting: not ready\nI/CallFilter( 1): stt: closed after 4000 ms, reads=40 zeroReads=40 peak=0\n"
+        )
+        self.env["E2E_MIC"] = "blackhole"
+        result = self.run_script("no_greeting")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual((self.dir / "gsmcalls").read_text().strip(), "1")
+        self.assertEqual(self.plays(), [])
+
+    def test_a_good_capture_is_not_retried(self) -> None:
+        (self.dir / "logcat.txt").write_text(self.capture_log())
+        self.mic_run("sales_insurance")
+        self.assertEqual((self.dir / "gsmcalls").read_text().strip(), "1")
+
+    def test_blackhole_is_refused_when_the_default_input_is_not_blackhole(self) -> None:
+        (self.dir / "input").write_text("uid-mic\n")
+        result = self.mic_run("sales_insurance")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("BlackHole", result.stderr)
+        self.assertFalse((self.dir / "gsmcalls").exists())
+        self.assertEqual(self.plays(), [])
+
+    def test_blackhole_is_refused_when_the_helper_is_missing(self) -> None:
+        self.env["CFAUDIO"] = str(self.dir / "nope")
+        result = self.mic_run("sales_insurance")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("install-blackhole.sh", result.stderr)
+
+    def test_an_unknown_mic_mode_is_refused(self) -> None:
+        self.env["E2E_MIC"] = "speaker"
+        result = self.run_script("sales_insurance")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("E2E_MIC=speaker", result.stderr)
+        self.assertFalse((self.dir / "gsmcalls").exists())
+
+    def test_play_blackhole_refuses_when_the_output_is_not_blackhole(self) -> None:
+        wav = self.dir / "fix" / "probe.wav"
+        wav.write_bytes(b"")
+        (self.dir / "output").write_text("uid-speakers\n")
+        result = subprocess.run(
+            [str(self.dir / "cfaudio"), "play-blackhole", str(wav)],
+            env={"FAKE_DIR": str(self.dir)},
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("refusing to play", result.stderr)
+
+    def test_the_default_mode_still_pushes_the_pcm_and_plays_nothing(self) -> None:
+        (self.dir / "logcat.txt").write_text(self.capture_log())
+        (self.dir / "fix" / "sales_insurance.after.pcm").write_bytes(b"")
+        (self.dir / "fix" / "sales_insurance.after.wav").write_bytes(b"")
+        self.run_script("sales_insurance")
+        self.assertIn("sales_insurance.after.pcm", (self.dir / "calls.log").read_text())
+        self.assertEqual(self.plays(), [])
+
+    def test_the_decision_of_a_failed_row_is_the_screening_one_not_the_ring_one(self) -> None:
+        (self.dir / "logcat.txt").write_text(
+            "I/CallFilter( 1): ring: decision Silent\nI/CallFilter( 1): screening: decision Drop\n"
+        )
+        result = self.run_script("courier")
+        self.assertIn("no-pass(decision Drop)", result.stdout)
 
     def clips_dump(self, *texts: str) -> None:
         nodes = "".join(f'<node text="{text}" resource-id="PKG:id/clip_summary" bounds="[0,0][1,1]" />' for text in texts)

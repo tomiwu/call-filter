@@ -1,0 +1,43 @@
+# Hour words (ADR 0008). One row: word, TAB, hour from 1 to 20.
+# The forms are the locative (o piętnastej) and the accusative (na piętnastą).
+# A 20 can take a unit word from 1 to 4: dwudziestej pierwszej is 21.
+pierwszej	1
+pierwszą	1
+drugą	2
+drugiej	2
+trzeciej	3
+trzecią	3
+czwartej	4
+czwartą	4
+piątej	5
+piątą	5
+szóstej	6
+szóstą	6
+siódmej	7
+siódmą	7
+ósmej	8
+ósmą	8
+dziewiątej	9
+dziewiątą	9
+dziesiątej	10
+dziesiątą	10
+jedenastej	11
+jedenastą	11
+dwunastej	12
+dwunastą	12
+trzynastej	13
+trzynastą	13
+czternastej	14
+czternastą	14
+piętnastej	15
+piętnastą	15
+szesnastej	16
+szesnastą	16
+siedemnastej	17
+siedemnastą	17
+osiemnastej	18
+osiemnastą	18
+dziewiętnastej	19
+dziewiętnastą	19
+dwudziestej	20
+dwudziestą	20

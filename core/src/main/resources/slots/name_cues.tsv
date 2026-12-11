@@ -1,0 +1,12 @@
+# Cues that come before a name (lead) or after a name (trail). One row: words, TAB, lead or trail.
+tu	lead
+tutaj	lead
+mówi	lead
+dzwoni	lead
+z tej strony	lead
+to ja	lead
+przy telefonie	lead
+mam na imię	lead
+nazywam się	lead
+z tej strony	trail
+przy telefonie	trail

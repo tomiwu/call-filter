@@ -1,0 +1,61 @@
+# Company gazetteer (ADR 0008). One row: spoken words, TAB, text for the note.
+# Spoken words are lower case, as Vosk writes them. A trailing * on the last word means "starts with".
+# Couriers
+dpd	DPD
+inpost	InPost
+in post	InPost
+dhl	DHL
+ups	UPS
+gls	GLS
+fedex	FedEx
+fed ex	FedEx
+poczta polska	Poczta Polska
+poczty polskiej	Poczta Polska
+pocztex	Pocztex
+pocztę polską	Poczta Polska
+# Banks
+pko	PKO
+mbank	mBank
+m bank	mBank
+ing	ING
+santander	Santander
+pekao	Pekao
+millennium	Millennium
+alior	Alior
+credit agricole	Credit Agricole
+bnp paribas	BNP Paribas
+velo bank	VeloBank
+velobank	VeloBank
+# Telcos
+orange	Orange
+play	Play
+plus	Plus
+t mobile	T-Mobile
+tmobile	T-Mobile
+virgin mobile	Virgin Mobile
+# Generic places
+przychodni*	Clinic
+przychodnia	Clinic
+ośrodka zdrowia	Clinic
+ośrodek zdrowia	Clinic
+ośrodku zdrowia	Clinic
+poradni*	Clinic
+poradnia	Clinic
+gabinetu	Clinic
+gabinet	Clinic
+szpital*	Hospital
+laboratorium	Lab
+szkoł*	School
+przedszkol*	School
+uczelni	School
+dziekanat	School
+urząd skarbowy	Tax office
+urzędu skarbowego	Tax office
+urząd*	Office
+urzędu	Office
+urzędzie	Office
+starostw*	Office
+sekretariat*	Office
+sądu	Court
+biura rachunkowego	Office
+biuro rachunkowe	Office

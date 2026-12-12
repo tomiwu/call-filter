@@ -229,3 +229,71 @@ class GapTest(unittest.TestCase):
             )
         self.assertEqual((ok.returncode, ok.stdout), (0, "5.05\n"))
         self.assertEqual((missing.returncode, missing.stdout), (1, ""))
+
+
+AUDIO_MUTED = "- mic mute FromSwitch=false FromRestrictions=false FromApi=true FromUid=false\n"
+AUDIO_LIVE = "- mic mute FromSwitch=false FromRestrictions=false FromApi=false FromUid=false\n"
+
+
+class MicMuteTest(unittest.TestCase):
+    """The mic mute state in `dumpsys audio` (issue #68)."""
+
+    def test_a_true_flag_means_muted(self) -> None:
+        self.assertEqual(ui.mic_state("x\n" + AUDIO_MUTED + "y\n"), "muted")
+
+    def test_all_flags_false_means_live(self) -> None:
+        self.assertEqual(ui.mic_state(AUDIO_LIVE), "live")
+
+    def test_the_old_one_line_format_is_read(self) -> None:
+        self.assertEqual(ui.mic_state("Microphone: Muted: true\n"), "muted")
+        self.assertEqual(ui.mic_state("Microphone: Muted: false\n"), "live")
+
+    def test_a_dump_with_no_mic_line_has_an_unknown_state(self) -> None:
+        self.assertEqual(ui.mic_state("nothing here\n"), "unknown")
+        self.assertEqual(ui.mic_state(""), "unknown")
+
+    def test_a_mic_line_with_no_flag_has_an_unknown_state(self) -> None:
+        self.assertEqual(ui.mic_state("microphone: muted\n"), "unknown")
+
+    def test_a_muted_line_wins_over_a_live_one(self) -> None:
+        self.assertEqual(ui.mic_state(AUDIO_LIVE + AUDIO_MUTED), "muted")
+
+    def test_the_command_prints_the_state(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "audio.txt"
+            path.write_text(AUDIO_MUTED)
+            done = subprocess.run([sys.executable, "-I", str(SCRIPT), "mic", str(path)], capture_output=True, text=True)
+        self.assertEqual((done.returncode, done.stdout), (0, "muted\n"))
+
+
+class NoteSpecTest(unittest.TestCase):
+    """The provider rows of a number and the spec of a note (issue #68)."""
+
+    ROWS_PASS = (
+        "Row: 0 direction=missed, number=+48111000006, started_at=1, duration=0, "
+        "note=Caller left \u00b7 Known person \u00b7 Marek \u00b7 new number\n"
+    )
+
+    def test_a_note_fits_when_it_begins_with_the_start(self) -> None:
+        self.assertTrue(ui.note_matches(self.ROWS_PASS, "+48111000006", "Caller left \u00b7 Known person"))
+
+    def test_a_note_does_not_fit_another_number_or_start(self) -> None:
+        self.assertFalse(ui.note_matches(self.ROWS_PASS, "+48111000007", "Caller left"))
+        self.assertFalse(ui.note_matches(self.ROWS_PASS, "+48111000006", "Passed"))
+
+    def test_each_word_after_the_bar_must_be_in_the_note(self) -> None:
+        self.assertTrue(ui.note_matches(self.ROWS_PASS, "+48111000006", "Caller left|new number;Marek"))
+        self.assertFalse(ui.note_matches(self.ROWS_PASS, "+48111000006", "Caller left|new number;Anna"))
+
+    def test_a_word_with_a_bang_must_not_be_in_the_note(self) -> None:
+        self.assertTrue(ui.note_matches(self.ROWS_PASS, "+48111000006", "Caller left|!Courier"))
+        self.assertFalse(ui.note_matches(self.ROWS_PASS, "+48111000006", "Caller left|!Marek"))
+
+    def test_the_command_exits_with_the_answer(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "rows.txt"
+            path.write_text(self.ROWS_PASS)
+            args = [sys.executable, "-I", str(SCRIPT), "note", str(path), "+48111000006"]
+            yes = subprocess.run([*args, "Caller left|new number"], capture_output=True, text=True)
+            no = subprocess.run([*args, "Passed"], capture_output=True, text=True)
+        self.assertEqual((yes.returncode, no.returncode), (0, 1))

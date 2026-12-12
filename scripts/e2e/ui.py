@@ -5,6 +5,9 @@
   ui.py text    DUMP.xml TEXT      exit 0 when a node text or content description contains TEXT
   ui.py digits  DUMP.xml NUMBER    exit 0 when a node text has the digits of NUMBER (spaces and signs ignored)
   ui.py rows    ROWS.txt NUMBER    print "direction<TAB>note" for each provider row of NUMBER
+  ui.py note    ROWS.txt NUMBER SPEC   exit 0 when a provider row of NUMBER has a note that fits SPEC: "START|WORD;WORD;!WORD".
+                                   The note begins with START. It has each WORD. It has no WORD that begins with "!". "|..." is optional.
+  ui.py mic     AUDIO.txt          print "muted", "live" or "unknown": the microphone mute state in `dumpsys audio`
   ui.py summary RESULTS.tsv        print the Markdown summary table
   ui.py capture LOG.txt            print "reads<TAB>zeroReads<TAB>peak<TAB>transcript" of the microphone capture of one
                                    row ("-" for a missing value). Reads and zero reads are summed over the capture
@@ -69,6 +72,30 @@ def rows_for(rows: str, number: str) -> list[tuple[str, str]]:
         for row in found
         if row and wanted and digits_of(row["number"]).endswith(wanted)
     ]
+
+
+def note_fits(note: str, spec: str) -> bool:
+    """True when NOTE fits SPEC: it begins with the part before "|", has each word and has none of the "!" words."""
+    start, _bar, words = spec.partition("|")
+    wanted = [word for word in words.split(";") if word]
+    return note.startswith(start) and all((word[1:] not in note) if word.startswith("!") else (word in note) for word in wanted)
+
+
+def note_matches(rows: str, number: str, spec: str) -> bool:
+    """True when a provider row of NUMBER has a note that fits SPEC (see note_fits)."""
+    return any(note_fits(note, spec) for _direction, note in rows_for(rows, number))
+
+
+MIC_LINE = re.compile(r"mic(?:rophone)?[ :-]*mute[^\n]*", re.IGNORECASE)
+MIC_FLAG = re.compile(r"(?:=|:\s*)(true|false)\b", re.IGNORECASE)
+
+
+def mic_state(audio: str) -> str:
+    """The mute state of the microphone in a `dumpsys audio` text: "muted" (any flag is true), "live" or "unknown" (no flag)."""
+    flags = [flag.group(1).lower() for line in MIC_LINE.finditer(audio) for flag in MIC_FLAG.finditer(line.group(0))]
+    if not flags:
+        return "unknown"
+    return "muted" if "true" in flags else "live"
 
 
 def first_time(log: str, text: str) -> float | None:
@@ -160,6 +187,11 @@ def run(argv: list[str]) -> int:
     if command == "rows" and len(args) == 2:
         for direction, note in rows_for(read(args[0]), args[1]):
             print(f"{direction}\t{note}")
+        return 0
+    if command == "note" and len(args) == 3:
+        return 0 if note_matches(read(args[0]), args[1], args[2]) else 1
+    if command == "mic" and len(args) == 1:
+        print(mic_state(read(args[0])))
         return 0
     if command == "gap" and len(args) == 3:
         seconds = gap_seconds(read(args[0]), args[1], args[2])

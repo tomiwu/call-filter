@@ -27,8 +27,8 @@ case "$1" in
     [ "$2" = gsm ] && [ "$3" = call ] && echo $(( $(cat "$D/gsmcalls" 2>/dev/null || echo 0) + 1 )) > "$D/gsmcalls"
     [ "$2" = gsm ] && [ "$3" = call ] && [ -f "$D/callstate-on-call" ] && { touch "$D/inbound"; cat "$D/callstate-on-call" > "$D/callstate"; }
     [ "$2" = gsm ] && [ "$3" = list ] && [ -f "$D/outbound" ] && echo "outbound to  +48111000009 : active"
-    [ "$2" = gsm ] && [ "$3" = list ] && [ -f "$D/inbound" ] && echo "inbound from +48111000006 : active"
-    [ "$2" = gsm ] && [ "$3" = cancel ] && rm -f "$D/inbound"
+    [ "$2" = gsm ] && [ "$3" = list ] && [ -f "$D/inbound" ] && [ ! -f "$D/hangup" ] && echo "inbound from +48111000006 : active"
+    [ "$2" = gsm ] && [ "$3" = cancel ] && { rm -f "$D/inbound"; [ -f "$D/callstate" ] && echo 0 > "$D/callstate"; }
     echo OK; exit 0 ;;
   logcat)
     case "$*" in *" -d"*)
@@ -59,8 +59,16 @@ case "$1 $2" in
   "am start")
     case "$*" in *"-n "*CallActivity*) touch "$D/top" ;; esac ;;
   "dumpsys telephony.registry") echo "mCallState=$(cat "$D/callstate" 2>/dev/null || echo 0)" ;;
-  "content call") echo "Result: Bundle[{answer_delay_s=${@: -1}}]" ;;
+  "content call") case "$*" in *"--method ring_time"*) echo "Result: Bundle[{ring_time_s=${@: -1}}]" ;; *) echo "Result: Bundle[{answer_delay_s=${@: -1}}]" ;; esac ;;
+  "dumpsys audio")
+    # The microphone mute line. A swipe to the Answer button makes the microphone live (file "mic").
+    echo "- mic mute FromSwitch=false FromRestrictions=false FromApi=$([ "$(cat "$D/mic" 2>/dev/null)" = live ] && echo false || echo true) FromUid=false" ;;
+  "input swipe")
+    # The handle goes to the Answer button (900 2000) or the Decline button (200 2000).
+    if [ "$5 $6" = "900 2000" ]; then echo live > "$D/mic"; touch "$D/answered"; fi
+    if [ "$5 $6" = "200 2000" ]; then rm -f "$D/inbound"; touch "$D/declined"; fi ;;
   "content query")
+    [ -f "$D/rows" ] && { cat "$D/rows"; exit 0; }
     if [ -f "$D/missed" ]; then echo "Row: 0 direction=missed, number=+48111000012, started_at=1, duration=0, note="; exit 0; fi
     [ -f "$D/row" ] && echo "Row: 0 direction=outgoing, number=+48111000009, started_at=1, duration=3, note=" || echo "No result found." ;;
 esac
@@ -130,6 +138,7 @@ class RunTest(unittest.TestCase):
             "FAKE_HOLDER": PKG,
             "E2E_SKIP_INSTALL": "1",
             "E2E_SETTLE": "0",
+            "E2E_NOTE_WAIT": "1",
             "E2E_OUT": str(self.dir / "out"),
             "E2E_FIXTURES": str(self.dir / "fix"),
             "E2E_UPLINK_INTERVAL": "0.01",
@@ -527,6 +536,118 @@ class RunTest(unittest.TestCase):
         result = self.run_script("clips_none")
         self.assertEqual(result.returncode, 1)
         self.assertIn("rule-not-shown(mutes the caller and rings you with no message) | FAIL", self.summary())
+
+    # --- Pass-through rows (issue #68): the phone rings again, the harness answers or declines, the note has the outcome ---
+
+    RING_DUMP = """<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>
+<hierarchy rotation="0">
+  <node text="+48 111 000 006" resource-id="PKG:id/caller_number" bounds="[100,200][500,300]" />
+  <node text="" resource-id="PKG:id/call_decline" bounds="[100,1900][300,2100]" />
+  <node text="" resource-id="PKG:id/call_draggable" bounds="[450,1900][650,2100]" />
+  <node text="" resource-id="PKG:id/call_accept" bounds="[800,1900][1000,2100]" />
+</hierarchy>
+""".replace("PKG", PKG)
+    COURIER_NOTE = "\u00b7 Courier \u00b7 DPD \u00b7 parcel 582124"
+
+    def pass_log(self, *words: str) -> str:
+        lines = ["screening: decision Pass", "timing: decision_ms=120 early=false category=courier p=0.95", "pass: ringing", *words]
+        return "".join(f"1700000000.{i:03d}  1  1 I CallFilter: {line}\n" for i, line in enumerate(lines))
+
+    def rows(self, direction: str, outcome: str) -> None:
+        (self.dir / "rows").write_text(
+            f"Row: 0 direction={direction}, number=+48111000006, started_at=1, duration=3, note={outcome} {self.COURIER_NOTE}\n"
+        )
+
+    def ring_phone(self, *words: str) -> None:
+        (self.dir / "logcat.txt").write_text(self.pass_log(*words))
+        (self.dir / "callstate-on-call").write_text("2\n")
+        (self.dir / "ui.xml").write_text(self.RING_DUMP)
+        (self.dir / "top").touch()
+
+    def test_pass_answer_swipes_to_answer_and_checks_the_mic_before_and_after(self) -> None:
+        self.ring_phone("pass: answered")
+        self.rows("incoming", "Answered by you")
+        result = self.run_script("pass_answer")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("| pass_answer | pass_answer | answered-unmuted | answered-unmuted | PASS |", self.summary())
+        self.assertTrue((self.dir / "answered").exists())
+        calls = self.adb_calls()
+        self.assertIn("--method ring_time --arg 20", "\n".join(calls))
+        swipe = next(i for i, c in enumerate(calls) if "input swipe 550 2000 900 2000" in c)
+        audio = [i for i, c in enumerate(calls) if "dumpsys audio" in c]
+        self.assertTrue(any(i < swipe for i in audio) and any(i > swipe for i in audio), calls)
+
+    def test_pass_answer_fails_when_the_mic_is_live_while_the_phone_rings(self) -> None:
+        self.ring_phone("pass: answered")
+        self.rows("incoming", "Answered by you")
+        (self.dir / "mic").write_text("live\n")
+        result = self.run_script("pass_answer")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("mic-live-while-ringing | FAIL", self.summary())
+
+    def test_pass_answer_fails_when_the_note_has_another_outcome(self) -> None:
+        self.ring_phone("pass: answered")
+        self.rows("incoming", "Caller left")
+        result = self.run_script("pass_answer")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("bad-log-row(incoming Caller left", self.summary())
+
+    def test_pass_decline_swipes_to_decline_and_needs_the_cannot_talk_clip_and_the_end_of_the_call(self) -> None:
+        self.ring_phone("pass: declined", "route: cannot-talk-start route=SPEAKER state=ACTIVE mode=IN_CALL")
+        self.rows("incoming", "Declined by you")
+        result = self.run_script("pass_decline")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("| pass_decline | pass_decline | declined-cannot-talk | declined-cannot-talk | PASS |", self.summary())
+        self.assertTrue((self.dir / "declined").exists())
+        self.assertIn("push", "\n".join(self.adb_calls()))  # the clip cannot_talk is imported
+
+    def test_pass_no_answer_sets_the_short_ring_time_and_waits_for_the_timeout(self) -> None:
+        self.ring_phone("pass: timeout")
+        self.rows("incoming", "No answer")
+        (self.dir / "hangup").touch()  # the app ends the call at the end of the ring time
+        result = self.run_script("pass_no_answer")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("| pass_no_answer | pass_no_answer | timeout-no-answer | timeout-no-answer | PASS |", self.summary())
+        calls = "\n".join(self.adb_calls())
+        self.assertIn("--method ring_time --arg 10", calls)
+        self.assertIn("--method ring_time --arg 20", calls)  # the default again at the end
+
+    def test_pass_caller_left_needs_a_missed_row_with_the_note(self) -> None:
+        self.ring_phone("pass: caller_left")
+        self.rows("missed", "Caller left")
+        result = self.run_script("pass_caller_left")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("| pass_caller_left | pass_caller_left | caller-left-missed | caller-left-missed | PASS |", self.summary())
+
+    def test_pass_caller_left_fails_when_the_row_is_not_missed(self) -> None:
+        self.ring_phone("pass: caller_left")
+        self.rows("incoming", "Caller left")
+        result = self.run_script("pass_caller_left")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("bad-log-row(incoming", self.summary())
+
+    def test_a_known_person_note_needs_the_words_new_number(self) -> None:
+        self.ring_phone()
+        (self.dir / "rows").write_text(
+            "Row: 0 direction=missed, number=+48111000007, started_at=1, duration=0, "
+            "note=Caller left \u00b7 Known person \u00b7 Marek \u00b7 new number\n"
+        )
+        (self.dir / "logcat.txt").write_text(self.pass_log().replace("category=courier", "category=known_person"))
+        result = self.run_script("note_new_number")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("| note_new_number | pass_note | note-listed | note-listed | PASS |", self.summary())
+
+    def test_an_unclear_note_has_no_category(self) -> None:
+        (self.dir / "rows").write_text(
+            "Row: 0 direction=missed, number=+48111000014, started_at=1, duration=0, note=Caller left \u00b7 Courier\n"
+        )
+        (self.dir / "callstate-on-call").write_text("2\n")
+        (self.dir / "logcat.txt").write_text(
+            self.pass_log("uplink: live for the ask clip")
+        )
+        result = self.run_script("note_unclear")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("bad-log-row(missed Caller left", self.summary())
 
     def test_a_name_that_matches_no_row_exits_non_zero(self) -> None:
         self.assertEqual(self.run_script("no_such_row").returncode, 1)

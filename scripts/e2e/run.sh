@@ -37,10 +37,11 @@ if [ -z "$APK" ] && [ "${E2E_SKIP_INSTALL:-0}" != 1 ]; then
   APK="$(ls "$HERE"/../../phone/build/outputs/apk/debug/*.apk 2>/dev/null | head -1)"
 fi
 ONLY=" $* "
-# E2E_OUT, E2E_FIXTURES and E2E_SETTLE (seconds to wait after a row) are seams for scripts/test_e2e_run.py. Leave them unset.
+# E2E_OUT, E2E_FIXTURES, E2E_SETTLE (seconds to wait after a row) and E2E_NOTE_WAIT (seconds to wait for a note) are seams for scripts/test_e2e_run.py. Leave them unset.
 OUT="${E2E_OUT:-$HERE/out}/$(date +%Y%m%d-%H%M%S)"; mkdir -p "$OUT"
 FIX="${E2E_FIXTURES:-$HERE/fixtures}"
 SETTLE="${E2E_SETTLE:-3}"
+NOTE_WAIT="${E2E_NOTE_WAIT:-20}"
 UIPY="$HERE/ui.py"
 UIDUMP="$OUT/ui.xml"
 [ -f "$FIX/greeting.wav" ] || python3 "$HERE/make_fixtures.py" || { echo "E2E: no fixtures" >&2; exit 1; }
@@ -154,6 +155,8 @@ rows_wait() { # number seconds: wait for the first row of the number; the rows s
     sleep 1
   done
 }
+# The provider rows of ROWS on one line, with no tab: a result cell must not break the TSV.
+flat_rows() { printf '%s' "$ROWS" | tr '\t\n' ' ;'; }
 clear_call_log() { adbs content delete --uri content://call_log/calls >/dev/null; }
 
 # The ring delay ("Answer after") in seconds. The debug provider stores it and answers with the stored value.
@@ -362,7 +365,7 @@ kind_dial_out() { # number
   "$ADB" logcat -d -s CallFilter:V </dev/null > "$OUT/dial_out.log"
   grep -qE "screening: started|answer:|greeting: playing" "$OUT/dial_out.log" && { GOT="outgoing-screened"; return; }
   rows_wait "$1" 15 || { GOT="no-log-row"; return; }
-  [ "$ROWS" = "$(printf 'outgoing\t')" ] || { GOT="bad-log-row($ROWS)"; return; }
+  [ "$ROWS" = "$(printf 'outgoing\t')" ] || { GOT="bad-log-row($(flat_rows))"; return; }
   GOT="outgoing-unscreened"
 }
 
@@ -419,7 +422,7 @@ kind_calllog_note() { # base note
   [ "$(printf '%s\n' "$ROWS" | grep -c .)" = 1 ] || { GOT="rows=$(printf '%s\n' "$ROWS" | grep -c .)"; return; }
   # The note has the category and the slots of the classifier (ADR 0008). Vosk may write other words than the spoken line,
   # so only the start of the note is fixed: the outcome and the category.
-  case "$ROWS" in "$(printf 'dropped_by_filter\t%s' "$2")"*) ;; *) GOT="bad-log-row($ROWS)"; return ;; esac
+  case "$ROWS" in "$(printf 'dropped_by_filter\t%s' "$2")"*) ;; *) GOT="bad-log-row($(flat_rows))"; return ;; esac
   adbs am start -p $PKG -a android.intent.action.VIEW -t vnd.android.cursor.dir/calls >/dev/null
   ui_wait 20 text "$2" || { GOT="note-not-on-screen"; return; }
   GOT="note-listed"
@@ -432,8 +435,115 @@ kind_missed_contact() { # base
   "$ADB" emu gsm cancel "$S_NUMBER" >/dev/null 2>&1 </dev/null
   idle_wait 15 || { GOT="call-not-ended"; return; }
   rows_wait "$S_NUMBER" 20 || { GOT="no-log-row"; return; }
-  [ "$ROWS" = "$(printf 'missed\t')" ] || { GOT="bad-log-row($ROWS)"; return; }
+  [ "$ROWS" = "$(printf 'missed\t')" ] || { GOT="bad-log-row($(flat_rows))"; return; }
   GOT="missed-no-note"
+}
+
+# --- Pass-through rows (issue #68). After a pass the phone rings for the owner and the caller hears nothing. ---
+# The microphone mute state in `dumpsys audio`. Only the mic lines are kept: the file has no other text of the device.
+mic_state() { "$ADB" shell dumpsys audio </dev/null 2>/dev/null | tr -d '\r' | grep -iE 'mic(rophone)?[ :-]*mute' > "$OUT/audio-mic.txt"; ui mic "$OUT/audio-mic.txt"; }
+mic_wait() { # muted|live seconds: wait for the mute state. MIC_SEEN has the last state when it never comes.
+  local end=$((SECONDS + $2))
+  while :; do
+    MIC_SEEN="$(mic_state)"
+    [ "$MIC_SEEN" = "$1" ] && return 0
+    [ $SECONDS -ge $end ] && return 1
+    sleep 1
+  done
+}
+
+# The clips of a pass-through row: no `connecting` clip (the ring starts at once) and `cannot_talk` imported (the decline plays it).
+pass_clips() {
+  rm_file files/connecting.wav
+  put_file "$FIX/greeting.wav" files/cannot_talk.wav
+}
+
+# Run the base scenario with a ring time of $2 seconds and wait for the ring of the owner.
+pass_start() { # base ring_seconds
+  pass_clips
+  set_ring_time "$2" || { GOT="no-ring-time"; return 1; }
+  base_call "$1" || return 1
+  wait_log "pass: ringing" 20 || { GOT="no-ring"; return 1; }
+}
+
+# The ring screen of the app: swipe the handle to the Answer or the Decline button. With the setting "no swipe to answer" tap it.
+ring_press() { # accept|decline
+  incall_front || return 1
+  ui_wait 15 point "call_$1" || return 1
+  local target handle; target="$(ui point "$UIDUMP" "call_$1")"
+  if handle="$(ui point "$UIDUMP" call_draggable)"; then adbs input swipe $handle $target 400; else adbs input tap $target; fi
+}
+
+# The call ended. Wait for a provider row of the number whose note fits SPEC (ui.py note) and, when given, has the direction.
+note_wait() { # number spec [direction]
+  local end=$((SECONDS + NOTE_WAIT))
+  while :; do
+    ROWS="$(provider_rows "$1")"
+    if [ -n "$ROWS" ] && ui note "$OUT/rows.txt" "$1" "$2" && { [ -z "${3:-}" ] || printf '%s\n' "$ROWS" | grep -q "^$3$(printf '\t')"; }; then return 0; fi
+    [ $SECONDS -ge $end ] && return 1
+    sleep 1
+  done
+}
+# The caller hangs up. The note of the call must fit SPEC.
+caller_hangs_up() { # spec [direction]
+  "$ADB" emu gsm cancel "$S_NUMBER" >/dev/null 2>&1 </dev/null
+  idle_wait 15 || { GOT="call-not-ended"; return 1; }
+  note_wait "$S_NUMBER" "$@" || { GOT="bad-log-row($(flat_rows))"; return 1; }
+}
+
+# Answer: the phone rang with the mic muted, the harness presses Answer, the mic is live, the call stays up.
+kind_pass_answer() { # base spec
+  clear_call_log
+  pass_start "$1" 20 || return
+  mic_wait muted 5 || { GOT="mic-$MIC_SEEN-while-ringing"; return; }
+  ring_press accept || { GOT="no-answer-button"; return; }
+  wait_log "pass: answered" 15 || { GOT="not-answered"; return; }
+  mic_wait live 10 || { GOT="mic-$MIC_SEEN-after-answer"; return; }
+  [ "$(call_state)" = 2 ] || { GOT="call-not-active"; return; }
+  caller_hangs_up "$2" || return
+  GOT="answered-unmuted"
+}
+
+# Decline: `cannot_talk` plays, the call ends, the note has the outcome.
+kind_pass_decline() { # base spec
+  clear_call_log
+  pass_start "$1" 20 || return
+  ring_press decline || { GOT="no-decline-button"; return; }
+  wait_log "pass: declined" 15 || { GOT="not-declined"; return; }
+  wait_log "route: cannot-talk-start" 10 || { GOT="no-cannot-talk"; return; }
+  gsm_wait gone inbound 20 || { GOT="call-not-ended"; return; }
+  note_wait "$S_NUMBER" "$2" || { GOT="bad-log-row($(flat_rows))"; return; }
+  GOT="declined-cannot-talk"
+}
+
+# Nobody answers: the ring ends after the short ring time ($3 seconds), the call ends, the note has the outcome.
+kind_pass_no_answer() { # base spec ring_seconds
+  clear_call_log
+  pass_start "$1" "$3" || return
+  wait_log "pass: timeout" $(($3 + 15)) || { GOT="no-timeout"; return; }
+  gsm_wait gone inbound 20 || { GOT="call-not-ended"; return; }
+  note_wait "$S_NUMBER" "$2" || { GOT="bad-log-row($(flat_rows))"; return; }
+  set_ring_time 20 >/dev/null 2>&1 || true
+  GOT="timeout-no-answer"
+}
+
+# The caller hangs up while the phone rings: the call list shows a missed call with the note.
+kind_pass_caller_left() { # base spec
+  clear_call_log
+  pass_start "$1" 20 || return
+  "$ADB" emu gsm cancel "$S_NUMBER" >/dev/null 2>&1 </dev/null
+  wait_log "pass: caller_left" 15 || { GOT="no-caller-left"; return; }
+  idle_wait 15 || { GOT="call-not-ended"; return; }
+  note_wait "$S_NUMBER" "$2" missed || { GOT="bad-log-row($(flat_rows))"; return; }
+  GOT="caller-left-missed"
+}
+
+# A passed call that rings and ends: the call list has a note that fits SPEC. The caller hangs up while it rings.
+kind_pass_note() { # base spec
+  clear_call_log
+  pass_start "$1" 20 || return
+  caller_hangs_up "$2" || return
+  GOT="note-listed"
 }
 
 # --- Ring delay rows. An unknown caller (no contact, a greeting) rings first and the filter answers later. ---
@@ -469,7 +579,7 @@ kind_hangup_during_delay() { # number delay_seconds hangup_seconds
   "$ADB" logcat -d -s CallFilter:V </dev/null > "$OUT/hangup_during_delay.log"
   grep -qE "answer:|screening: started|greeting: playing" "$OUT/hangup_during_delay.log" && { GOT="answered"; return; }
   rows_wait "$1" 20 || { GOT="no-log-row"; return; }
-  [ "$ROWS" = "$(printf 'missed\t')" ] || { GOT="bad-log-row($ROWS)"; return; }
+  [ "$ROWS" = "$(printf 'missed\t')" ] || { GOT="bad-log-row($(flat_rows))"; return; }
   GOT="no-answer-no-note"
 }
 
@@ -523,6 +633,11 @@ while IFS=$'\t' read -r -u 3 name kind number base expect arg; do
     ring_timeout) kind_ring_timeout "$base" "$arg" ;;
     calllog_note) kind_calllog_note "$base" "$arg" ;;
     missed_contact) kind_missed_contact "$base" ;;
+    pass_answer) kind_pass_answer "$base" "$arg" ;;
+    pass_decline) kind_pass_decline "$base" "$arg" ;;
+    pass_no_answer) kind_pass_no_answer "$base" "${arg%%@*}" "${arg##*@}" ;;
+    pass_caller_left) kind_pass_caller_left "$base" "$arg" ;;
+    pass_note) kind_pass_note "$base" "$arg" ;;
     answer_delay) kind_answer_delay "$number" "$arg" ;;
     hangup_during_delay) kind_hangup_during_delay "$number" "${arg%%,*}" "${arg##*,}" ;;
     clips_settings) kind_clips_settings "$arg" ;;
@@ -535,6 +650,7 @@ while IFS=$'\t' read -r -u 3 name kind number base expect arg; do
 done 3< "$HERE/scenarios-ui.tsv"
 
 rm_file files/e2e/before.pcm; rm_file files/e2e/after.pcm
+rm_file files/cannot_talk.wav  # the pass-through rows import it (a later run starts with no extra clip)
 set_delay 0 >/dev/null 2>&1 || true
 ui summary "$RESULTS" > "$OUT/summary.md"
 echo; { column -t -s $'\t' "$RESULTS" 2>/dev/null || cat "$RESULTS"; }; echo "summary: $OUT/summary.md"; echo "logs: $OUT"

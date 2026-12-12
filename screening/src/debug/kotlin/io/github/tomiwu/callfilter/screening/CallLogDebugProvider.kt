@@ -18,7 +18,8 @@ import io.github.tomiwu.callfilter.core.CallListEntry
  * Debug builds only: a read-only view of the call list with its notes, for the test harness.
  * Rows: direction, number, started_at, duration, note. It has no insert, update or delete.
  * One command sets the ring delay for a test: `adb shell content call --uri content://<authority>/entries
- * --method answer_delay --arg 5`. The answer holds the delay that is now stored. It is no other write path.
+ * --method answer_delay --arg 5`. The answer holds the delay that is now stored. The command `ring_time` does the same
+ * for the ring time of a passed call (10 to 40 s). They are no other write path.
  * The data is the same that the call list shows: the system call log and the notes on the phone.
  */
 class CallLogDebugProvider : ContentProvider() {
@@ -39,7 +40,7 @@ class CallLogDebugProvider : ContentProvider() {
         method: String,
         arg: String?,
         extras: Bundle?,
-    ): Bundle? = answerDelayReply(context, method, arg).fold({ null }) { seconds -> replyBundle(seconds) }
+    ): Bundle? = debugCommandReply(context, method, arg).fold({ null }) { (key, seconds) -> replyBundle(key, seconds) }
 
     override fun getType(uri: Uri): String = "vnd.android.cursor.dir/vnd.io.github.tomiwu.callfilter.calllog"
 
@@ -69,17 +70,34 @@ private fun entriesOf(context: Context?): List<CallListEntry> =
 internal const val METHOD_ANSWER_DELAY = "answer_delay"
 internal const val KEY_ANSWER_DELAY_S = "answer_delay_s"
 
-private fun replyBundle(seconds: Int): Bundle = Bundle().also { reply -> reply.putInt(KEY_ANSWER_DELAY_S, seconds) }
+internal const val METHOD_RING_TIME = "ring_time"
+internal const val KEY_RING_TIME_S = "ring_time_s"
 
-/** The seconds that a request asks for. None for another method or for an argument that is not a whole number. */
-internal fun answerDelayRequest(
+private fun replyBundle(
+    key: String,
+    seconds: Int,
+): Bundle = Bundle().also { reply -> reply.putInt(key, seconds) }
+
+/** The seconds that a request of [wanted] asks for. None for another method or an argument that is no whole number. */
+private fun secondsRequest(
+    wanted: String,
     method: String,
     arg: String?,
 ): Option<Int> =
     when {
-        method != METHOD_ANSWER_DELAY -> None
+        method != wanted -> None
         else -> Option.fromNullable(arg?.toIntOrNull())
     }
+
+internal fun answerDelayRequest(
+    method: String,
+    arg: String?,
+): Option<Int> = secondsRequest(METHOD_ANSWER_DELAY, method, arg)
+
+internal fun ringTimeRequest(
+    method: String,
+    arg: String?,
+): Option<Int> = secondsRequest(METHOD_RING_TIME, method, arg)
 
 /** Stores the delay of a valid request. It gives the stored value (kept inside 0 to 30), or none. */
 internal fun answerDelayReply(
@@ -89,6 +107,31 @@ internal fun answerDelayReply(
 ): Option<Int> =
     answerDelayRequest(method, arg).flatMap { seconds ->
         context.foldNullable({ None }) { host -> Some(storeDelay(host, seconds)) }
+    }
+
+/** Stores the ring time of a valid request. It gives the stored value (kept inside 10 to 40), or none. */
+internal fun ringTimeReply(
+    context: Context?,
+    method: String,
+    arg: String?,
+): Option<Int> =
+    ringTimeRequest(method, arg).flatMap { seconds ->
+        context.foldNullable({ None }) { host ->
+            ScreeningSettings(host).let { settings ->
+                settings.setRingTimeSeconds(seconds)
+                Some(settings.ringTimeSeconds())
+            }
+        }
+    }
+
+/** The reply key and the stored seconds of a valid command (`answer_delay` or `ring_time`), or none. */
+internal fun debugCommandReply(
+    context: Context?,
+    method: String,
+    arg: String?,
+): Option<Pair<String, Int>> =
+    answerDelayReply(context, method, arg).map { seconds -> KEY_ANSWER_DELAY_S to seconds }.let { delay ->
+        if (delay.isSome()) delay else ringTimeReply(context, method, arg).map { seconds -> KEY_RING_TIME_S to seconds }
     }
 
 private fun storeDelay(

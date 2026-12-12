@@ -24,6 +24,25 @@ fun noteDetail(content: NoteContent): List<String> =
         ).flatten() + NO_STORAGE_LINE
     }
 
+/**
+ * The detail lines of a stored note. A note of the classifier gives [noteDetail]. A note that no classifier made
+ * (a robocall drop, no greeting) gives its fixed line and the privacy line.
+ */
+fun noteDetail(note: ScreeningNote): List<String> =
+    note.content.fold({ listOf(screeningNoteText(note), NO_STORAGE_LINE) }, ::noteDetail)
+
+private val RING_LABELS = listOf("Category", "Who", "About", "Parcel or order", "Call back")
+
+/**
+ * The block of the ring screen (issue #67): category, who, about, parcel and call back. It is [noteDetail] with no
+ * outcome (the call is not over), no heard line and no privacy line. A line shows only when it has a value.
+ */
+fun ringDetail(content: NoteContent): List<String> =
+    noteDetail(content).filter { line -> RING_LABELS.any { label -> line.startsWith("$label: ") } }
+
+/** The ring block of a note. A note that no classifier made has no block. */
+fun ringDetail(note: ScreeningNote): List<String> = note.content.fold({ emptyList() }, ::ringDetail)
+
 private fun labelled(
     label: String,
     value: String,

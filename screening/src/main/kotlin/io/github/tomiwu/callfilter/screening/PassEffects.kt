@@ -46,6 +46,10 @@ internal class PassEffects(
     @Volatile
     var noteText: String = ""
 
+    /** The detail block of the ring screen (category, who, about, parcel, call back). */
+    @Volatile
+    var detail: List<String> = emptyList()
+
     fun callLive(): Boolean = control.callLive()
 
     fun clipsPresent(): PassClips = clips.present()

@@ -16,13 +16,15 @@ import io.github.tomiwu.callfilter.core.ringNoteText
 /**
  * Edge: the call notification of a passed call that rings for the owner: category call, the note, a full-screen
  * intent, Answer and Decline. The channel has no sound: the app plays the ringtone itself ([Ringer]).
- * A tap opens the ring screen, or the settings of the full-screen alert when it is off.
+ * A tap opens the call screen of the host app (it shows the note and the buttons),
+ * or the settings of the full-screen alert when it is off.
  * It has no branch of its own: [pick] and `:core` decide.
  */
 internal class RingNotification(
     private val context: Context,
     private val manager: NotificationManager,
     private val callerLabel: String,
+    private val callScreen: Intent,
 ) {
     fun show(
         id: Int,
@@ -34,7 +36,6 @@ internal class RingNotification(
 
     fun clear(id: Int) {
         manager.cancel(RING_TAG, id)
-        PassRingingActivity.closeAll()
     }
 
     // fullScreenHint calls this only on Android 14 and later.
@@ -46,8 +47,8 @@ internal class RingNotification(
 
     /**
      * The call notification: category call, the note, the full-screen intent, Answer and Decline.
-     * The channel has no sound: the app plays the ringtone itself ([Ringer]). A tap opens the ring screen,
-     * or the settings of the full-screen alert when it is off.
+     * The channel has no sound: the app plays the ringtone itself ([Ringer]). A tap opens the call screen of the
+     * host app (it shows the note and the buttons), or the settings of the full-screen alert when it is off.
      */
     private fun build(
         note: String,
@@ -61,8 +62,8 @@ internal class RingNotification(
             .setSubText(pick(hint, { context.getString(R.string.ring_hint) }, { callerLabel }))
             .setCategory(Notification.CATEGORY_CALL)
             .setOngoing(true)
-            .setContentIntent(pick(hint, { settingsIntent() }, { ringScreen(note) }))
-            .setFullScreenIntent(ringScreen(note), true)
+            .setContentIntent(pick(hint, { settingsIntent() }, { ringScreen() }))
+            .setFullScreenIntent(ringScreen(), true)
             .addAction(ringAction(R.string.ring_decline, ACTION_PASS_DECLINE, DECLINE_CODE))
             .addAction(ringAction(R.string.ring_answer, ACTION_PASS_ANSWER, ANSWER_CODE))
             .build()
@@ -77,11 +78,11 @@ internal class RingNotification(
             channel.enableVibration(false)
         }
 
-    private fun ringScreen(note: String): PendingIntent =
+    private fun ringScreen(): PendingIntent =
         PendingIntent.getActivity(
             context,
             SCREEN_CODE,
-            Intent(context, PassRingingActivity::class.java).putExtra(PassRingingActivity.EXTRA_NOTE, note),
+            callScreen,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 

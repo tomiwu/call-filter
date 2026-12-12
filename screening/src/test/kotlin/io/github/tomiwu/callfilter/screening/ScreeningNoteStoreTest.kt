@@ -208,6 +208,28 @@ class ScreeningNoteStoreTest {
         assertTrue(!notes.droppedByFilter("+48999999999", 20L))
     }
 
+    @Test
+    fun `the detail lines of a note with content are the detail screen of the call`() {
+        val lines = ScreeningNotes(listOf(withContent)).detailFor("+48111000005", 20L)
+
+        assertEquals("Category: Courier", lines.first().substringBefore(" ("))
+        assertEquals("Outcome: Passed", lines[1])
+        assertEquals("No audio or transcript is stored.", lines.last())
+    }
+
+    @Test
+    fun `the detail lines of a note with no content are its fixed line, then the privacy line`() {
+        assertEquals(
+            listOf("Unknown caller: finance offer (dropped)", "No audio or transcript is stored."),
+            ScreeningNotes(listOf(dropped)).detailFor("+48111000004", 5_000L),
+        )
+    }
+
+    @Test
+    fun `a call with no note has no detail lines`() {
+        assertEquals(emptyList<String>(), ScreeningNotes(emptyList()).detailFor("+48111000004", 5_000L))
+    }
+
     private fun <A> arrow.core.Either<CallFilterError, A>.getOrNullForTest(): A? = fold({ null }, { it })
 
     private fun arrow.core.Either<CallFilterError, *>.isLeft(check: (CallFilterError) -> Boolean): Boolean =

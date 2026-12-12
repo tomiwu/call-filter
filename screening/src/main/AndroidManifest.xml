@@ -25,17 +25,6 @@
             android:label="@string/settings_row"
             android:theme="@android:style/Theme.DeviceDefault.DayNight" />
 
-        <!-- The ring screen of a passed call. The full-screen intent of the call notification opens it. -->
-        <activity
-            android:name="io.github.tomiwu.callfilter.screening.PassRingingActivity"
-            android:exported="false"
-            android:excludeFromRecents="true"
-            android:launchMode="singleInstance"
-            android:showWhenLocked="true"
-            android:turnScreenOn="true"
-            android:label="@string/ring_title"
-            android:theme="@android:style/Theme.DeviceDefault.DayNight" />
-
         <!-- The Answer and Decline buttons of the call notification. -->
         <receiver
             android:name="io.github.tomiwu.callfilter.screening.PassActionReceiver"

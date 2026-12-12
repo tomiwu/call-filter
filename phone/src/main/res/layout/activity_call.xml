@@ -134,6 +134,22 @@
         app:layout_constraintTop_toBottomOf="@+id/call_status_label"
         tools:visibility="visible" />
 
+    <org.fossify.commons.views.MyTextView
+        android:id="@+id/call_note_detail"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/normal_margin"
+        android:gravity="center_horizontal"
+        android:paddingStart="@dimen/medium_margin"
+        android:paddingEnd="@dimen/medium_margin"
+        android:textSize="@dimen/call_status_text_size"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/hold_status_label"
+        tools:text="Category: Courier\nWho: DPD\nParcel or order: 582124"
+        tools:visibility="visible" />
+
     <ImageView
         android:id="@+id/call_sim_image"
         android:layout_width="@dimen/normal_icon_size"

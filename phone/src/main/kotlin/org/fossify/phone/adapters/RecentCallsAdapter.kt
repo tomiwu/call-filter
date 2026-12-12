@@ -51,6 +51,7 @@ import org.fossify.phone.activities.SimpleActivity
 import io.github.tomiwu.callfilter.screening.ScreeningNotes
 import org.fossify.phone.databinding.ItemRecentCallBinding
 import org.fossify.phone.databinding.ItemRecentsDateBinding
+import org.fossify.phone.dialogs.NoteDetailDialog
 import org.fossify.phone.dialogs.ShowGroupedCallsDialog
 import org.fossify.phone.extensions.areMultipleSIMsAvailable
 import org.fossify.phone.extensions.callContactWithSimWithConfirmationCheck
@@ -523,6 +524,7 @@ class RecentCallsAdapter(
                     setTextColor(secondaryTextColor)
                     setTextSize(TypedValue.COMPLEX_UNIT_PX, currentFontSize * 0.8f)
                     beVisibleIf(note.isNotEmpty())
+                    setOnClickListener { NoteDetailDialog(activity, screeningNotes.detailFor(call.phoneNumber, call.startTS)) }
                 }
 
                 itemRecentsDateTimeDurationSeparator.apply {

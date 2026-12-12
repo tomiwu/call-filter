@@ -9,6 +9,7 @@ import arrow.core.right
 import io.github.tomiwu.callfilter.app.audio.CancellableGreeting
 import io.github.tomiwu.callfilter.core.CallFilterError
 import io.github.tomiwu.callfilter.core.CallOutcome
+import io.github.tomiwu.callfilter.core.CallerCategory
 import io.github.tomiwu.callfilter.core.NoteContent
 import io.github.tomiwu.callfilter.core.NoteDecision
 import io.github.tomiwu.callfilter.core.NoteSlots
@@ -174,6 +175,64 @@ class PassThroughRunnerTest {
         assertEquals(listOf(RING_MS), timer.delays)
         assertTrue(PassRegistry.rings(call.key))
         assertEquals(emptyList<PassState>(), ends)
+    }
+
+    private val courierNote =
+        Some(
+            ScreeningNote(
+                NoteDecision.Pass,
+                "courier",
+                Some(NoteContent(CallOutcome.Passed, Some(CallerCategory.Courier), None, NoteSlots.EMPTY, None)),
+            ),
+        )
+
+    @Test
+    fun `the ring screen gets the note detail only while the phone rings for the owner`() {
+        assertEquals(None, PassRegistry.ringDetail())
+        val runner = runner().also { it.begin(courierNote) }
+
+        assertEquals(Some(listOf("Category: Courier")), PassRegistry.ringDetail())
+
+        runner.on(PassEvent.UserAnswered)
+        assertEquals(None, PassRegistry.ringDetail())
+    }
+
+    @Test
+    fun `a note with no classifier content gives an empty detail block while it rings`() {
+        runner().begin(None)
+
+        assertEquals(Some(emptyList<String>()), PassRegistry.ringDetail())
+    }
+
+    @Test
+    fun `the ring screen buttons go to the state machine - answer`() {
+        runner().begin(courierNote)
+        journal.lines.clear()
+
+        assertTrue(PassRegistry.answerRinging())
+
+        assertEquals(
+            listOf("end:${PassState.Answered}", "report:RingEnded", "unmute", "earpiece", "report:Answered"),
+            journal.lines,
+        )
+    }
+
+    @Test
+    fun `the ring screen buttons go to the state machine - decline`() {
+        runner().begin(courierNote)
+        journal.lines.clear()
+
+        assertTrue(PassRegistry.declineRinging())
+
+        assertTrue("hang-up" in journal.lines)
+        assertEquals(listOf<PassState>(PassState.Declined), ends)
+    }
+
+    @Test
+    fun `the ring screen buttons do nothing when no call rings - the host handles the tap`() {
+        assertFalse(PassRegistry.answerRinging())
+        assertFalse(PassRegistry.declineRinging())
+        assertEquals(emptyList<String>(), journal.lines)
     }
 
     @Test

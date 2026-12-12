@@ -20,6 +20,7 @@ import io.github.tomiwu.callfilter.core.ScreeningNote
 import io.github.tomiwu.callfilter.core.catching
 import io.github.tomiwu.callfilter.core.passStart
 import io.github.tomiwu.callfilter.core.passStep
+import io.github.tomiwu.callfilter.core.ringDetail
 import io.github.tomiwu.callfilter.core.screeningNoteText
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.Executor
@@ -57,6 +58,7 @@ internal class PassThroughRunner(
     override fun begin(note: Option<ScreeningNote>): Either<CallFilterError, Unit> =
         CompletableFuture<Unit>().let { done ->
             effects.noteText = note.map(::screeningNoteText).getOrElse { "" }
+            effects.detail = note.map(::ringDetail).getOrElse { emptyList() }
             clips = effects.clipsPresent()
             PassRegistry.add(call.key, this)
             call.registrar.register(watcher)
@@ -68,6 +70,10 @@ internal class PassThroughRunner(
             }
             catching("pass start") { done.get() }.flatMap { failure.fold({ Unit.right() }, { error -> error.left() }) }
         }
+
+    /** The detail block of the ring screen while the phone rings for the owner, else none. */
+    fun ringDetail(): Option<List<String>> =
+        synchronized(lock) { if (state == PassState.RingingForUser) Some(effects.detail) else None }
 
     private fun firstStep(): PassStep =
         if (effects.callLive()) passStart(clips) else passStep(state, PassEvent.CallerHungUp, clips)

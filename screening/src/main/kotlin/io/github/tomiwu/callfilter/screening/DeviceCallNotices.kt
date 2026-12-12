@@ -4,6 +4,7 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.content.Intent
 import android.telecom.Call
 import io.github.tomiwu.callfilter.app.foldNullable
 
@@ -18,6 +19,7 @@ internal class DeviceCallNotices(
     private val context: Context,
     private val call: Call,
     private val open: (Call) -> Unit,
+    private val callScreen: Intent,
 ) : CallNotices {
     private val manager: NotificationManager = context.getSystemService(NotificationManager::class.java)
 
@@ -32,12 +34,12 @@ internal class DeviceCallNotices(
 
     override fun showRinging(note: String) {
         ActiveRinger.start(Ringer(AndroidRingDevice(context)))
-        RingNotification(context, manager, callerLabel()).show(call.hashCode(), note)
+        RingNotification(context, manager, callerLabel(), callScreen).show(call.hashCode(), note)
     }
 
     override fun clearRinging() {
         ActiveRinger.stop()
-        RingNotification(context, manager, callerLabel()).clear(call.hashCode())
+        RingNotification(context, manager, callerLabel(), callScreen).clear(call.hashCode())
     }
 
     private fun callerLabel(): String =

@@ -252,6 +252,58 @@ class CallNoteTest {
     }
 
     @Test
+    fun `the ring detail shows category, who, about, parcel and call back only`() {
+        val full =
+            NoteContent(
+                outcome = CallOutcome.Passed,
+                category = Some(CallerCategory.Courier),
+                confidence = Some(0.874),
+                slots = fullSlots,
+                heard = Some(HeardInfo(hour = 9, minute = 5, seconds = 12)),
+            )
+        assertEquals(
+            listOf(
+                "Category: Courier (87 %)",
+                "Who: Marek (DPD)",
+                "About: where to leave it",
+                "Parcel or order: 582124",
+                "Call back: 15:30, 600123456",
+            ),
+            ringDetail(full),
+        )
+    }
+
+    @Test
+    fun `the ring detail is empty when the note has no value`() {
+        assertEquals(emptyList<String>(), ringDetail(content(CallOutcome.Passed)))
+    }
+
+    @Test
+    fun `the ring detail of a note without content is empty`() {
+        assertEquals(emptyList<String>(), ringDetail(ScreeningNote(NoteDecision.Pass, "courier")))
+    }
+
+    @Test
+    fun `the ring detail of a note with content is the ring detail of the content`() {
+        val note = ScreeningNote(NoteDecision.Pass, "courier", Some(content(category = CallerCategory.Other)))
+        assertEquals(listOf("Category: Other"), ringDetail(note))
+    }
+
+    @Test
+    fun `the detail of a stored note with no content is its fixed line and the privacy line`() {
+        assertEquals(
+            listOf("Unknown caller: courier (pass)", "No audio or transcript is stored."),
+            noteDetail(ScreeningNote(NoteDecision.Pass, "courier")),
+        )
+    }
+
+    @Test
+    fun `the detail of a stored note with content is the detail of the content`() {
+        val note = ScreeningNote(NoteDecision.Pass, "courier", Some(content(CallOutcome.NoAnswer)))
+        assertEquals(noteDetail(content(CallOutcome.NoAnswer)), noteDetail(note))
+    }
+
+    @Test
     fun `the confidence is a whole percent between 0 and 100`() {
         fun line(confidence: Double): String =
             noteDetail(content(category = CallerCategory.Other).copy(confidence = Some(confidence))).first()

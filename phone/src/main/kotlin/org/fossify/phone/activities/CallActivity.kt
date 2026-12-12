@@ -27,6 +27,7 @@ import androidx.core.view.setPadding
 import androidx.core.view.updatePadding
 import com.bumptech.glide.Glide
 import com.bumptech.glide.request.RequestOptions
+import io.github.tomiwu.callfilter.screening.ScreeningHost
 import org.fossify.commons.extensions.*
 import org.fossify.commons.helpers.*
 import org.fossify.commons.models.SimpleListItem
@@ -654,7 +655,7 @@ class CallActivity : SimpleActivity() {
         val state = call.getStateCompat()
         when (state) {
             Call.STATE_RINGING -> callRinging()
-            Call.STATE_ACTIVE -> callStarted()
+            Call.STATE_ACTIVE -> if (ScreeningHost.passRinging()) callRinging() else callStarted() // issue #67
             Call.STATE_DISCONNECTED -> endCall()
             Call.STATE_CONNECTING, Call.STATE_DIALING -> initOutgoingCallUI()
             Call.STATE_SELECT_PHONE_ACCOUNT -> showPhoneAccountPicker()
@@ -662,6 +663,7 @@ class CallActivity : SimpleActivity() {
 
         val statusTextId = when (state) {
             Call.STATE_RINGING -> R.string.is_calling
+            Call.STATE_ACTIVE -> if (ScreeningHost.passRinging()) R.string.is_calling else 0
             Call.STATE_CONNECTING, Call.STATE_DIALING -> R.string.dialing
             else -> 0
         }
@@ -726,6 +728,7 @@ class CallActivity : SimpleActivity() {
     }
 
     private fun acceptCall() {
+        if (ScreeningHost.answerPassed()) return // a passed call: the state machine answers (issue #67)
         CallManager.accept()
     }
 
@@ -738,11 +741,15 @@ class CallActivity : SimpleActivity() {
 
     private fun callRinging() {
         binding.incomingCallHolder.beVisible()
+        val note = ScreeningHost.passRingDetail() // the note block of a passed call (issue #67)
+        binding.callNoteDetail.text = note.joinToString("\n")
+        binding.callNoteDetail.beVisibleIf(note.isNotEmpty())
     }
 
     private fun callStarted() {
         enableProximitySensor()
         binding.incomingCallHolder.beGone()
+        binding.callNoteDetail.beGone()
         binding.ongoingCallHolder.beVisible()
         binding.callEnd.beVisible()
         callDurationHandler.removeCallbacks(updateCallDurationTask)
@@ -758,6 +765,8 @@ class CallActivity : SimpleActivity() {
     }
 
     private fun endCall() {
+        // A passed call rings while Telecom shows ACTIVE: the state machine declines (issue #67).
+        if (CallManager.getState() == Call.STATE_ACTIVE && ScreeningHost.declinePassed()) return
         CallManager.reject()
         disableProximitySensor()
         audioRouteChooserDialog?.dismissAllowingStateLoss()

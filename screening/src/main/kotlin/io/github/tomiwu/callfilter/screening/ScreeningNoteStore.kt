@@ -21,6 +21,7 @@ import io.github.tomiwu.callfilter.core.catching
 import io.github.tomiwu.callfilter.core.categoryOfKey
 import io.github.tomiwu.callfilter.core.matchNote
 import io.github.tomiwu.callfilter.core.noteDecisionOf
+import io.github.tomiwu.callfilter.core.noteDetail
 import io.github.tomiwu.callfilter.core.screeningNoteText
 import java.io.File
 
@@ -220,6 +221,12 @@ class ScreeningNotes internal constructor(
         number: String,
         startedAtMs: Long,
     ): String = matchNote(CallLogKey(number, startedAtMs), notes).fold({ "" }, ::screeningNoteText)
+
+    /** The detail lines of the call-log row with this number and start time, or an empty list. */
+    fun detailFor(
+        number: String,
+        startedAtMs: Long,
+    ): List<String> = matchNote(CallLogKey(number, startedAtMs), notes).fold({ emptyList() }, ::noteDetail)
 
     /** True when the engine dropped this call. The list then does not show it as a plain missed call. */
     fun droppedByFilter(

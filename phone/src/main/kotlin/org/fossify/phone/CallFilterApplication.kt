@@ -23,7 +23,7 @@ class CallFilterApplication : FossifyApp(), TelecomActions {
             previous?.uncaughtException(thread, cause)
         }
         val config = ScreeningConfig(BuildConfig.DEBUG, BuildConfig.TELEGRAM_BOT_TOKEN, BuildConfig.TELEGRAM_CHAT_ID)
-        ScreeningHost.install(this, config, this) { openCall() }
+        ScreeningHost.install(this, config, this, CallActivity::getStartIntent) { openCall() }
     }
 
     override fun setMuted(muted: Boolean) { CallManager.inCallService?.setMuted(muted) }

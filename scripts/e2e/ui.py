@@ -86,15 +86,16 @@ def note_matches(rows: str, number: str, spec: str) -> bool:
     return any(note_fits(note, spec) for _direction, note in rows_for(rows, number))
 
 
-MIC_LINE = re.compile(r"mic(?:rophone)?[ :-]*mute[^\n]*|microphone:\s*muted[^\n]*", re.IGNORECASE)
+MIC_LINE = re.compile(r"mic(?:rophone)?[ :-]*mute[^\n]*", re.IGNORECASE)
+MIC_FLAG = re.compile(r"(?:=|:\s*)(true|false)\b", re.IGNORECASE)
 
 
 def mic_state(audio: str) -> str:
-    """The mute state of the microphone in a `dumpsys audio` text: "muted" (any flag is true), "live" or "unknown"."""
-    lines = [match.group(0).lower() for match in MIC_LINE.finditer(audio)]
-    if not lines:
+    """The mute state of the microphone in a `dumpsys audio` text: "muted" (any flag is true), "live" or "unknown" (no flag)."""
+    flags = [flag.group(1).lower() for line in MIC_LINE.finditer(audio) for flag in MIC_FLAG.finditer(line.group(0))]
+    if not flags:
         return "unknown"
-    return "muted" if any(re.search(r"(?:=|:\s*)true", line) for line in lines) else "live"
+    return "muted" if "true" in flags else "live"
 
 
 def first_time(log: str, text: str) -> float | None:

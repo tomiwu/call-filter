@@ -252,6 +252,9 @@ class MicMuteTest(unittest.TestCase):
         self.assertEqual(ui.mic_state("nothing here\n"), "unknown")
         self.assertEqual(ui.mic_state(""), "unknown")
 
+    def test_a_mic_line_with_no_flag_has_an_unknown_state(self) -> None:
+        self.assertEqual(ui.mic_state("microphone: muted\n"), "unknown")
+
     def test_a_muted_line_wins_over_a_live_one(self) -> None:
         self.assertEqual(ui.mic_state(AUDIO_LIVE + AUDIO_MUTED), "muted")
 

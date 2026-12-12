@@ -20,11 +20,15 @@ import io.github.tomiwu.callfilter.app.ifPresent
 import io.github.tomiwu.callfilter.app.settings.ScreeningSettings
 import io.github.tomiwu.callfilter.app.settings.TelegramDeviceSettings
 import io.github.tomiwu.callfilter.core.MAX_ANSWER_DELAY_SECONDS
+import io.github.tomiwu.callfilter.core.MAX_RING_TIME_SECONDS
+import io.github.tomiwu.callfilter.core.MIN_RING_TIME_SECONDS
+import io.github.tomiwu.callfilter.core.clampRingTimeSeconds
 import io.github.tomiwu.callfilter.core.greetingSummary
 import io.github.tomiwu.callfilter.core.statusRows
 
 /**
  * Edge: the settings of the call filter. Rows: the filter switch, the ring delay ("Answer after", 0 to 30 s),
+ * the ring time of a passed call ("Ring for you", 10 to 40 s),
  * the greeting (import, play, remove), the three extra clips (the same buttons and a status for each),
  * the Telegram notice (off by default; the token and the chat id only in masked fields) and a status block.
  * It has no branch: the pure helpers in SettingsScreen.kt and `:core` decide.
@@ -50,6 +54,7 @@ class ScreeningSettingsActivity : Activity() {
                 },
             )
         }
+        wireRingTime()
         onClick(R.id.settings_greeting_import) { startActivityForResult(greetingPickerIntent(), REQUEST_PICK_GREETING) }
         onClick(R.id.settings_greeting_play) { player.play().onLeft { toast(R.string.settings_play_failed) } }
         onClick(R.id.settings_greeting_remove) { removeAndRender() }
@@ -85,11 +90,26 @@ class ScreeningSettingsActivity : Activity() {
         }
     }
 
+    /** The "Ring for you" slider: 10 to 40 seconds. */
+    private fun wireRingTime() =
+        find<SeekBar>(R.id.settings_ring_time).apply {
+            max = MAX_RING_TIME_SECONDS
+            min = MIN_RING_TIME_SECONDS
+            setOnSeekBarChangeListener(
+                AnswerDelayListener { seconds ->
+                    settings.setRingTimeSeconds(seconds)
+                    showRingTime(clampRingTimeSeconds(seconds))
+                },
+            )
+        }
+
     private fun render() {
         find<Switch>(R.id.settings_filter_switch).isChecked = settings.filterOn()
         find<Switch>(R.id.settings_telegram_switch).isChecked = telegram.enabled()
         find<SeekBar>(R.id.settings_answer_delay).progress = settings.answerDelaySeconds()
         showAnswerDelay(settings.answerDelaySeconds())
+        find<SeekBar>(R.id.settings_ring_time).progress = settings.ringTimeSeconds()
+        showRingTime(settings.ringTimeSeconds())
         renderGreeting()
         eachClip(clips::render)
         find<TextView>(R.id.settings_telegram_token_status).text =
@@ -129,6 +149,10 @@ class ScreeningSettingsActivity : Activity() {
 
 private fun Activity.showAnswerDelay(seconds: Int) {
     find<TextView>(R.id.settings_answer_delay_label).text = getString(R.string.settings_answer_delay_label, seconds)
+}
+
+private fun Activity.showRingTime(seconds: Int) {
+    find<TextView>(R.id.settings_ring_time_label).text = getString(R.string.settings_ring_time_label, seconds)
 }
 
 private fun <V : View> Activity.find(id: Int): V = findViewById(id)

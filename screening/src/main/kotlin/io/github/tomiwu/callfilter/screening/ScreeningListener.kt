@@ -5,6 +5,7 @@ import android.telecom.Call
 /**
  * Where a screened call stands. Each state names what the host does for it (see [HostEffect]).
  * A taken call ends in one of Passed, Dropped, HandedOver or Ended.
+ * After Passed the phone rings for the owner: RingingForOwner, then RingEnded, and Answered when the owner answers.
  */
 sealed interface ScreeningState {
     /** The steps that the host runs for this state, in order. */
@@ -15,9 +16,24 @@ sealed interface ScreeningState {
         override val effects: List<HostEffect> = listOf(HostEffect.SHOW_SCREENING)
     }
 
-    /** The classifier let the call through. The call stays connected for the owner. */
+    /** The classifier let the call through. The pass-through rings the owner, so the call screen does not open yet. */
     data object Passed : ScreeningState {
-        override val effects: List<HostEffect> = listOf(HostEffect.CLEAR_SCREENING, HostEffect.OPEN_CALL)
+        override val effects: List<HostEffect> = listOf(HostEffect.CLEAR_SCREENING)
+    }
+
+    /** The phone rings for the owner: the call notification with the note, and the ringtone. The reason is the note. */
+    data object RingingForOwner : ScreeningState {
+        override val effects: List<HostEffect> = listOf(HostEffect.CLEAR_SCREENING, HostEffect.SHOW_RINGING)
+    }
+
+    /** The ring stopped: the owner answered or declined, the time ran out, the caller left, or an error ended it. */
+    data object RingEnded : ScreeningState {
+        override val effects: List<HostEffect> = listOf(HostEffect.CLEAR_RINGING)
+    }
+
+    /** The owner answered the ring. The call stays up and the in-call screen of the host opens. */
+    data object Answered : ScreeningState {
+        override val effects: List<HostEffect> = listOf(HostEffect.OPEN_CALL)
     }
 
     /** The classifier ended the call as a sales call or an auto-dialer. */

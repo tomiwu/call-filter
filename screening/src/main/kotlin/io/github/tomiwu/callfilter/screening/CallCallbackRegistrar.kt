@@ -46,7 +46,7 @@ private class Registration(
     override fun close() = registrar.unregister(callback)
 }
 
-private class CallEndWatcher(
+internal class CallEndWatcher(
     private val onEnd: () -> Unit,
 ) : Call.Callback() {
     override fun onStateChanged(

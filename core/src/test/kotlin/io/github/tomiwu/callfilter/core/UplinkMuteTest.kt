@@ -37,6 +37,7 @@ class UplinkMuteTest {
                 flowClassifier(),
                 LoggingAskClip(log),
                 { },
+                LoggingPassThrough(log),
             ),
         ).map { it.decision }
 
@@ -84,13 +85,14 @@ class UplinkMuteTest {
     }
 
     @Test
-    fun `decision pass - the owner gets the call released after the listen, before the Telegram notice`() {
+    fun `decision pass - the pass-through starts after the listen, before the Telegram notice, with no release`() {
         screen(listOf(heard("kurier z paczką")))
 
         assertEquals(
-            listOf("mute", "route:greeting-end", "stt-start", "release", "telegram", "stt-stop"),
+            listOf("mute", "route:greeting-end", "stt-start", "pass-begin", "telegram", "stt-stop"),
             log.entries.takeLast(6),
         )
+        assertEquals(false, log.entries.contains("release"))
         assertEquals(false, log.entries.contains("hangUp"))
     }
 
@@ -161,8 +163,8 @@ class UplinkMuteTest {
         screen(listOf(heard("kurier z paczką")), control)
 
         assertTrue(control.leaks.isEmpty(), "leaks: ${control.leaks}")
-        assertEquals(false, control.muted)
-        assertEquals(false, control.onSpeaker)
+        assertEquals(true, control.muted, "the uplink stays muted while the phone rings for the owner")
+        assertEquals(false, control.ended)
     }
 
     @Test

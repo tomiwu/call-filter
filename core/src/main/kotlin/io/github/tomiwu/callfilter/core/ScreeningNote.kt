@@ -27,6 +27,13 @@ data class ScreeningNote(
     fun isDropped(): Boolean = decision == NoteDecision.Dropped
 }
 
+/**
+ * The note with the outcome that the pass-through ended with ("Answered by you", "Declined by you", "No answer",
+ * "Caller left"). A note with no content (no classifier made it) keeps its fixed line.
+ */
+fun ScreeningNote.withOutcome(outcome: CallOutcome): ScreeningNote =
+    copy(content = content.map { shown -> shown.copy(outcome = outcome) })
+
 /** The note of a call that the engine did not screen because no greeting was imported. */
 val NO_GREETING_NOTE: ScreeningNote = ScreeningNote(NoteDecision.NotScreened, "No greeting imported")
 

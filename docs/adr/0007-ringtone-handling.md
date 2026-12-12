@@ -41,3 +41,12 @@ The `InCallService` declares `android.telecom.IN_CALL_SERVICE_RINGING` (`Telecom
 ## Amendment (issue #50, cut-over)
 
 The old `:app` module is removed. Its `InCallService`, its ringer and the pure ring policy in `:core` (`ringDecision`, `ringOutput`) went with it. The application is now `:phone` (the Fossify Phone fork, ADR 0006). Its `CallService` hands each call to `ScreeningHost` first, and a call that the filter does not take is handled by the Fossify code. Read the text above as the record of the decision that the old app used.
+
+## Amendment (issue #66, pass-through)
+
+A call that passed the filter is active, so Telecom does not ring it. The app plays the ring for the owner itself
+(`Ringer` in `:screening`): the default ringtone with `USAGE_NOTIFICATION_RINGTONE`, and the vibration. The pure rule
+`ringOutput` in `:core` maps the ringer mode and Do Not Disturb to sound and vibration. The caller does not hear the
+ring: the uplink is muted with the Telecom mute, and the call stays ACTIVE. The call notification has a full-screen
+intent, Answer and Decline. Contact calls and calls that the filter does not answer still ring through the Fossify
+code. See `docs/screening-flow.md`, "Pass-through".

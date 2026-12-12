@@ -2,6 +2,7 @@ package io.github.tomiwu.callfilter.core
 
 import arrow.core.Either
 import arrow.core.None
+import arrow.core.Option
 import arrow.core.Some
 import arrow.core.left
 import arrow.core.right
@@ -17,6 +18,8 @@ class UnknownCallScreeningTest {
     private var liveChecks = Int.MAX_VALUE
     private var connected = true
     private var microphone: MicrophoneReadyPort = LoggingMicrophone(log)
+    private var passResult: Either<CallFilterError, Unit> = Unit.right()
+    private val passNotes = mutableListOf<Option<ScreeningNote>>()
     private var clock = ElapsedClockPort { 0L }
     private val timingLines = mutableListOf<String>()
     private val classifier = flowClassifier()
@@ -54,6 +57,7 @@ class UnknownCallScreeningTest {
                 classifier,
                 LoggingAskClip(log),
                 { line -> timingLines.add(line) },
+                LoggingPassThrough(log, passResult, passNotes),
             ),
         )
 
@@ -174,7 +178,7 @@ class UnknownCallScreeningTest {
                 "mute",
                 "route:greeting-end",
                 "stt-start",
-                "release",
+                "pass-begin",
                 "telegram",
                 "stt-stop",
             ),
@@ -446,9 +450,43 @@ class UnknownCallScreeningTest {
                 ?.getOrNull()
                 ?.let(::noteRow),
         )
-        assertEquals(true, log.entries.contains("release"))
+        assertEquals(true, log.entries.contains("pass-begin"))
         assertEquals(false, log.entries.contains("hangUp"))
         assertEquals(1, telegram.sent.size)
         assertEquals(listOf("decision_ms=0 early=false category=marketing p=0.40"), timingLines)
+    }
+
+    @Test
+    fun `a pass rings the owner and does not release the call at once`() {
+        screen(inventedUnknown, enoughSilence, listOf(heard("kurier z paczką")))
+
+        assertEquals(false, log.entries.contains("release"))
+        assertEquals(1, log.entries.count { it == "pass-begin" })
+    }
+
+    @Test
+    fun `the pass-through gets the note of the call`() {
+        screenResult(inventedUnknown, enoughSilence, listOf(heard("kurier z paczką")))
+
+        assertEquals(1, passNotes.size)
+        assertEquals(true, passNotes.single().isSome())
+    }
+
+    @Test
+    fun `a failed pass-through start is reported and sends no Telegram text`() {
+        val failure = CallFilterError.GreetingStartFailed("connecting clip")
+        passResult = failure.left()
+
+        val result = screen(inventedUnknown, enoughSilence, listOf(heard("kurier z paczką")))
+
+        assertEquals(failure.left(), result)
+        assertEquals(emptyList<String>(), telegram.sent)
+    }
+
+    @Test
+    fun `a drop never starts the pass-through`() {
+        screen(inventedUnknown, enoughSilence, listOf(heard("kredyt na dobrych warunkach")))
+
+        assertEquals(false, log.entries.contains("pass-begin"))
     }
 }

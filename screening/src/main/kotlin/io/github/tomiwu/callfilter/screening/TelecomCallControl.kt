@@ -212,6 +212,12 @@ internal class TelecomCallControl(
         logStep("uplink", "live for the ask clip")
     }
 
+    override fun routeToEarpiece() {
+        val confirmed = tryUntil(ROUTE_TRIES) { requestRoute(telecom, route, waiter, CallAudioState.ROUTE_EARPIECE) }
+        saved.restore()
+        logStep("uplink", "earpiece confirmed=$confirmed route=${audioRouteName(route.current())}")
+    }
+
     override fun releaseToOwner() {
         val target = savedRoute.target()
         val confirmed = tryUntil(ROUTE_TRIES) { requestRoute(telecom, route, waiter, target) }

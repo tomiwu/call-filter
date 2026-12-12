@@ -4,6 +4,12 @@
     <!-- The Telegram edge sends the message on a pass. The host app may not declare it. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- The call notification of a passed call has a full-screen intent. The default phone app holds it by default. -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+
+    <!-- The app plays the ring of a passed call itself, with the ringtone and the vibration. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
     <application>
         <!-- The first-run help screen. The host opens it once. See docs/SMOKE_TEST.md. -->
         <activity
@@ -18,6 +24,22 @@
             android:exported="false"
             android:label="@string/settings_row"
             android:theme="@android:style/Theme.DeviceDefault.DayNight" />
+
+        <!-- The ring screen of a passed call. The full-screen intent of the call notification opens it. -->
+        <activity
+            android:name="io.github.tomiwu.callfilter.screening.PassRingingActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:label="@string/ring_title"
+            android:theme="@android:style/Theme.DeviceDefault.DayNight" />
+
+        <!-- The Answer and Decline buttons of the call notification. -->
+        <receiver
+            android:name="io.github.tomiwu.callfilter.screening.PassActionReceiver"
+            android:exported="false" />
 
         <!--
             The class name stays io.github.tomiwu.callfilter.app.dialer.CallAudioAccessibilityService.

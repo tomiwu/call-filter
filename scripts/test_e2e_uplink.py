@@ -282,7 +282,7 @@ class VerdictTest(unittest.TestCase):
         self.assertTrue(verdict(GOOD_DROP, log, "greeting,listen,drop", heard=False).ok)
 
     def test_an_unknown_phase_fails(self) -> None:
-        self.assertIn("unknown phase", verdict(GOOD_PASS, PASS_LOG, "ringing").message)
+        self.assertIn("unknown phase", verdict(GOOD_PASS, PASS_LOG, "nothing").message)
 
 
 class LogcatStateTest(unittest.TestCase):
@@ -395,6 +395,81 @@ class ExpectTest(unittest.TestCase):
         self.assertEqual(list(uplink.parse_expect("# x\n\nlisten\ttrue\tany\tany\talways\n")), ["listen"])
 
 
+# Issue #66: after a pass the connecting clip plays (uplink live), then the phone rings for the owner (uplink muted).
+# Nobody answers: at 30 s the ring time ends, the cannot_talk clip plays (uplink live) and the call ends.
+RING_LOG = (
+    log_line(2.0, "greeting: playing 4000 ms of the imported greeting")
+    + log_line(6.0, "greeting: finished")
+    + log_line(6.01, "uplink: muted")
+    + log_line(9.0, "uplink: live for the ask clip")
+    + log_line(10.0, "uplink: muted")
+    + log_line(10.1, "pass: ringing")
+    + log_line(10.2, "screening: decision Pass")
+    + log_line(10.3, "stt: transcript: dzien dobry kurier")
+    + log_line(30.0, "pass: timeout")
+    + log_line(30.1, "uplink: live for the ask clip")
+    + log_line(32.0, "hang-up: uplink muted, disconnect requested")
+)
+GOOD_RING = raw_run(
+    (2.0, 6.0, "false", "SPEAKER", 2),
+    (6.0, 9.0, "true", "SPEAKER", 2),
+    (9.0, 10.0, "false", "SPEAKER", 2),
+    (10.0, 30.0, "true", "SPEAKER", 2),
+    (30.0, 32.0, "false", "SPEAKER", 2),
+    (32.0, 34.0, "true", "SPEAKER", 0),
+)
+
+
+class RingingTest(unittest.TestCase):
+    def test_the_ringing_window_runs_from_the_ring_to_the_end_of_the_ring(self) -> None:
+        windows = uplink.windows(RING_LOG, ["greeting", "listen", "ringing"], BASE + 34.0)
+        self.assertEqual([(w.phase, w.start, w.end) for w in windows if w.found], [
+            ("greeting", BASE + 2.0, BASE + 6.0),
+            ("listen", BASE + 6.0, BASE + 9.0),
+            ("ringing", BASE + 10.1, BASE + 30.0),
+        ])
+
+    def test_each_end_line_of_the_pass_through_ends_the_ring(self) -> None:
+        for word in ("answered", "declined", "timeout", "caller_left", "failed"):
+            log = log_line(10.1, "pass: ringing") + log_line(20.0, f"pass: {word}")
+            self.assertEqual(uplink.windows(log, ["ringing"], BASE + 34.0)[0].end, BASE + 20.0, word)
+
+    def test_a_ring_with_no_end_line_runs_to_the_last_sample(self) -> None:
+        log = log_line(10.1, "pass: ringing")
+        self.assertEqual(uplink.windows(log, ["ringing"], BASE + 34.0)[0].end, BASE + 34.0)
+
+    def test_a_muted_ring_that_times_out_passes_with_the_clip_after_the_ring(self) -> None:
+        result = verdict(GOOD_RING, RING_LOG, "greeting,listen,ringing", heard=True)
+        self.assertTrue(result.ok, result.message)
+
+    def test_an_open_uplink_during_the_ring_fails(self) -> None:
+        raw = raw_run(
+            (2.0, 6.0, "false", "SPEAKER", 2),
+            (6.0, 9.0, "true", "SPEAKER", 2),
+            (9.0, 10.0, "false", "SPEAKER", 2),
+            (10.0, 14.0, "true", "SPEAKER", 2),
+            (14.0, 16.0, "false", "SPEAKER", 2),
+            (16.0, 30.0, "true", "SPEAKER", 2),
+        )
+        result = verdict(raw, RING_LOG, "greeting,listen,ringing")
+        self.assertFalse(result.ok)
+        self.assertIn("phase ringing", result.message)
+        self.assertIn("muted=false", result.message)
+
+    def test_a_ring_that_never_started_fails_with_the_missing_line(self) -> None:
+        result = verdict(GOOD_RING, PASS_LOG, "ringing")
+        self.assertFalse(result.ok)
+        self.assertIn("pass: ringing", result.message)
+
+    def test_the_live_uplink_of_a_clip_is_read_from_the_log(self) -> None:
+        self.assertEqual(uplink.app_event("uplink: live for the ask clip"), ("false", None))
+        self.assertEqual(uplink.app_event("uplink: muted"), ("true", None))
+
+    def test_the_table_has_the_ringing_phase(self) -> None:
+        row = uplink.parse_expect(EXPECT)["ringing"]
+        self.assertEqual((row.muted, row.route, row.call, row.check), ("true", "any", "active", "always"))
+
+
 class CommandLineTest(unittest.TestCase):
     def run_cli(self, raw: str, log: str, phases: str, heard: str = "") -> tuple[subprocess.CompletedProcess, str]:
         with tempfile.TemporaryDirectory() as tmp:
@@ -428,10 +503,10 @@ class CommandLineTest(unittest.TestCase):
         self.assertEqual(
             rows,
             {
-                "courier": "greeting,listen,pass",
+                "courier": "greeting,listen,ringing",
                 "sales_finance": "greeting,listen,drop",
-                "silent_caller": "greeting,listen,pass",
-                "new_number": "greeting,listen,pass",
+                "silent_caller": "greeting,listen,ringing",
+                "new_number": "greeting,listen,ringing",
             },
         )
 

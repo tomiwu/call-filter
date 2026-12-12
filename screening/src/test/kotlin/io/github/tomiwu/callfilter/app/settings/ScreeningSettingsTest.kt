@@ -72,4 +72,25 @@ class ScreeningSettingsTest {
         settings.setAnswerDelaySeconds(-3)
         assertEquals(0, settings.answerDelaySeconds())
     }
+
+    @Test
+    fun `the ring time is 20 seconds by default`() {
+        assertEquals(20, settings.ringTimeSeconds())
+    }
+
+    @Test
+    fun `the ring time is kept`() {
+        settings.setRingTimeSeconds(33)
+
+        assertEquals(33, settings.ringTimeSeconds())
+    }
+
+    @Test
+    fun `a ring time outside 10 to 40 is kept inside the range`() {
+        settings.setRingTimeSeconds(90)
+        assertEquals(40, settings.ringTimeSeconds())
+
+        settings.setRingTimeSeconds(2)
+        assertEquals(10, settings.ringTimeSeconds())
+    }
 }

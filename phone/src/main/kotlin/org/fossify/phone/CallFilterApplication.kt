@@ -7,6 +7,7 @@ import io.github.tomiwu.callfilter.screening.ScreeningHost
 import io.github.tomiwu.callfilter.screening.TelecomActions
 import org.fossify.commons.FossifyApp
 import org.fossify.phone.activities.CallActivity
+import org.fossify.phone.helpers.AudioEndpoints
 import org.fossify.phone.helpers.CallManager
 import org.fossify.phone.helpers.CallNotificationManager
 import org.fossify.phone.helpers.silenceCommonsAppChecks
@@ -27,7 +28,7 @@ class CallFilterApplication : FossifyApp(), TelecomActions {
 
     override fun setMuted(muted: Boolean) { CallManager.inCallService?.setMuted(muted) }
 
-    override fun setAudioRoute(route: Int) = CallManager.setAudioRoute(route)
+    override fun setAudioRoute(route: Int) = AudioEndpoints.route(CallManager.inCallService, route)
 
     /** A call that passed stays up: show the notification and the normal in-call screen. */
     private fun openCall() = CallManager.inCallService?.let { service ->

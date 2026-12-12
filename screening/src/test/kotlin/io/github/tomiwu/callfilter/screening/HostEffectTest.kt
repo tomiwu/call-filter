@@ -21,6 +21,14 @@ private class RecordingNotices : CallNotices {
     override fun openCall() {
         steps.add("open-call")
     }
+
+    override fun showRinging(note: String) {
+        steps.add("show-ringing:$note")
+    }
+
+    override fun clearRinging() {
+        steps.add("clear-ringing")
+    }
 }
 
 class HostEffectTest {
@@ -35,8 +43,26 @@ class HostEffectTest {
     }
 
     @Test
-    fun `Passed removes the notice and opens the call`() {
-        assertEquals(listOf("clear-screening", "open-call"), stepsOf(ScreeningState.Passed, "courier"))
+    fun `Passed only removes the notice, the call screen waits for the answer of the owner`() {
+        assertEquals(listOf("clear-screening"), stepsOf(ScreeningState.Passed, "courier"))
+    }
+
+    @Test
+    fun `RingingForOwner removes the screening notice and shows the ring with the note`() {
+        assertEquals(
+            listOf("clear-screening", "show-ringing:Passed · Courier"),
+            stepsOf(ScreeningState.RingingForOwner, "Passed · Courier"),
+        )
+    }
+
+    @Test
+    fun `RingEnded stops the ring and nothing else`() {
+        assertEquals(listOf("clear-ringing"), stepsOf(ScreeningState.RingEnded))
+    }
+
+    @Test
+    fun `Answered opens the call screen of the host`() {
+        assertEquals(listOf("open-call"), stepsOf(ScreeningState.Answered))
     }
 
     @Test

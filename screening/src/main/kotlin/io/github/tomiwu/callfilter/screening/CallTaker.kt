@@ -2,6 +2,7 @@ package io.github.tomiwu.callfilter.screening
 
 import io.github.tomiwu.callfilter.app.ifPresent
 import io.github.tomiwu.callfilter.app.logStep
+import io.github.tomiwu.callfilter.core.PassState
 import io.github.tomiwu.callfilter.core.PhoneNumber
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ExecutorService
@@ -68,18 +69,34 @@ internal class CallTaker(
         entry: TakenCall,
     ) {
         if (taken[call.key] === entry) {
-            runScreening(deps, call, number, entry).onSome { note -> notes.keep(call, number, note) }
+            val pass = deps.newPassThrough(call, entry.control) { state -> passEnded(call, state) }
+            runScreening(deps, call, number, entry, pass).onSome { note -> notes.keep(call, number, note) }
             pending.remove(call.key)
-            silent.remove(call.key)
+            clearSilentUnlessRinging(call.key)
             if (taken[call.key] !== entry) notes.save(call.key)
         } else {
             logStep("screening", "skipped: the call left before its turn")
         }
     }
 
+    /** A call that rings for the owner stays silent for the host until the ring ends. */
+    private fun clearSilentUnlessRinging(key: Any) {
+        if (!PassRegistry.rings(key)) silent.remove(key)
+    }
+
+    /** The pass-through of [call] ended: the note gets its outcome, and the host may show the call as normal. */
+    private fun passEnded(
+        call: ScreenedCall,
+        state: PassState,
+    ) {
+        notes.passEnded(call.key, state)
+        silent.remove(call.key)
+    }
+
     /** The call left: stop the reads and put the call audio back. A call that was not taken has no effect. */
     fun leave(key: Any) {
         silent.remove(key)
+        PassRegistry.callGone(key)
         ringDelay.forget(key)
         taken.remove(key).ifPresent { entry ->
             entry.session.stopReads()

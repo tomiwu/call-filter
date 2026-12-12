@@ -32,7 +32,9 @@ MUTED = re.compile(r"isMuted:\s*(true|false)")
 ROUTE = re.compile(r"\broute:\s*([A-Z_]+)")
 CALL = re.compile(r"mCallState=(\d)")
 CALL_NAMES = {"0": "ended", "1": "ringing", "2": "active"}
-LISTEN_ENDS = ("uplink: live for the ask clip", "uplink: released", "uplink: release blocked", "hang-up:", "abort:", "hand-over:", "screening: decision", "screening: stopped")
+LISTEN_ENDS = ("uplink: live for the ask clip", "uplink: released", "uplink: release blocked", "pass: ringing", "hang-up:", "abort:", "hand-over:", "screening: decision", "screening: stopped")
+# The ring for the owner (issue #66) ends with one of these lines of the pass-through.
+RING_ENDS = ("pass: answered", "pass: declined", "pass: timeout", "pass: caller_left", "pass: failed")
 TRANSCRIPT = "stt: transcript:"
 UNKNOWN = "?"
 
@@ -138,7 +140,7 @@ def app_event(text: str) -> tuple[str | None, str | None] | None:
         return audio["muted"], audio["route"]
     if text.startswith(("uplink: muted", "hang-up:")):
         return "true", None
-    return ("false", None) if text.startswith("uplink: released") else None
+    return ("false", None) if text.startswith(("uplink: released", "uplink: live")) else None
 
 
 def event_of(line: str) -> Event | None:
@@ -194,6 +196,7 @@ def window_of(log: str, phase: str, last: float) -> Window:
         "greeting": ("greeting: playing",),
         "listen": ("greeting: finished",),
         "pass": ("uplink: released",),
+        "ringing": ("pass: ringing",),
         "drop": ("hang-up:",),
     }
     if phase not in starts:
@@ -204,7 +207,7 @@ def window_of(log: str, phase: str, last: float) -> Window:
         start = None if decision is None else decision + PASS_FALLBACK_S
     if start is None:
         return Window(phase, False, missing=f"log line '{starts[phase][0]}' not found")
-    ends = {"greeting": ("greeting: finished",), "listen": LISTEN_ENDS}
+    ends = {"greeting": ("greeting: finished",), "listen": LISTEN_ENDS, "ringing": RING_ENDS}
     end = first_line_time(log, ends[phase]) if phase in ends else None
     return Window(phase, True, start, last if end is None else end, ends_with_change=end is not None)
 

@@ -14,6 +14,12 @@ internal interface CallNotices {
 
     /** Opens the in-call screen of the host for a call that stays up. */
     fun openCall()
+
+    /** The call notification (full-screen intent, Answer, Decline) and the ringtone. [note] is the note text. */
+    fun showRinging(note: String)
+
+    /** Removes the call notification and stops the ringtone and the vibration. */
+    fun clearRinging()
 }
 
 /** One step of the host for a [ScreeningState]. A state holds a list of them, so no `when` is needed. */
@@ -24,6 +30,8 @@ enum class HostEffect(
     CLEAR_SCREENING({ notices, _ -> notices.clearScreening() }),
     SHOW_DROPPED({ notices, reason -> notices.showDropped(reason) }),
     OPEN_CALL({ notices, _ -> notices.openCall() }),
+    SHOW_RINGING({ notices, note -> notices.showRinging(note) }),
+    CLEAR_RINGING({ notices, _ -> notices.clearRinging() }),
     ;
 
     internal fun applyTo(

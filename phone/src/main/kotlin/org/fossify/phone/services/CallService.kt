@@ -2,6 +2,7 @@ package org.fossify.phone.services
 
 import android.telecom.Call
 import android.telecom.CallAudioState
+import android.telecom.CallEndpoint
 import android.telecom.InCallService
 import org.fossify.commons.extensions.canUseFullScreenIntent
 import org.fossify.commons.extensions.hasPermission
@@ -11,6 +12,7 @@ import org.fossify.phone.extensions.config
 import org.fossify.phone.extensions.isOutgoing
 import org.fossify.phone.extensions.keyguardManager
 import org.fossify.phone.extensions.powerManager
+import org.fossify.phone.helpers.AudioEndpoints
 import org.fossify.phone.helpers.CallManager
 import org.fossify.phone.helpers.CallNotificationManager
 import org.fossify.phone.helpers.NoCall
@@ -87,6 +89,12 @@ class CallService : InCallService() {
         }
 
         EventBus.getDefault().post(Events.RefreshCallLog)
+    }
+
+    // Android 14 and later: the endpoints that Telecom offers. The earpiece request of a passed call needs them.
+    override fun onAvailableCallEndpointsChanged(availableEndpoints: MutableList<CallEndpoint>) {
+        super.onAvailableCallEndpointsChanged(availableEndpoints)
+        AudioEndpoints.available = availableEndpoints.toList()
     }
 
     override fun onCallAudioStateChanged(audioState: CallAudioState?) {

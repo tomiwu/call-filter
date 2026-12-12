@@ -13,7 +13,6 @@
 """
 from __future__ import annotations
 
-import os
 import sys
 
 RESULT_COLUMNS = ["scenario", "kind", "expect", "got", "result", "uplink", "seconds", "peak", "zeroReads", "transcript"]
@@ -53,7 +52,7 @@ def row(phase: str, scenario: str, kind: str, expect: str, got: str, elapsed: st
 def phase_rows(phase: str, path: str, code: int) -> list[list[str]]:
     """The rows of one phase. A phase that did not run, or ended with a setup error, has one FAIL row."""
     body = read_rows(path)[1:]  # the first line is the header of run.sh
-    if code not in (0, 1) or (not body and code != 0) or (not body and not os.path.exists(path)):
+    if code not in (0, 1) or not body:
         return [row(phase, "run", "run", "rows-ran", f"exit-{code}" if code not in (0, 1) else "no-results")]
     return [[phase, *pad(fields)] for fields in body]
 

@@ -122,6 +122,12 @@ class MergeTest(unittest.TestCase):
         rows = [l.split("\t") for l in mac.merge(phases, set(), [], 1, 720).splitlines()]
         self.assertEqual((rows[1][4], rows[1][5]), ("no-results", "FAIL"))
 
+    def test_a_phase_with_exit_0_and_an_empty_table_has_a_fail_row(self) -> None:
+        path = self.dir / "empty.tsv"
+        path.write_text(table(), encoding="utf-8")
+        rows = [l.split("\t") for l in mac.merge([("seam", str(path), 0)], set(), [], 1, 720).splitlines()]
+        self.assertEqual((rows[1][4], rows[1][5]), ("no-results", "FAIL"))
+
     def test_the_time_budget_row_fails_over_the_limit(self) -> None:
         rows = self.merged(table(), self.good_mic(), elapsed=721)
         budget = self.by_name(rows, "time_budget")

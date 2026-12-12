@@ -93,13 +93,12 @@ fun endFailedScreening(
 /**
  * Runs the edge action of a decision. A drop ends the call only when the call is connected.
  * A call that never connected (Telecom ANSWERED, never ACTIVE) is left for the owner instead of dropped.
- * A pass releases the call to the owner: unmuted, with the route from before the screening.
+ * A pass does nothing here: the pass-through of [PassThroughPort] rings the owner (issue #66).
  */
 fun performScreeningAction(
     action: CallAction,
     control: CallControlPort,
 ) = when (action) {
-    is CallAction.Pass -> control.releaseToOwner()
     is CallAction.Drop -> dropCall(control)
     else -> performCallAction(action, control)
 }

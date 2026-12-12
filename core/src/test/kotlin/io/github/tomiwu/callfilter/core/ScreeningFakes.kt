@@ -224,3 +224,16 @@ fun flowClassifier(): KeywordClassifier =
             "kurier" to assessmentOf(CallerCategory.Courier, 0.90, 0.70, NoteSlots.EMPTY.copy(company = Some("DPD"))),
         ),
     )
+
+/** The pass-through. It logs the start and keeps the note that the flow gave. */
+class LoggingPassThrough(
+    private val log: CallLog,
+    private val result: Either<CallFilterError, Unit> = Unit.right(),
+    private val notes: MutableList<arrow.core.Option<ScreeningNote>> = mutableListOf(),
+) : PassThroughPort {
+    override fun begin(note: arrow.core.Option<ScreeningNote>): Either<CallFilterError, Unit> {
+        notes.add(note)
+        log.add("pass-begin")
+        return result
+    }
+}

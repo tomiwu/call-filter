@@ -4,6 +4,12 @@
     <string name="notice_channel">Call screening</string>
     <string name="notice_title">Call Filter</string>
     <string name="notice_screening">Screening a call</string>
+    <string name="ring_channel">Passed calls</string>
+    <string name="ring_title">Call for you</string>
+    <string name="ring_text">A caller passed the filter.</string>
+    <string name="ring_hint">Full-screen alerts are off. Tap here to turn them on.</string>
+    <string name="ring_answer">Answer</string>
+    <string name="ring_decline">Decline</string>
     <string name="notice_dropped">Dropped a call from %1$s (%2$s)</string>
     <string name="notice_unknown_caller">an unknown number</string>
     <string name="setup_title">Set up Call Filter</string>
@@ -24,6 +30,8 @@
     <string name="settings_filter_switch">Call filter on</string>
     <string name="settings_answer_delay_label">Answer after: %1$d s</string>
     <string name="settings_answer_delay_help">An unknown call rings for this time. Then the filter answers it. You can answer or reject the call before. Then the filter does not screen it. 0 means no ring.</string>
+    <string name="settings_ring_time_label">Ring for you: %1$d s</string>
+    <string name="settings_ring_time_help">A caller that passes hears your connecting clip. Then your phone rings for this time. If you do not answer, the caller hears your cannot talk clip and the call ends. The caller does not hear the ring.</string>
     <string name="settings_greeting_title">Greeting</string>
     <string name="settings_greeting_none">No greeting imported. Without a greeting, the filter does not answer a call.</string>
     <string name="settings_greeting_import">Import</string>

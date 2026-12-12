@@ -10,6 +10,8 @@ import io.github.tomiwu.callfilter.app.foldNullable
 /**
  * Edge: the notices of one screened call, in a quiet channel (no sound, no heads-up).
  * "Screening a call" is ongoing and has no buttons. "Dropped a call" names the caller and a category label.
+ * "Call for you" (a passed call that rings for the owner) is a call notification in a loud channel with the note,
+ * a full-screen intent, Answer and Decline. The app plays its ringtone itself ([Ringer]).
  * The text holds no recognised words (ADR 0003). The number shows only in the notice, never in a log.
  */
 internal class DeviceCallNotices(
@@ -27,6 +29,16 @@ internal class DeviceCallNotices(
         post(DROPPED_TAG, context.getString(R.string.notice_dropped, callerLabel(), reason), ongoing = false)
 
     override fun openCall() = open(call)
+
+    override fun showRinging(note: String) {
+        ActiveRinger.start(Ringer(AndroidRingDevice(context)))
+        RingNotification(context, manager, callerLabel()).show(call.hashCode(), note)
+    }
+
+    override fun clearRinging() {
+        ActiveRinger.stop()
+        RingNotification(context, manager, callerLabel()).clear(call.hashCode())
+    }
 
     private fun callerLabel(): String =
         call.details.foldNullable({ unknownCaller() }) { details ->

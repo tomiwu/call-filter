@@ -36,15 +36,13 @@ class ModelLoadDuringGreetingTest {
                     flowClassifier(),
                     LoggingAskClip(log),
                     { },
+                    LoggingPassThrough(log),
                 ),
             ).map { it.decision }
 
         assertEquals(CallDecision.Pass(PassReason.Courier).right(), result)
         assertEquals(1, stt.preloadCalls)
-        assertEquals(
-            log.entries.indexOf("stt-preload"),
-            log.entries.indexOf("answer") + 1,
-        )
+        assertEquals(log.entries.indexOf("stt-preload"), log.entries.indexOf("answer") + 1)
         assertTrue(log.entries.indexOf("stt-preload") < log.entries.indexOf("greeting-start"))
         assertTrue(log.entries.indexOf("greeting-done") < log.entries.indexOf("stt-start"))
     }
@@ -72,6 +70,7 @@ class ModelLoadDuringGreetingTest {
                     flowClassifier(),
                     LoggingAskClip(log),
                     { },
+                    LoggingPassThrough(log),
                 ),
             ).map { it.decision }
 

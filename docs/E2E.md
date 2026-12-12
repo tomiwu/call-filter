@@ -11,10 +11,10 @@ The harness simulates calls on an Android emulator and checks what the `:phone` 
 - Greeting: no greeting → the call is not answered. With a greeting → the app answers, routes to the speaker, plays it.
 - Speech: the offline Vosk model hears invented Polish caller lines and the classifier drops or passes the call.
 - Ringtone: scenario `screened_silent` checks that a screened call has no active ringtone player after the filter answers (`dumpsys audio`). That is the harness substitute for gRPC output capture, which this host cannot use (see below). The harness does not prove that a contact call makes a sound: the ring of a contact call is the Fossify notification, and the emulator has no audio output here.
-- Telecom actions: hang-up for a drop, the call stays up for a pass.
+- Telecom actions: hang-up for a drop. After a pass the call stays up and rings for the owner (state `RingingForUser`, uplink muted); nobody answers, so the ring time ends and the call is hung up (scenario `ring_timeout`).
 - Uplink: the mute flag and the audio route of Telecom are right in each phase of a screened call (see "Uplink check").
 - Dial pad: the `DIAL` intent opens the dial pad with the number, the call button places a call, and the in-call screen ends it. An outgoing call is never screened.
-- In-call screen: after a pass, the screen shows the number and a hang-up button.
+- Ring for the owner: after a pass the log has `pass: ringing`. The answer, the decline and the real audio route need a person: they stay on the S9 check (#15).
 - Ring delay: an unknown caller rings first. The filter answers after the "Answer after" delay (scenario `answer_delay`). A caller that hangs up during the delay gives a missed call with no answer and no note (scenario `hangup_during_delay`).
 - Call list: the call list has the screening note of a dropped call, and the debug provider has the same row. A missed contact call has no note.
 
@@ -163,6 +163,7 @@ The helper `scripts/e2e/ui.py` finds a view by the end of its resource id (`:id/
 | --- | --- | --- | --- |
 | `dial_out` | `dial_out` | The harness clears the call log. `am start -a android.intent.action.DIAL -d tel:+48111000009`: the dial pad shows the number. Tap `dialpad_call_button`. `adb emu gsm list` shows an outbound call. Tap `call_end` on the in-call screen: the call is gone. The log has no `screening: started`, no `answer:` and no greeting. The provider row is `outgoing` with no note. | `outgoing-unscreened` |
 | `incall_pass` | `incall_pass` | Base `courier` (pass). The harness waits until `CallActivity` is on top (`dumpsys activity top`), or opens it with `am start -n`. The in-call screen shows the number. Tap `call_end`: the call ends. | `call-ended` |
+| `ring_timeout` | `ring_timeout` | Sets the ring time to 10 s (debug provider, method `ring_time`). Base `courier` (pass). The log has `pass: ringing`, then `pass: timeout` within 25 s, and the emulator call ends. Nobody answers: the caller hears the `cannot_talk` clip, then the hang-up. The answer and the decline need a person and the real audio route: they stay on the S9 check (#15). | `ring-timeout-hangup` |
 | `calllog_note` | `calllog_note` | The harness clears the call log. Base `sales_finance` (drop). The provider has exactly one row for the number: direction `dropped_by_filter`, a note that starts with `Dropped · Finance offer` (the outcome and the category of the classifier, then the slot values that Vosk gave). The call list screen (`VIEW` of `vnd.android.cursor.dir/calls`) shows that start. | `note-listed` |
 | `answer_delay` | `answer_delay` | Sets the ring delay to 5 s. An unknown caller (`+48111000011`, with a greeting) calls. The log (`logcat -v epoch`, tag `CallFilter`) has the line `ring: decision Ring, answer after 5000 ms` and then `answer: requested`. The time between the two lines must be at least 4.8 s and at most 8 s: the filter does not answer before the delay. | `answered-after-delay` |
 | `hangup_during_delay` | `hangup_during_delay` | Sets the ring delay to 5 s. An unknown caller (`+48111000012`) calls and hangs up after 2 s. The harness waits 5 s more. The log has no `answer:`, no `screening: started` and no greeting. The provider has one row: direction `missed`, empty note. | `no-answer-no-note` |
@@ -196,7 +197,7 @@ The Android 16 emulator image has no `isMuted:` line in `dumpsys telecom` (issue
 
 - the Telecom line `updateCallAudioState ... AudioState isMuted: ..., route: ...` (mute and route);
 - the app line `audio: muted=... route=...` (mute and route);
-- the app lines `uplink: muted` and `hang-up:` (muted) and `uplink: released` (unmuted).
+- the app lines `uplink: muted` and `hang-up:` (muted), and `uplink: released` and `uplink: live` (unmuted).
 
 A value of `dumpsys telecom` always wins over the log. A sample with no value in the dump and no event in the log still fails with `muted=?`.
 
@@ -204,7 +205,8 @@ A value of `dumpsys telecom` always wins over the log. A sample with no value in
 | --- | --- | --- | --- |
 | `greeting` | `greeting: playing` | `greeting: finished` | unmuted, route speaker, call active |
 | `listen` | `greeting: finished` | `uplink: released`, `hang-up:`, `abort:`, `hand-over:` or `screening: decision` | muted, call active (the route is recorded, not checked) |
-| `pass` | `uplink: released` (or the decision `Pass` plus 1.5 s when the build has no such line) | the last sample | unmuted on a route that is not the speaker, or muted after `uplink: release blocked route=SPEAKER`; call active |
+| `ringing` | `pass: ringing` | the first of `pass: answered`, `pass: declined`, `pass: timeout`, `pass: caller_left`, `pass: failed` (or the last sample) | muted, call active (the route is recorded, not checked) |
+| `pass` | `uplink: released` (or the decision `Pass` plus 1.5 s when the build has no such line) | the last sample | unmuted on a route that is not the speaker, or muted after `uplink: release blocked route=SPEAKER`; call active. Builds before issue #66 only: the phase `pass` is not used by any row now |
 | `drop` | `hang-up:` | the last sample | call ended (the last sample of the phase is checked) |
 
 A row with the phase `pass` has one more rule (issue #113): from the first of `uplink: release` and `screening: decision`, no sample with an active call may show unmuted plus route speaker. This rule has no grace time. A release that the app blocks (`uplink: release blocked route=SPEAKER`, issue #115) keeps the uplink muted. This is right when the route cannot leave the speaker, as on the emulator, which supports the speaker only. So the phase `pass` accepts a muted sample after that log line. A muted sample with no such line, and an unmuted sample on the speaker, still fail.
@@ -215,10 +217,10 @@ The rows that have the check are in `uplink.tsv` (scenario name, then its phases
 
 | Row | Phases |
 | --- | --- |
-| `courier` | `greeting`, `listen`, `pass` |
+| `courier` | `greeting`, `listen`, `ringing` |
 | `sales_finance` | `greeting`, `listen`, `drop` |
-| `silent_caller` | `greeting`, `listen`, `drop` |
-| `new_number` | `greeting`, `listen`, `pass` |
+| `silent_caller` | `greeting`, `listen`, `ringing` |
+| `new_number` | `greeting`, `listen`, `ringing` |
 
 The other rows of `scenarios.tsv` and all rows of `scenarios-ui.tsv` have `-` in the column `uplink`.
 
@@ -250,7 +252,7 @@ Negative test for #115: install the build c944fd1 (before #115) and run `courier
 It proves:
 
 - The app asks Telecom to mute the uplink when the greeting ends and keeps it muted while it listens (`isMuted: true`).
-- The route is the speaker for the greeting, and after a pass it is not the speaker. The mute is off after a pass.
+- The route is the speaker for the greeting. After a pass the uplink stays muted for the whole ring (phase `ringing`). The earpiece route and the unmute after the owner answers need the S9 (#15).
 - A drop ends the call.
 - The app still gets the caller phrase while the uplink is muted (see above).
 

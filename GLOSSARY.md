@@ -16,7 +16,8 @@
 | Robocall | An obvious auto-dialer that speaks before or over the greeting. The filter hangs up at once. |
 | Classifier | Offline Vosk Polish STT plus a scripted state machine. No live LLM. |
 | Drop | Silent hang up. The filter says nothing more to the caller. |
-| Pass | Keep the call and send Tomasz a short Telegram message. |
+| Pass | Keep the call and send Tomasz a short Telegram message. The phone then rings for Tomasz (the pass-through). |
+| Pass-through | What happens after a pass: the `connecting` clip, the Telecom mute of the uplink, a ring for Tomasz (state `RingingForUser`), then answer, decline, no answer or caller left. The call stays ACTIVE. `Call.hold()` is not used. |
 | Vosk | Offline speech-to-text engine. Model: `vosk-model-small-pl-0.22`. |
 | CRAP | Change Risk Anti-Patterns score. Formula: `cc² × (1 − cov)³ + cc`. Gate: every unit below 4. |
 | Sandcastle | The agent loop that implements GitHub issues. Code issues carry the `Sandcastle` label. |

@@ -3,8 +3,10 @@
 # call: active|ended|any. check: always (every sample of the phase) or last (the last sample of the phase).
 # muted released (pass): unmuted on a route that is not the speaker, or muted after the log line 'uplink: release blocked'
 # (the emulator can only use the speaker, so the app keeps the uplink muted: issue #116).
+# ringing (issue #66): the phone rings for the owner. The uplink stays muted; the route is recorded, not checked.
 # listen: the route is not asserted. The doc says the speaker, but the issue asks for the mute only.
 greeting	false	speaker	active	always
 listen	true	any	active	always
+ringing	true	any	active	always
 pass	released	not-speaker	active	always
 drop	any	any	ended	last

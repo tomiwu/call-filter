@@ -70,8 +70,9 @@ On a phone, follow [docs/SMOKE_TEST.md](docs/SMOKE_TEST.md). The emulator tests 
 ## Dial pad, in-call screen and call list
 
 These are the Fossify Phone screens. The launcher entry **Call Filter** opens the app. Outgoing calls are never
-screened. A contact call rings as normal. An unknown caller is screened first, and a passed call opens the
-normal in-call screen. The **Recents** tab shows a note line for each screened call
+screened. A contact call rings as normal. An unknown caller is screened first. A passed call stays up and the phone
+rings for you (the caller hears the `connecting` clip, then nothing). When you answer, the normal in-call screen
+opens. See [docs/screening-flow.md](docs/screening-flow.md). The **Recents** tab shows a note line for each screened call
 (for example `Unknown caller: courier (pass)`). The notes stay on the phone.
 `adb shell am start -a android.intent.action.DIAL -d tel:+48111000009` opens the dial pad with that (invented) number.
 

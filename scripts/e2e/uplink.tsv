@@ -1,6 +1,6 @@
 # scenario	phases (in order)
 # Rows of scenarios.tsv that run with the uplink check. A name that is not here has no uplink check.
-courier	greeting,listen,pass
+courier	greeting,listen,ringing
 sales_finance	greeting,listen,drop
-silent_caller	greeting,listen,pass
-new_number	greeting,listen,pass
+silent_caller	greeting,listen,ringing
+new_number	greeting,listen,ringing

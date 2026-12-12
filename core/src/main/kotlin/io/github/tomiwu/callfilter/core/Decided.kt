@@ -21,7 +21,7 @@ internal fun actOnDecision(
         performScreeningAction(decision.action, ports.control)
         ScreeningResult(decision, screeningNoteOf(decision, decided.heard.map { it.assessment })).let { result ->
             when (val action = decision.action) {
-                is CallAction.Pass -> notifyPass(number, action.reason, ports.notifier).map { result }
+                is CallAction.Pass -> passThrough(number, action, result, ports)
                 else -> result.right()
             }
         }
@@ -34,3 +34,19 @@ private fun logTiming(
 ) = decided.heard.onSome { heard ->
     ports.timingLog.line(decisionTimingLine(ports.clock.nowMs() - heard.atMs, heard.early, heard.assessment))
 }
+
+/**
+ * A pass: the call stays up and rings for the owner ([PassThroughPort.begin] returns when the ring has started).
+ * The Telegram text goes after that, so a slow network cannot delay the ring. A failed start ends the call
+ * (the edge has muted it), so no text goes out.
+ */
+private fun passThrough(
+    number: PhoneNumber,
+    action: CallAction.Pass,
+    result: ScreeningResult,
+    ports: ScreeningPorts,
+): Either<CallFilterError, ScreeningResult> =
+    ports.passThrough
+        .begin(result.note)
+        .flatMap { notifyPass(number, action.reason, ports.notifier) }
+        .map { result }

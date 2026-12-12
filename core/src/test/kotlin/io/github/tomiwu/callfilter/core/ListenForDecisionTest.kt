@@ -39,6 +39,7 @@ class ListenForDecisionTest {
         clf,
         ask,
         { line -> lines.add(line) },
+        LoggingPassThrough(log),
     )
 
     private fun scripted(

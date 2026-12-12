@@ -165,6 +165,13 @@ set_delay() { # seconds
   log "ring delay not set to $1: $reply"; return 1
 }
 
+set_ring_time() { # seconds: how long the phone rings for the owner after a pass (debug provider)
+  local reply
+  reply="$("$ADB" shell content call --uri "$PROVIDER" --method ring_time --arg "$1" </dev/null 2>&1 | tr -d '\r')"
+  case "$reply" in *"ring_time_s=$1"*) return 0 ;; esac
+  log "ring time not set to $1: $reply"; return 1
+}
+
 # --- Real microphone path (E2E_MIC=blackhole): play the caller WAV into BlackHole while the app listens. ---
 FEEDERS=""
 play_wav() { # file: the helper plays to the BlackHole output only and refuses any other device
@@ -392,6 +399,18 @@ kind_incall_pass() { # base
   GOT="call-ended"
 }
 
+# After a pass the phone rings for the owner (the caller hears nothing). Nobody answers: the ring time ends, the
+# log has "pass: timeout" and the call ends. The answer and the decline need a person: see the S9 check (#15).
+kind_ring_timeout() { # base ring_seconds
+  set_ring_time "$2" || { GOT="no-ring-time"; return; }
+  base_call "$1" || return
+  wait_log "pass: ringing" 20 || { GOT="no-ring"; return; }
+  wait_log "pass: timeout" $(($2 + 15)) || { GOT="no-timeout"; return; }
+  gsm_wait gone inbound 15 || { GOT="call-not-ended"; return; }
+  set_ring_time 20 >/dev/null 2>&1 || true
+  GOT="ring-timeout-hangup"
+}
+
 # After a drop: one provider row with the note, and the call list shows the note.
 kind_calllog_note() { # base note
   clear_call_log
@@ -501,6 +520,7 @@ while IFS=$'\t' read -r -u 3 name kind number base expect arg; do
   case "$kind" in
     dial_out) kind_dial_out "$number" ;;
     incall_pass) kind_incall_pass "$base" ;;
+    ring_timeout) kind_ring_timeout "$base" "$arg" ;;
     calllog_note) kind_calllog_note "$base" "$arg" ;;
     missed_contact) kind_missed_contact "$base" ;;
     answer_delay) kind_answer_delay "$number" "$arg" ;;

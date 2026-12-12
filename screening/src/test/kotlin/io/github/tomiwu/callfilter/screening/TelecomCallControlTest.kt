@@ -400,4 +400,27 @@ class TelecomCallControlTest {
         assertEquals(2, tries)
         assertFalse(tryUntil(0) { true })
     }
+
+    @Test
+    fun `routeToEarpiece asks for the earpiece, puts the call volume back and leaves the mute alone`() {
+        val control = controlOnSpeaker(before = CallAudioState.ROUTE_EARPIECE)
+        volume.level = 10
+
+        control.routeToEarpiece()
+
+        assertEquals(listOf("route=${CallAudioState.ROUTE_EARPIECE}"), telecom.events)
+        assertEquals(CallAudioState.ROUTE_EARPIECE, route.current())
+        assertEquals(3, volume.level)
+    }
+
+    @Test
+    fun `routeToEarpiece asks a second time when the first request is not confirmed`() {
+        val control = controlOnSpeaker()
+        telecom.refuse = 1
+
+        control.routeToEarpiece()
+
+        assertEquals(List(2) { "route=${CallAudioState.ROUTE_EARPIECE}" }, telecom.events)
+        assertEquals(CallAudioState.ROUTE_EARPIECE, route.current())
+    }
 }

@@ -9,8 +9,12 @@ import io.github.tomiwu.callfilter.app.audio.CancellableGreeting
 import io.github.tomiwu.callfilter.core.CallControlPort
 import io.github.tomiwu.callfilter.core.CallDecision
 import io.github.tomiwu.callfilter.core.CallFilterError
+import io.github.tomiwu.callfilter.core.CallLogKey
 import io.github.tomiwu.callfilter.core.ContactsPort
 import io.github.tomiwu.callfilter.core.ElapsedClockPort
+import io.github.tomiwu.callfilter.core.PassReason
+import io.github.tomiwu.callfilter.core.PassState
+import io.github.tomiwu.callfilter.core.PassThroughPort
 import io.github.tomiwu.callfilter.core.PhoneNumber
 import io.github.tomiwu.callfilter.core.ScreeningNote
 import io.github.tomiwu.callfilter.core.ScreeningResult
@@ -42,13 +46,16 @@ internal class DirectExecutor : AbstractExecutorService() {
 
 internal class FakeRegistrar : CallCallbackRegistrar {
     val events = mutableListOf<String>()
+    val callbacks = mutableListOf<Call.Callback>()
 
     override fun register(callback: Call.Callback) {
         events.add("register")
+        callbacks.add(callback)
     }
 
     override fun unregister(callback: Call.Callback) {
         events.add("unregister")
+        callbacks.remove(callback)
     }
 }
 
@@ -139,6 +146,12 @@ internal class FakeControl : ScreenControl {
         handedOver = true
     }
 
+    var earpieceCalls = 0
+
+    override fun routeToEarpiece() {
+        earpieceCalls++
+    }
+
     override fun restore() {
         restored++
     }
@@ -147,6 +160,8 @@ internal class FakeControl : ScreenControl {
 internal class FakeSession(
     private val result: () -> Either<CallFilterError, ScreeningResult>,
     val greeting: FakeGreeting,
+    /** Runs inside the flow, before the result. A test starts the pass-through here, as the flow of `:core` does. */
+    private val inFlow: (PassThroughPort) -> Unit = {},
 ) : ScreeningSession {
     var stopped = 0
     var closed = 0
@@ -156,8 +171,10 @@ internal class FakeSession(
         number: PhoneNumber,
         contacts: ContactsPort,
         control: CallControlPort,
+        passThrough: PassThroughPort,
     ): Either<CallFilterError, ScreeningResult> {
         screened++
+        inFlow(passThrough)
         return result()
     }
 
@@ -180,6 +197,9 @@ internal class FakeDeps(
     /** The note of a decision. A test sets a note with the category and the slots. */
     var noteFor: (CallDecision) -> Option<ScreeningNote> = { decision -> decision.note },
 ) : ScreeningDeps {
+    /** When true, the fake flow starts the pass-through with the note of the decision, as a pass does. */
+    var beginPass: Boolean = false
+
     private val numbers = contactNumbers.map { PhoneNumber(it) }.toSet()
     val sessions = mutableListOf<FakeSession>()
     val controls = mutableListOf<FakeControl>()
@@ -218,16 +238,82 @@ internal class FakeDeps(
     override fun newGreeting(): CancellableGreeting = FakeGreeting(greetingCheck)
 
     override fun newSession(greeting: CancellableGreeting): ScreeningSession =
-        FakeSession({
-            result().map { decision ->
-                ScreeningResult(decision, noteFor(decision))
-            }
-        }, greeting as FakeGreeting).also { sessions.add(it) }
+        FakeSession(
+            {
+                result().map { decision ->
+                    ScreeningResult(decision, noteFor(decision))
+                }
+            },
+            greeting as FakeGreeting,
+            { pass -> if (beginPass) pass.begin(noteFor(CallDecision.Pass(PassReason.Courier))) },
+        ).also { sessions.add(it) }
 
     override fun newControl(call: ScreenedCall): ScreenControl = FakeControl().also { controls.add(it) }
 
     override fun noteAudioRoute(route: Int) {
         routes.add(route)
+    }
+
+    val passes = mutableListOf<PassThroughRunner>()
+    val timer = FakeRingTimer()
+    val missed = mutableListOf<CallLogKey>()
+    val ringEnds = mutableListOf<PassState>()
+
+    override fun newPassThrough(
+        call: ScreenedCall,
+        control: ScreenControl,
+        ended: (PassState) -> Unit,
+    ): PassThroughRunner =
+        PassThroughRunner(
+            call,
+            PassEffects(call, control, PassClipPlayers(FakeGreeting(), FakeGreeting()), timer, RING_MS),
+            DirectExecutor(),
+        ) { state ->
+            ringEnds.add(state)
+            ended(state)
+        }.also { passes.add(it) }
+
+    override fun markMissed(key: CallLogKey) {
+        missed.add(key)
+    }
+}
+
+internal const val RING_MS = 20_000L
+
+/** A ring timer with its own clock. A test moves the time with [advance]: no real wait. */
+internal class FakeRingTimer : RingTimer {
+    private class Task(
+        val dueMs: Long,
+        val task: Runnable,
+        var cancelled: Boolean = false,
+    )
+
+    private val tasks = mutableListOf<Task>()
+    var nowMs = 0L
+        private set
+
+    /** The delays of every task that was scheduled, in order. */
+    val delays = mutableListOf<Long>()
+
+    val pending: Int get() = tasks.count { !it.cancelled }
+
+    override fun schedule(
+        delayMs: Long,
+        task: Runnable,
+    ): Cancellation {
+        delays.add(delayMs)
+        val entry = Task(nowMs + delayMs, task)
+        tasks.add(entry)
+        return Cancellation { entry.cancelled = true }
+    }
+
+    /** Moves the clock by [ms] and runs each task that is due, in time order. */
+    fun advance(ms: Long) {
+        nowMs += ms
+        tasks.filter { !it.cancelled && it.dueMs <= nowMs }.sortedBy { it.dueMs }.forEach { entry ->
+            entry.cancelled = true
+            entry.task.run()
+        }
     }
 }
 

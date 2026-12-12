@@ -37,7 +37,7 @@ if [ -z "$APK" ] && [ "${E2E_SKIP_INSTALL:-0}" != 1 ]; then
   APK="$(ls "$HERE"/../../phone/build/outputs/apk/debug/*.apk 2>/dev/null | head -1)"
 fi
 ONLY=" $* "
-# E2E_OUT, E2E_FIXTURES, E2E_SETTLE (seconds to wait after a row) and E2E_NOTE_WAIT (seconds to wait for a note) are seams for scripts/test_e2e_run.py. Leave them unset.
+# E2E_OUT, E2E_FIXTURES, E2E_SETTLE (seconds to wait after a row) and E2E_NOTE_WAIT (seconds to wait for a note), E2E_DIAL_WAIT and E2E_DIAL_RETRY_WAIT (seconds to wait for the outbound call after the first and the second tap) are seams for scripts/test_e2e_run.py. Leave them unset.
 OUT="${E2E_OUT:-$HERE/out}/$(date +%Y%m%d-%H%M%S)"; mkdir -p "$OUT"
 FIX="${E2E_FIXTURES:-$HERE/fixtures}"
 SETTLE="${E2E_SETTLE:-3}"
@@ -350,16 +350,55 @@ done 3< "$HERE/scenarios.tsv"
 # --- Rows of scenarios-ui.tsv. Each kind is one function that sets GOT. ---
 GOT=""
 
+# The wait for the outbound call. Each poll adds the raw `adb emu gsm list` answer to dial_out.gsm.txt, so a call that
+# starts and ends at once still shows in the evidence.
+dial_wait_outbound() { # seconds
+  local end=$((SECONDS + $1)) snap
+  while :; do
+    snap="$("$ADB" emu gsm list </dev/null 2>&1 | tr -d '\r')"
+    { date +%H:%M:%S; printf '%s\n' "$snap"; } >> "$OUT/dial_out.gsm.txt"
+    printf '%s\n' "$snap" | grep -q outbound && return 0
+    [ $SECONDS -ge $end ] && return 1
+    sleep 0.5
+  done
+}
+
+# Why no outbound call came (issue #135): "pad-still-open" (the tap did nothing or the call failed at once) or "pad-closed".
+# The UI dump after the wait stays in dial_out.ui-after-tap.xml.
+dial_pad_hint() { # number
+  ui_dump "$OUT/dial_out.ui-after-tap.xml" || { echo no-ui; return; }
+  if ui digits "$OUT/dial_out.ui-after-tap.xml" "$1" >/dev/null; then echo pad-still-open; else echo pad-closed; fi
+}
+
+# The evidence of the row, saved on every result: the full device log (all tags), the Telecom state, and the modem samples.
+# A later failure shows its cause in these files. The emulator holds no personal data and the number is invented.
+dial_out_evidence() {
+  "$ADB" logcat -d -v threadtime </dev/null > "$OUT/dial_out.logcat.txt" 2>&1
+  adbs dumpsys telecom > "$OUT/dial_out.telecom.txt" 2>&1
+}
+
 # Open the dial pad with a number, tap the call button, find the outbound call, end it from the in-call screen.
 # An outgoing call is never screened: no answer, no greeting, no note.
-kind_dial_out() { # number
+# When no call starts, the tap may have been lost (the first tap after the dial pad opens): tap once more if the pad is still open.
+dial_out_steps() { # number
+  local hint
   clear_call_log
   adbs input keyevent KEYCODE_HOME
   "$ADB" logcat -c </dev/null
+  : > "$OUT/dial_out.gsm.txt"
   adbs am start -p $PKG -a android.intent.action.DIAL -d "tel:$1" >/dev/null
   ui_wait 15 digits "$1" || { GOT="pad-no-number"; return; }
   ui_tap dialpad_call_button 10 || { GOT="no-call-button"; return; }
-  gsm_wait present outbound 20 || { GOT="no-outbound-call"; return; }
+  if ! dial_wait_outbound "${E2E_DIAL_WAIT:-8}"; then
+    hint="$(dial_pad_hint "$1")"
+    if [ "$hint" = pad-still-open ]; then
+      log "  no outbound call and the dial pad is open: tap again"
+      ui_tap dialpad_call_button 10 || { GOT="no-call-button"; return; }
+      dial_wait_outbound "${E2E_DIAL_RETRY_WAIT:-12}" || { GOT="no-outbound-call($hint)"; return; }
+    else
+      GOT="no-outbound-call($hint)"; return
+    fi
+  fi
   ui_tap call_end 15 || { GOT="no-end-button"; return; }
   gsm_wait gone outbound 15 || { GOT="call-not-ended"; return; }
   "$ADB" logcat -d -s CallFilter:V </dev/null > "$OUT/dial_out.log"
@@ -367,6 +406,10 @@ kind_dial_out() { # number
   rows_wait "$1" 15 || { GOT="no-log-row"; return; }
   [ "$ROWS" = "$(printf 'outgoing\t')" ] || { GOT="bad-log-row($(flat_rows))"; return; }
   GOT="outgoing-unscreened"
+}
+kind_dial_out() { # number
+  dial_out_steps "$1"
+  dial_out_evidence
 }
 
 # Run the base scenario, check its own result, and keep the call up. It sets S_NUMBER or GOT.

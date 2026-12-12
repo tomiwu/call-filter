@@ -22,7 +22,7 @@ D="$FAKE_DIR"
 echo "$*" >> "$D/calls.log"
 case "$1" in
   devices) printf 'List of devices attached\nemulator-5554\tdevice\n'; exit 0 ;;
-  exec-out) cat "$D/ui.xml"; exit 0 ;;
+  exec-out) if [ -f "$D/tapped" ] && [ -f "$D/ui-after.xml" ]; then cat "$D/ui-after.xml"; else cat "$D/ui.xml"; fi; exit 0 ;;
   emu)
     [ "$2" = gsm ] && [ "$3" = call ] && echo $(( $(cat "$D/gsmcalls" 2>/dev/null || echo 0) + 1 )) > "$D/gsmcalls"
     [ "$2" = gsm ] && [ "$3" = call ] && [ -f "$D/callstate-on-call" ] && { touch "$D/inbound"; cat "$D/callstate-on-call" > "$D/callstate"; }
@@ -50,8 +50,12 @@ esac
 case "$1 $2" in
   "pm path") echo "package:/data/app/x.apk" ;;
   "cmd role") echo "$FAKE_HOLDER" ;;
+  "dumpsys telecom") echo "fake telecom dump" ;;
   "input tap")
-    if [ "$3 $4" = "500 2100" ]; then touch "$D/outbound"; fi
+    if [ "$3 $4" = "500 2100" ]; then
+      touch "$D/tapped"
+      if [ -f "$D/ignore-first-tap" ]; then rm -f "$D/ignore-first-tap"; elif [ ! -f "$D/tap-dead" ]; then touch "$D/outbound"; fi
+    fi
     if [ "$3 $4" = "500 900" ]; then rm -f "$D/outbound" "$D/inbound"; [ -f "$D/no-row" ] || touch "$D/row"; fi ;;
   "dumpsys activity")
     # The in-call screen is on top only after an intent opened it, or from the start when the test says so.
@@ -143,6 +147,8 @@ class RunTest(unittest.TestCase):
             "E2E_FIXTURES": str(self.dir / "fix"),
             "E2E_UPLINK_INTERVAL": "0.01",
             "E2E_INCALL_WAIT": "1",
+            "E2E_DIAL_WAIT": "1",
+            "E2E_DIAL_RETRY_WAIT": "1",
             "CFAUDIO": str(cfaudio),
         }
         self.env.pop("E2E_MIC", None)
@@ -172,6 +178,42 @@ class RunTest(unittest.TestCase):
         result = self.run_script("dial_out")
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn("| dial_out | dial_out | outgoing-unscreened | no-call-button | FAIL |", self.summary())
+
+    def out_file(self, name: str) -> Path:
+        return next((self.dir / "out").glob("*/" + name))
+
+    def test_dial_out_saves_the_full_logcat_the_telecom_dump_and_the_modem_samples(self) -> None:
+        (self.dir / "logcat.txt").write_text("12-12 18:00:00.000  1  1 I Telecom: placeCall fake\n")
+        self.run_script("dial_out")
+        self.assertIn("Telecom: placeCall fake", self.out_file("dial_out.logcat.txt").read_text())
+        self.assertIn("fake telecom dump", self.out_file("dial_out.telecom.txt").read_text())
+        self.assertIn("outbound to", self.out_file("dial_out.gsm.txt").read_text())
+        self.assertIn("-v threadtime", (self.dir / "calls.log").read_text())
+
+    def test_a_dead_tap_fails_with_the_evidence_and_the_hint_that_the_pad_is_still_open(self) -> None:
+        (self.dir / "tap-dead").touch()
+        (self.dir / "logcat.txt").write_text("12-12 18:00:00.000  1  1 W Telecom: fake line\n")
+        result = self.run_script("dial_out")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("| dial_out | dial_out | outgoing-unscreened | no-outbound-call(pad-still-open) | FAIL |", self.summary())
+        self.assertIn("Telecom: fake line", self.out_file("dial_out.logcat.txt").read_text())
+        self.assertTrue(self.out_file("dial_out.ui-after-tap.xml").exists())
+        taps = [line for line in (self.dir / "calls.log").read_text().splitlines() if line.endswith("input tap 500 2100")]
+        self.assertEqual(len(taps), 2)
+
+    def test_a_swallowed_first_tap_is_tried_once_more_and_the_row_passes(self) -> None:
+        (self.dir / "ignore-first-tap").touch()
+        result = self.run_script("dial_out")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("| dial_out | dial_out | outgoing-unscreened | outgoing-unscreened | PASS |", self.summary())
+        self.assertIn("tap again", result.stdout)
+
+    def test_a_closed_pad_with_no_call_is_reported_as_pad_closed_and_the_tap_is_not_repeated(self) -> None:
+        (self.dir / "tap-dead").touch()
+        (self.dir / "ui-after.xml").write_text(DUMP.replace("+48 111 000 009", ""))
+        result = self.run_script("dial_out")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("no-outbound-call(pad-closed)", self.summary())
 
     def test_a_missing_log_row_fails_the_row(self) -> None:
         (self.dir / "no-row").touch()

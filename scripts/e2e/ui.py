@@ -134,8 +134,10 @@ def summary(results_tsv: str) -> str:
     header, *body = results_tsv.splitlines() or [""]
     lines = [line.split("\t") for line in body if line.strip()]
     rows = [f"| {' | '.join(cell(value) for value in fields)} |" for fields in lines]
-    passed = sum(1 for fields in lines if len(fields) > 4 and fields[4] == "PASS")
-    titles = [title(column) for column in header.split("\t")]
+    columns = header.split("\t")
+    at = columns.index("result") if "result" in columns else 4  # the merged table of mac-run.sh has the phase first
+    passed = sum(1 for fields in lines if len(fields) > at and fields[at] == "PASS")
+    titles = [title(column) for column in columns]
     head = [f"| {' | '.join(titles)} |", f"| {' | '.join('---' for _ in titles)} |"]
     return "\n".join(["# E2E summary", "", *head, *rows, "", f"{passed} of {len(lines)} passed", ""])
 

@@ -366,9 +366,26 @@ base_call() { # base
   [ "$got" = "$S_EXPECT" ] || { GOT="base-$1:$got"; return 1; }
 }
 
+# The in-call activity of the app. `dumpsys activity top` names the activity that is on top.
+INCALL_ACTIVITY=org.fossify.phone.activities.CallActivity
+incall_on_top() { adbs dumpsys activity top | grep -q "ACTIVITY .*$INCALL_ACTIVITY"; }
+incall_wait() { # seconds
+  local end=$((SECONDS + $1))
+  while ! incall_on_top; do [ $SECONDS -ge $end ] && return 1; sleep 0.5; done
+}
+# Wait for the in-call screen. When it is not on top (the answer came first, issue #108), open it with an intent.
+incall_front() {
+  incall_wait "${E2E_INCALL_WAIT:-6}" && return 0
+  log "in-call screen is not on top: open it with an intent"
+  adbs am start -n "$PKG/$INCALL_ACTIVITY" >/dev/null
+  incall_wait 10
+}
+
 # After a pass: the in-call screen has the number and a hang-up button. Tap it: the call ends.
+# The tap starts only when the in-call screen is on top (it was flaky before: 2 of 4 runs).
 kind_incall_pass() { # base
   base_call "$1" || return
+  incall_front || { GOT="no-incall-screen"; return; }
   ui_wait 15 digits "$S_NUMBER" || { GOT="no-number-on-screen"; return; }
   ui_tap call_end 10 || { GOT="no-hang-up-button"; return; }
   gsm_wait gone inbound 15 || { GOT="call-not-ended"; return; }
@@ -500,6 +517,6 @@ done 3< "$HERE/scenarios-ui.tsv"
 rm_file files/e2e/before.pcm; rm_file files/e2e/after.pcm
 set_delay 0 >/dev/null 2>&1 || true
 ui summary "$RESULTS" > "$OUT/summary.md"
-echo; column -t -s $'\t' "$RESULTS"; echo "summary: $OUT/summary.md"; echo "logs: $OUT"
+echo; { column -t -s $'\t' "$RESULTS" 2>/dev/null || cat "$RESULTS"; }; echo "summary: $OUT/summary.md"; echo "logs: $OUT"
 [ "$ran" -gt 0 ] || { echo "E2E: no row ran (check the scenario names)" >&2; exit 1; }
 exit $((fails > 0))

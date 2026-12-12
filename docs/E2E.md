@@ -52,6 +52,8 @@ Do not hide the bursts in the classifier or the scenario checks until the cause 
 
 ## Run
 
+On the Mac, use the one command in the next section (`mac-run.sh`). The steps below are for one phase.
+
 ```bash
 ./gradlew :phone:assembleDebug               # debug APK with the Vosk model: phone/build/outputs/apk/debug/*.apk
 scripts/e2e/emu-start.sh                     # cold boot, about 30-60 s
@@ -72,6 +74,61 @@ Output goes to `scripts/e2e/out/<time>/`:
 - `<scenario>.log`: the `CallFilter` log of one incoming row. `<scenario>.ui.xml`: the last screen dump of a UI row.
 
 The exit code is 1 when any row fails, when no row runs (for example a wrong name), or when the setup fails. It is 2 when the target is not one emulator.
+
+## One command on the Mac (issue #108)
+
+```bash
+scripts/e2e/mac-run.sh [--apk PATH | --ref REF] [ROW...]
+```
+
+It goes from a cold start to one pass/fail table. It needs no person, no real microphone, no speaker sound and no paid service.
+
+| Option | APK that the run uses |
+| --- | --- |
+| `--apk PATH` | A given debug APK of `:phone` (with the Vosk model). |
+| `--ref REF` | The `call-filter-debug` artifact of the latest green `CI` run of the branch or tag `REF` (`gh run list` and `gh run download`; `gh` must be logged in). |
+| none | `./gradlew :phone:assembleDebug`. It needs a JDK. |
+
+`ROW...` are row names from `scenarios.tsv` and `scenarios-ui.tsv`. With no names, all rows run.
+
+Steps:
+
+1. **Host check.** The script looks for `python3`, `adb`, the emulator binary, the AVD `callfilter36`, the helper `cfaudio` and the audio device `BlackHole 2ch`. It lists each missing item with the fix, and exits with code 2 before it starts anything. It also refuses to start when the default input is already BlackHole (an earlier run was killed).
+2. **APK.** As in the table.
+3. **Seam run.** `emu-start.sh` cold-boots the emulator. `run.sh` runs all rows with the PCM seam. The rows of `uplink.tsv` have their uplink check here too.
+4. **Microphone run.** `blackhole-run.sh` restarts the emulator with BlackHole as the default input (the emulator reads the default input only when it boots), and `run.sh` runs with `E2E_MIC=blackhole`. These rows run: each row of `scenarios.tsv` with a caller line, and each row of `uplink.tsv`. These rows also have the uplink check (#104).
+5. **Table.** The script writes `summary.md` and `results.tsv` in `scripts/e2e/out/mac-<time>/` and prints the table. Columns: phase, scenario, kind, expected, got, result, uplink, seconds, peak, zero reads, transcript. The folders `seam/` and `mic/` have the normal output of `run.sh`, and `seam.log` and `mic.log` have its screen output.
+6. **Cleanup.** On every exit (also Ctrl-C and a failed run) the script sets the saved default input again and stops the emulator.
+
+Two more rows come from the script, not from `run.sh`:
+
+- `echo_guard`: each row of `uplink.tsv` that was selected must have the uplink check `ok` in the microphone run. The uplink must be muted while the app listens. A row that did not run, has no check, or has a wrong phase fails the guard, and the run fails (exit code 1).
+- `time_budget`: the total time must be at most 720 s (12 minutes). Set `E2E_BUDGET_S` to change it.
+
+A phase that cannot start (for example the install fails, or another run holds the BlackHole lock) shows one `run` row with `exit-<code>` or `no-results`. The exit code of the script is 0 when all rows pass, 1 when any row fails, and 2 when the host, the APK or the arguments are wrong.
+
+Run it again on the same build: the result must be the same. `incall_pass` waits for the in-call activity (`dumpsys activity top` shows `CallActivity`) before it taps. When the screen is not on top after 6 s (`E2E_INCALL_WAIT`), `run.sh` opens it with `am start -n` and waits again. The failure result is `no-incall-screen`.
+
+### Run it from the bot
+
+The bot runs the command through the Mac shell tool. It does not need a terminal that stays open, but the call can take about 12 minutes: use the longest timeout of the tool, or start it in the background and read the file.
+
+```bash
+cd ~/call-filter && git pull --ff-only
+scripts/e2e/mac-run.sh --ref main > /tmp/mac-run.out 2>&1; echo "exit $?"
+tail -n 40 /tmp/mac-run.out                       # the table is at the end
+cat scripts/e2e/out/mac-*/summary.md | tail -n 40  # the same table, as a file
+```
+
+Rules for the bot:
+
+- Post `summary.md` and the exit code. Do not post the logs before `scripts/redact_secrets.py` has cleaned them.
+- Run one command at a time. The BlackHole lock makes a second run exit with code 3, and the default input is shared by the whole Mac.
+- Never change the default output of the Mac. The scripts do not change it.
+- When the script says "the host is not ready", send the list of missing items to the owner. Do not install drivers without the owner.
+- Exit code 2 or a `run` row means a set-up problem, not a bug in the app. Exit code 1 with row failures is a result to report.
+
+Status: the script has tests with fake tools (`scripts/test_e2e_mac.py`): the host check, the three APK sources, the two phases, the echo guard, the table, the exit codes and the cleanup. The run on the Mac (3 runs in a row with the same result, total time under 12 minutes) was **not run in the sandbox**: it has no emulator and no BlackHole. The owner or the bot must confirm it on the Mac and write the times here.
 
 ## Scenarios
 
@@ -105,7 +162,7 @@ The helper `scripts/e2e/ui.py` finds a view by the end of its resource id (`:id/
 | Row | Kind | What it does | Expected result |
 | --- | --- | --- | --- |
 | `dial_out` | `dial_out` | The harness clears the call log. `am start -a android.intent.action.DIAL -d tel:+48111000009`: the dial pad shows the number. Tap `dialpad_call_button`. `adb emu gsm list` shows an outbound call. Tap `call_end` on the in-call screen: the call is gone. The log has no `screening: started`, no `answer:` and no greeting. The provider row is `outgoing` with no note. | `outgoing-unscreened` |
-| `incall_pass` | `incall_pass` | Base `courier` (pass). The in-call screen shows the number. Tap `call_end`: the call ends. | `call-ended` |
+| `incall_pass` | `incall_pass` | Base `courier` (pass). The harness waits until `CallActivity` is on top (`dumpsys activity top`), or opens it with `am start -n`. The in-call screen shows the number. Tap `call_end`: the call ends. | `call-ended` |
 | `calllog_note` | `calllog_note` | The harness clears the call log. Base `sales_finance` (drop). The provider has exactly one row for the number: direction `dropped_by_filter`, a note that starts with `Dropped · Finance offer` (the outcome and the category of the classifier, then the slot values that Vosk gave). The call list screen (`VIEW` of `vnd.android.cursor.dir/calls`) shows that start. | `note-listed` |
 | `answer_delay` | `answer_delay` | Sets the ring delay to 5 s. An unknown caller (`+48111000011`, with a greeting) calls. The log (`logcat -v epoch`, tag `CallFilter`) has the line `ring: decision Ring, answer after 5000 ms` and then `answer: requested`. The time between the two lines must be at least 4.8 s and at most 8 s: the filter does not answer before the delay. | `answered-after-delay` |
 | `hangup_during_delay` | `hangup_during_delay` | Sets the ring delay to 5 s. An unknown caller (`+48111000012`) calls and hangs up after 2 s. The harness waits 5 s more. The log has no `answer:`, no `screening: started` and no greeting. The provider has one row: direction `missed`, empty note. | `no-answer-no-note` |
@@ -115,7 +172,7 @@ The helper `scripts/e2e/ui.py` finds a view by the end of its resource id (`:id/
 
 The rows of `scenarios.tsv` run with a ring delay of 0 (the harness sets it before each call), so the filter answers at once as before. The harness sets the delay with the debug provider: `adb shell content call --uri content://io.github.tomiwu.callfilter.debug.calllog/entries --method answer_delay --arg 5`. The answer holds the stored value (`answer_delay_s=5`). The provider has no other write command, and a release build has no provider. The harness sets the delay back to 0 at the end.
 
-Failure results name the step that failed, for example `delay-not-set`, `no-ring-line`, `no-answer`, `answered-at-<seconds>s`, `answered`, `pad-no-number`, `no-call-button`, `no-outbound-call`, `no-end-button`, `call-not-ended`, `no-number-on-screen`, `no-log-row`, `rows=<n>`, `bad-log-row(<direction>	<note>)`, `note-not-on-screen`, `clip-not-shown(<file>)`, `rule-not-shown(<text>)`.
+Failure results name the step that failed, for example `delay-not-set`, `no-ring-line`, `no-answer`, `answered-at-<seconds>s`, `answered`, `pad-no-number`, `no-call-button`, `no-outbound-call`, `no-end-button`, `call-not-ended`, `no-incall-screen`, `no-number-on-screen`, `no-log-row`, `rows=<n>`, `bad-log-row(<direction>	<note>)`, `note-not-on-screen`, `clip-not-shown(<file>)`, `rule-not-shown(<text>)`.
 
 The debug provider is `content://io.github.tomiwu.callfilter.debug.calllog/entries` (columns `direction`, `number`, `started_at`, `duration`, `note`). A release build has no such provider.
 

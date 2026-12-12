@@ -25,7 +25,10 @@ case "$1" in
   exec-out) cat "$D/ui.xml"; exit 0 ;;
   emu)
     [ "$2" = gsm ] && [ "$3" = call ] && echo $(( $(cat "$D/gsmcalls" 2>/dev/null || echo 0) + 1 )) > "$D/gsmcalls"
+    [ "$2" = gsm ] && [ "$3" = call ] && [ -f "$D/callstate-on-call" ] && { touch "$D/inbound"; cat "$D/callstate-on-call" > "$D/callstate"; }
     [ "$2" = gsm ] && [ "$3" = list ] && [ -f "$D/outbound" ] && echo "outbound to  +48111000009 : active"
+    [ "$2" = gsm ] && [ "$3" = list ] && [ -f "$D/inbound" ] && echo "inbound from +48111000006 : active"
+    [ "$2" = gsm ] && [ "$3" = cancel ] && rm -f "$D/inbound"
     echo OK; exit 0 ;;
   logcat)
     case "$*" in *" -d"*)
@@ -49,8 +52,13 @@ case "$1 $2" in
   "cmd role") echo "$FAKE_HOLDER" ;;
   "input tap")
     if [ "$3 $4" = "500 2100" ]; then touch "$D/outbound"; fi
-    if [ "$3 $4" = "500 900" ]; then rm -f "$D/outbound"; [ -f "$D/no-row" ] || touch "$D/row"; fi ;;
-  "dumpsys telephony.registry") echo "mCallState=0" ;;
+    if [ "$3 $4" = "500 900" ]; then rm -f "$D/outbound" "$D/inbound"; [ -f "$D/no-row" ] || touch "$D/row"; fi ;;
+  "dumpsys activity")
+    # The in-call screen is on top only after an intent opened it, or from the start when the test says so.
+    [ -f "$D/top" ] && echo "  ACTIVITY io.github.tomiwu.callfilter.debug/org.fossify.phone.activities.CallActivity 1f pid=1" ;;
+  "am start")
+    case "$*" in *"-n "*CallActivity*) touch "$D/top" ;; esac ;;
+  "dumpsys telephony.registry") echo "mCallState=$(cat "$D/callstate" 2>/dev/null || echo 0)" ;;
   "content call") echo "Result: Bundle[{answer_delay_s=${@: -1}}]" ;;
   "content query")
     if [ -f "$D/missed" ]; then echo "Row: 0 direction=missed, number=+48111000012, started_at=1, duration=0, note="; exit 0; fi
@@ -125,6 +133,7 @@ class RunTest(unittest.TestCase):
             "E2E_OUT": str(self.dir / "out"),
             "E2E_FIXTURES": str(self.dir / "fix"),
             "E2E_UPLINK_INTERVAL": "0.01",
+            "E2E_INCALL_WAIT": "1",
             "CFAUDIO": str(cfaudio),
         }
         self.env.pop("E2E_MIC", None)
@@ -247,6 +256,46 @@ class RunTest(unittest.TestCase):
         polls = (self.dir / "poll").read_text()
         time.sleep(0.3)
         self.assertEqual((self.dir / "poll").read_text(), polls)
+
+    # --- incall_pass: the in-call screen must be on top before the tap (issue #108) ---
+
+    PASS_LOG = (
+        "1700000000.000  1  1 I CallFilter: screening: decision Pass\n"
+        "1700000000.100  1  1 I CallFilter: timing: decision_ms=120 early=false category=courier p=0.95\n"
+    )
+
+    def pass_call(self, on_top: bool) -> subprocess.CompletedProcess:
+        (self.dir / "logcat.txt").write_text(self.PASS_LOG)
+        (self.dir / "callstate-on-call").write_text("2\n")
+        (self.dir / "ui.xml").write_text(DUMP.replace("+48 111 000 009", "+48 111 000 006"))
+        if on_top:
+            (self.dir / "top").touch()
+        return self.run_script("incall_pass")
+
+    def adb_calls(self) -> list[str]:
+        return (self.dir / "calls.log").read_text().splitlines()
+
+    def test_incall_pass_taps_hang_up_when_the_in_call_screen_is_already_on_top(self) -> None:
+        result = self.pass_call(on_top=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("| incall_pass | incall_pass | call-ended | call-ended | PASS |", self.summary())
+        self.assertFalse([c for c in self.adb_calls() if "am start -n" in c and "CallActivity" in c])
+
+    def test_incall_pass_opens_the_in_call_screen_with_an_intent_when_it_is_not_on_top(self) -> None:
+        result = self.pass_call(on_top=False)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        calls = self.adb_calls()
+        start = next(i for i, c in enumerate(calls) if "am start -n" in c and f"{PKG}/org.fossify.phone.activities.CallActivity" in c)
+        tap = next(i for i, c in enumerate(calls) if "input tap 500 900" in c)
+        self.assertLess(start, tap)
+        self.assertIn("| incall_pass | incall_pass | call-ended | call-ended | PASS |", self.summary())
+
+    def test_incall_pass_checks_the_top_activity_before_the_tap(self) -> None:
+        self.pass_call(on_top=True)
+        calls = self.adb_calls()
+        top = next(i for i, c in enumerate(calls) if "dumpsys activity top" in c)
+        tap = next(i for i, c in enumerate(calls) if "input tap 500 900" in c)
+        self.assertLess(top, tap)
 
     # --- E2E_MIC=blackhole: the caller WAV goes into BlackHole, the app reads it as its microphone (issue #107) ---
 

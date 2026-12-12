@@ -379,7 +379,7 @@ dial_out_evidence() {
 
 # Open the dial pad with a number, tap the call button, find the outbound call, end it from the in-call screen.
 # An outgoing call is never screened: no answer, no greeting, no note.
-# When no call starts, the tap may have been lost (the first tap after the dial pad opens): tap once more if the pad is still open.
+# When no call starts, the tap may have been lost: tap once more if the pad is still open. Wait 20 s in all (8 s, then 12 s).
 dial_out_steps() { # number
   local hint
   clear_call_log
@@ -394,10 +394,8 @@ dial_out_steps() { # number
     if [ "$hint" = pad-still-open ]; then
       log "  no outbound call and the dial pad is open: tap again"
       ui_tap dialpad_call_button 10 || { GOT="no-call-button"; return; }
-      dial_wait_outbound "${E2E_DIAL_RETRY_WAIT:-12}" || { GOT="no-outbound-call($hint)"; return; }
-    else
-      GOT="no-outbound-call($hint)"; return
     fi
+    dial_wait_outbound "${E2E_DIAL_RETRY_WAIT:-12}" || { GOT="no-outbound-call($hint)"; return; }
   fi
   ui_tap call_end 15 || { GOT="no-end-button"; return; }
   gsm_wait gone outbound 15 || { GOT="call-not-ended"; return; }

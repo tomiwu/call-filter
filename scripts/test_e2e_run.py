@@ -214,6 +214,8 @@ class RunTest(unittest.TestCase):
         result = self.run_script("dial_out")
         self.assertEqual(result.returncode, 1)
         self.assertIn("no-outbound-call(pad-closed)", self.summary())
+        taps = [line for line in (self.dir / "calls.log").read_text().splitlines() if line.endswith("input tap 500 2100")]
+        self.assertEqual(len(taps), 1)
 
     def test_a_missing_log_row_fails_the_row(self) -> None:
         (self.dir / "no-row").touch()

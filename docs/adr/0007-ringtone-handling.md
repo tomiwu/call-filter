@@ -36,7 +36,7 @@ The `InCallService` declares `android.telecom.IN_CALL_SERVICE_RINGING` (`Telecom
 
 - If the app crashes before it rings, a contact call is silent. The last-resort guard logs it. This risk comes with every dialer that handles ringing.
 - Do-not-disturb and the ringer switch are the job of the app now. The first version follows the ringer switch only. Do-not-disturb filters are a later issue.
-- E2E: the scenario `screened_silent` checks that the app starts no ringer and that no ringtone player is active after the filter answers. The scenario `contact_rings` checks that the ringer starts for a contact.
+- E2E: the scenario `screened_silent` checks that the app starts no ringer and that no ringtone player is active after the filter answers a call that it does not pass (a dropped sales line). A passed call rings for the owner (issues #66, #67). The scenario `contact_rings` checks that the ringer starts for a contact.
 
 ## Amendment (issue #50, cut-over)
 

@@ -707,5 +707,28 @@ class RunTest(unittest.TestCase):
         self.assertEqual(self.run_script("dial_out").returncode, 2)
 
 
+class ScenarioRowsTest(unittest.TestCase):
+    """The rows of scenarios.tsv. No device."""
+
+    @staticmethod
+    def rows() -> dict[str, list[str]]:
+        found = {}
+        for line in SCENARIOS.read_text(encoding="utf-8").splitlines():
+            if line and not line.startswith("#"):
+                parts = line.split("\t")
+                found[parts[0]] = parts
+        return found
+
+    def test_screened_silent_uses_a_line_that_the_filter_drops(self) -> None:
+        # A passed call rings for the owner (issues #66, #67). The silent row must use a dropped line.
+        rows = self.rows()
+        after = rows["screened_silent"][5]
+        dropped = {r[5] for r in rows.values() if r[6] == "drop"}
+        passed = {r[5] for r in rows.values() if r[6].startswith("pass")}
+        self.assertEqual(rows["screened_silent"][6], "silent")
+        self.assertIn(after, dropped)
+        self.assertNotIn(after, passed)
+
+
 if __name__ == "__main__":
     unittest.main()

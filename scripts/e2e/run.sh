@@ -228,7 +228,8 @@ check() { # name expect number
       elif [ "$(call_state)" = 1 ] && grep -q "screening: decision Ring" "$L"; then got="ring"
       else got="no-ring(state $(call_state))"; fi ;;
     silent)
-      # A screened call: the filter answers, the app plays no ringtone, and no ringtone player is active.
+      # A screened call that the filter does not pass: the filter answers, the app plays no ringtone, and no ringtone player is active.
+      # A passed call rings for the owner (issues #66, #67), so the row must use a dropped line.
       if ! grep -q "answer:" "$L"; then got="not-answered"
       elif [ "$(ringtone_players)" != 0 ]; then got="ringtone-playing"
       elif grep -q "ring: decision Silent" "$L"; then got="silent"

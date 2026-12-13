@@ -2,8 +2,10 @@
 # One command for the Mac: cold start, all E2E rows, one pass/fail table (docs/E2E.md, issue #108).
 # Usage: scripts/e2e/mac-run.sh [--apk PATH | --ref REF] [ROW...]
 #   --apk PATH   a debug APK of :phone (with the Vosk model).
-#   --ref REF    the debug APK of the latest green CI run of the branch or tag REF (needs gh, logged in).
+#   --ref REF    the APK of the latest green release-apk.yml run of the branch or tag REF (needs gh, logged in). That
+#                workflow adds the Vosk model. The CI workflow does not, so its APK is not used.
 #   Neither      build it with ./gradlew :phone:assembleDebug (needs a JDK).
+#   The run stops with exit code 2 when the APK has no assets/vosk-model-small-pl-0.22 (every row that listens would fail).
 #   ROW...       only these rows (names from scenarios.tsv and scenarios-ui.tsv). Default: all rows.
 # Steps: 1 check the host, 2 get the APK, 3 start the emulator, 4 run the seam rows (run.sh), restart the emulator, run the
 #   real microphone rows (E2E_MIC=blackhole, through mic/blackhole-run.sh; the uplink check of #104 runs in them), 5 write
@@ -109,12 +111,15 @@ trap 'exit 129' HUP
 START=$SECONDS
 
 # --- 2. The APK ---
-apk_from_ci() { # ref dir: the debug APK of the latest green CI run of the ref
+apk_from_ci() { # ref dir: the APK of the latest green release-apk.yml run of the ref (that workflow adds the Vosk model)
   local id
-  id="$("$GH" run list --workflow ci.yml --branch "$1" --status success --limit 1 --json databaseId --jq '.[0].databaseId' 2>/dev/null)"
-  [ -n "$id" ] && [ "$id" != null ] || { echo "mac-run: no green CI run for '$1'." >&2; return 1; }
+  id="$("$GH" run list --workflow release-apk.yml --branch "$1" --status success --limit 1 --json databaseId --jq '.[0].databaseId' 2>/dev/null)"
+  if [ -z "$id" ] || [ "$id" = null ]; then
+    echo "mac-run: no green release-apk.yml run for '$1'. The CI APK has no Vosk model. Start one: gh workflow run release-apk.yml --ref $1" >&2
+    return 1
+  fi
   mkdir -p "$2"
-  "$GH" run download "$id" --name call-filter-debug --dir "$2" >/dev/null 2>&1 || { echo "mac-run: cannot download the APK of CI run $id." >&2; return 1; }
+  "$GH" run download "$id" --name call-filter-smoke-apk --dir "$2" >/dev/null 2>&1 || { echo "mac-run: cannot download the APK of release-apk.yml run $id." >&2; return 1; }
   ls "$2"/*.apk 2>/dev/null | head -1
 }
 apk_from_gradle() {
@@ -123,13 +128,16 @@ apk_from_gradle() {
 }
 if [ -n "$APK" ]; then log "APK: $APK"
 elif [ -n "$REF" ]; then
-  log "APK: debug build of the CI run of $REF"
+  log "APK: release-apk.yml run of $REF (has the Vosk model)"
   APK="$(apk_from_ci "$REF" "$RUN_DIR/apk")" || exit 2
 else
   log "APK: build with gradle"
   APK="$(apk_from_gradle)" || exit 2
 fi
 [ -n "$APK" ] && [ -f "$APK" ] || die "no APK found."
+python3 -I "$HERE/mac.py" apk-model "$APK" \
+  || die "the APK has no assets/vosk-model-small-pl-0.22, so every row that listens would fail with FileNotFoundException: $APK
+  Run python3 scripts/vosk_model.py before the build, or use --ref with a release-apk.yml run, or --apk with an APK that has the model."
 
 # --- 3 and 4. The seam rows, then the real microphone rows ---
 # The folder that run.sh made for a phase (E2E_OUT/<time>/), with a trailing slash. A phase that never started has none.

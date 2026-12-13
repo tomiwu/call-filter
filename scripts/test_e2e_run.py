@@ -40,6 +40,15 @@ case "$1" in
       f="$D/logcat.$(cat "$D/gsmcalls" 2>/dev/null || echo 0).txt"; [ -f "$f" ] || f="$D/logcat.txt"
       [ -f "$f" ] && cat "$f" ;;
     esac; exit 0 ;;
+  install)
+    # $D/install-mode: "incompatible" fails while the old app is installed (a signature change), "broken" always fails.
+    if [ -f "$D/install-broken" ]; then printf 'Performing Streamed Install\nadb: failed to install x.apk: Failure [INSTALL_FAILED_OLDER_SDK]\n'; exit 1; fi
+    if [ -f "$D/old-app" ]; then
+      printf 'Performing Streamed Install\nadb: failed to install x.apk: Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package signatures do not match]\n'
+      exit 1
+    fi
+    printf 'Performing Streamed Install\nSuccess\r\n'; exit 0 ;;
+  uninstall) rm -f "$D/old-app"; echo Success; exit 0 ;;
   shell) shift ;;
   *) exit 0 ;;
 esac
@@ -163,6 +172,51 @@ class RunTest(unittest.TestCase):
 
     def summary(self) -> str:
         return next((self.dir / "out").glob("*/summary.md")).read_text()
+
+    def install_run(self, *files: str) -> subprocess.CompletedProcess:
+        for name in files:
+            (self.dir / name).touch()
+        del self.env["E2E_SKIP_INSTALL"]
+        apk = self.dir / "new.apk"
+        apk.write_bytes(b"")
+        return self.run_script(str(apk), "dial_out")
+
+    def adb_install_calls(self) -> list[str]:
+        log = self.dir / "calls.log"
+        calls = log.read_text().splitlines() if log.exists() else []
+        return [c for c in calls if c.startswith("install") or c.startswith("uninstall")]
+
+    def test_a_good_install_runs_once_and_does_not_uninstall(self) -> None:
+        result = self.install_run()
+        self.assertIn("install: Success", result.stdout)
+        self.assertEqual(self.adb_install_calls(), [f"install -r -g {self.dir}/new.apk"])
+
+    def test_a_failed_install_prints_the_full_adb_output_and_exits_1(self) -> None:
+        result = self.install_run("install-broken")
+        self.assertEqual(result.returncode, 1)
+        for text in ("Performing Streamed Install", "INSTALL_FAILED_OLDER_SDK"):
+            self.assertIn(text, result.stdout + result.stderr)
+        self.assertIn("E2E: install failed", result.stderr)
+        self.assertEqual(len(self.adb_install_calls()), 1)  # another error is not repaired with an uninstall
+
+    def test_a_signature_mismatch_uninstalls_the_old_debug_app_and_installs_again(self) -> None:
+        result = self.install_run("old-app")
+        self.assertEqual(self.adb_install_calls(), [
+            f"install -r -g {self.dir}/new.apk", f"uninstall {PKG}", f"install -r -g {self.dir}/new.apk"])
+        self.assertIn("INSTALL_FAILED_UPDATE_INCOMPATIBLE", result.stdout)  # the first error stays visible
+        self.assertIn("install: Success", result.stdout)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_a_signature_mismatch_uses_the_pinned_emulator_serial(self) -> None:
+        self.env["ANDROID_SERIAL"] = "emulator-5554"
+        self.install_run("old-app")
+        self.assertEqual(len(self.adb_install_calls()), 3)
+
+    def test_a_real_device_is_refused_before_any_install_or_uninstall(self) -> None:
+        self.env["ANDROID_SERIAL"] = "R58M123"
+        result = self.install_run("old-app")
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(self.adb_install_calls(), [])
 
     def test_dial_out_passes_and_the_summary_has_one_pass_row(self) -> None:
         result = self.run_script("dial_out")

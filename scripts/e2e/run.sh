@@ -52,9 +52,28 @@ ui() { python3 -I "$UIPY" "$@"; }
 
 "$ADB" wait-for-device
 "$ADB" root >/dev/null 2>&1; sleep 2; "$ADB" wait-for-device
+# Install the APK. Keep the full adb output: the last line alone can be empty. `install_out` has the output of the last try.
+install_apk() {
+  install_out="$("$ADB" install -r -g "$APK" 2>&1 </dev/null | tr -d '\r')"
+  [ "$(printf '%s\n' "$install_out" | grep . | tail -1)" = Success ]
+}
 if [ -n "$APK" ]; then
-  install_out="$("$ADB" install -r -g "$APK" 2>&1 </dev/null | tail -1)"; log "install: $install_out"
-  [ "$install_out" = Success ] || { echo "E2E: install failed: $APK" >&2; exit 1; }
+  if ! install_apk; then
+    # A debug build from CI and a local debug build have different signatures. target.sh allows an emulator only, so
+    # it is safe to remove the old debug app (its data too: run.sh sets the role, the permissions and the contact again).
+    if printf '%s\n' "$install_out" | grep -q INSTALL_FAILED_UPDATE_INCOMPATIBLE; then
+      log "install failed: the signature of $PKG on the emulator is different. Output:"; printf '%s\n' "$install_out"
+      log "uninstall the old $PKG from $ANDROID_SERIAL and install again"
+      "$ADB" uninstall "$PKG" </dev/null 2>&1 | tr -d '\r'
+      install_apk
+    fi
+  fi
+  log "install: $(printf '%s\n' "$install_out" | grep . | tail -1)"
+  if [ "$(printf '%s\n' "$install_out" | grep . | tail -1)" != Success ]; then
+    echo "E2E: install failed: $APK. Full adb output:" >&2
+    printf '%s\n' "$install_out" >&2
+    exit 1
+  fi
 fi
 adbs pm path $PKG | grep -q package: || { echo "E2E: $PKG is not installed; build :phone:assembleDebug" >&2; exit 1; }
 

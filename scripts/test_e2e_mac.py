@@ -8,6 +8,7 @@ import os
 import subprocess
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 
 E2E = Path(__file__).parent / "e2e"
@@ -36,6 +37,50 @@ def result_line(name: str, result: str = "PASS", uplink: str = "-") -> str:
 
 def table(*lines: str) -> str:
     return RESULT_HEADER + "".join(lines)
+
+
+MODEL = "assets/vosk-model-small-pl-0.22"
+
+
+def write_apk(path: Path, with_model: bool = True) -> None:
+    """A small zip that stands for an APK. With the model it has the files of the Vosk asset folder."""
+    with zipfile.ZipFile(path, "w") as apk:
+        apk.writestr("classes.dex", "x")
+        if with_model:
+            apk.writestr(f"{MODEL}/uuid", "u")
+            apk.writestr(f"{MODEL}/am/final.mdl", "m")
+
+
+class ApkModelTest(unittest.TestCase):
+    def setUp(self) -> None:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = Path(tmp.name)
+
+    def test_an_apk_with_the_model_folder_has_the_model(self) -> None:
+        write_apk(self.dir / "a.apk")
+        self.assertTrue(mac.apk_has_model(str(self.dir / "a.apk")))
+
+    def test_an_apk_with_no_model_folder_has_no_model(self) -> None:
+        write_apk(self.dir / "a.apk", with_model=False)
+        self.assertFalse(mac.apk_has_model(str(self.dir / "a.apk")))
+
+    def test_a_file_name_that_only_starts_like_the_model_folder_is_not_the_model(self) -> None:
+        with zipfile.ZipFile(self.dir / "a.apk", "w") as apk:
+            apk.writestr(f"{MODEL}-other/uuid", "u")
+        self.assertFalse(mac.apk_has_model(str(self.dir / "a.apk")))
+
+    def test_a_missing_file_and_a_file_that_is_not_a_zip_have_no_model(self) -> None:
+        (self.dir / "bad.apk").write_bytes(b"not a zip")
+        self.assertFalse(mac.apk_has_model(str(self.dir / "bad.apk")))
+        self.assertFalse(mac.apk_has_model(str(self.dir / "none.apk")))
+
+    def test_the_command_exit_code_follows_the_check(self) -> None:
+        write_apk(self.dir / "a.apk")
+        write_apk(self.dir / "b.apk", with_model=False)
+        self.assertEqual(mac.run(["apk-model", str(self.dir / "a.apk")]), 0)
+        self.assertEqual(mac.run(["apk-model", str(self.dir / "b.apk")]), 1)
+        self.assertEqual(mac.run(["apk-model"]), 2)
 
 
 class MicRowsTest(unittest.TestCase):
@@ -213,7 +258,10 @@ FAKE_GH = r"""#!/bin/bash
 echo "gh $*" >> "$FAKE_DIR/calls.log"
 case "$2" in
   list) [ -f "$FAKE_DIR/no-run" ] && echo null || echo 4242 ;;
-  download) while [ $# -gt 0 ]; do [ "$1" = --dir ] && dir="$2"; shift; done; mkdir -p "$dir"; : > "$dir/phone-debug.apk" ;;
+  download)
+    while [ $# -gt 0 ]; do [ "$1" = --dir ] && dir="$2"; shift; done
+    mkdir -p "$dir"
+    if [ -f "$FAKE_DIR/no-model" ]; then cp "$FAKE_DIR/plain.apk" "$dir/phone-debug.apk"; else cp "$FAKE_DIR/model.apk" "$dir/phone-debug.apk"; fi ;;
 esac
 exit 0
 """
@@ -230,7 +278,9 @@ class MacRunTest(unittest.TestCase):
         }.items():
             self.write_exec(name, text)
         (self.dir / "input").write_text("uid-mic\n")
-        (self.dir / "my.apk").write_bytes(b"")
+        write_apk(self.dir / "model.apk")
+        write_apk(self.dir / "plain.apk", with_model=False)
+        write_apk(self.dir / "my.apk")
         self.env = {
             **os.environ,
             "FAKE_DIR": str(self.dir), "E2E_DIR": str(E2E), "FAKE_FAIL": "", "FAKE_BAD_UPLINK": "",
@@ -369,20 +419,36 @@ class MacRunTest(unittest.TestCase):
     def test_a_real_device_serial_is_refused(self) -> None:
         self.assertEqual(self.run_script("--apk", str(self.dir / "my.apk"), ANDROID_SERIAL="R58M123").returncode, 2)
 
-    def test_ref_downloads_the_debug_apk_of_the_ci_run(self) -> None:
+    def test_ref_downloads_the_apk_of_the_release_apk_run_that_has_the_model(self) -> None:
         result = self.run_script("--ref", "main")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         calls = self.calls()
-        self.assertTrue(any(c.startswith("gh run list") and "--branch main" in c for c in calls))
-        self.assertTrue(any(c.startswith("gh run download 4242") and "--name call-filter-debug" in c for c in calls))
+        self.assertTrue(any(c.startswith("gh run list") and "--workflow release-apk.yml" in c and "--branch main" in c for c in calls))
+        self.assertTrue(any(c.startswith("gh run download 4242") and "--name call-filter-smoke-apk" in c for c in calls))
+        self.assertFalse(any("ci.yml" in c or "call-filter-debug" in c for c in calls))
         seam = next(c for c in calls if c.startswith("run.sh seam"))
         self.assertIn("/apk/phone-debug.apk", seam)
 
-    def test_ref_with_no_green_run_stops_before_the_emulator_starts(self) -> None:
+    def test_ref_with_no_green_run_stops_before_the_emulator_starts_and_names_the_workflow(self) -> None:
         (self.dir / "no-run").touch()
         result = self.run_script("--ref", "main")
         self.assertEqual(result.returncode, 2)
-        self.assertIn("no green CI run", result.stderr)
+        self.assertIn("no green release-apk.yml run for 'main'", result.stderr)
+        self.assertIn("gh workflow run release-apk.yml --ref main", result.stderr)
+        self.assertFalse([c for c in self.calls() if c.startswith("emu-start")])
+
+    def test_ref_with_an_apk_that_has_no_model_stops_and_names_the_model(self) -> None:
+        (self.dir / "no-model").touch()
+        result = self.run_script("--ref", "main")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("vosk-model-small-pl-0.22", result.stderr)
+        self.assertFalse([c for c in self.calls() if c.startswith("emu-start") or c.startswith("run.sh")])
+
+    def test_an_apk_file_with_no_model_is_refused_before_the_emulator_starts(self) -> None:
+        result = self.run_script("--apk", str(self.dir / "plain.apk"))
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("assets/vosk-model-small-pl-0.22", result.stderr)
+        self.assertIn("scripts/vosk_model.py", result.stderr)
         self.assertFalse([c for c in self.calls() if c.startswith("emu-start")])
 
     def test_without_apk_or_ref_the_apk_is_built_with_gradle(self) -> None:

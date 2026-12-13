@@ -7,6 +7,7 @@
 #      The pass_* kinds (issue #68) take a note spec "START|WORD;WORD;!WORD" (ui.py note): the note begins with START, has each WORD and
 #      has no !WORD. pass_no_answer adds "@SECONDS" for the short ring time. The note starts with the outcome of the pass-through
 #      ("Answered by you", "Declined by you", "No answer", "Caller left"). That outcome replaces "Passed" and "Unclear, passed".
+#      incall_pass (issue #134) answers on the ring screen after the pass, then taps call_end on the in-call screen.
 dial_out	dial_out	+48111000009	-	outgoing-unscreened	-
 incall_pass	incall_pass	-	courier	call-ended	-
 ring_timeout	ring_timeout	-	courier	ring-timeout-hangup	10

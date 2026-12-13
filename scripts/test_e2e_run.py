@@ -22,7 +22,11 @@ D="$FAKE_DIR"
 echo "$*" >> "$D/calls.log"
 case "$1" in
   devices) printf 'List of devices attached\nemulator-5554\tdevice\n'; exit 0 ;;
-  exec-out) if [ -f "$D/tapped" ] && [ -f "$D/ui-after.xml" ]; then cat "$D/ui-after.xml"; else cat "$D/ui.xml"; fi; exit 0 ;;
+  exec-out)
+    if [ -f "$D/tapped" ] && [ -f "$D/ui-after.xml" ]; then cat "$D/ui-after.xml"
+    elif [ -f "$D/answered" ] && [ -f "$D/ui-answered.xml" ]; then cat "$D/ui-answered.xml"
+    else cat "$D/ui.xml"; fi
+    exit 0 ;;
   emu)
     [ "$2" = gsm ] && [ "$3" = call ] && echo $(( $(cat "$D/gsmcalls" 2>/dev/null || echo 0) + 1 )) > "$D/gsmcalls"
     [ "$2" = gsm ] && [ "$3" = call ] && [ -f "$D/callstate-on-call" ] && { touch "$D/inbound"; cat "$D/callstate-on-call" > "$D/callstate"; }
@@ -310,17 +314,21 @@ class RunTest(unittest.TestCase):
         time.sleep(0.3)
         self.assertEqual((self.dir / "poll").read_text(), polls)
 
-    # --- incall_pass: the in-call screen must be on top before the tap (issue #108) ---
+    # --- incall_pass: answer on the ring screen, then hang up on the in-call screen (issues #108, #134) ---
 
     PASS_LOG = (
         "1700000000.000  1  1 I CallFilter: screening: decision Pass\n"
         "1700000000.100  1  1 I CallFilter: timing: decision_ms=120 early=false category=courier p=0.95\n"
+        "1700000000.200  1  1 I CallFilter: pass: ringing\n"
+        "1700000000.300  1  1 I CallFilter: pass: answered\n"
     )
 
-    def pass_call(self, on_top: bool) -> subprocess.CompletedProcess:
-        (self.dir / "logcat.txt").write_text(self.PASS_LOG)
+    def pass_call(self, on_top: bool, log: str = PASS_LOG) -> subprocess.CompletedProcess:
+        (self.dir / "logcat.txt").write_text(log)
         (self.dir / "callstate-on-call").write_text("2\n")
-        (self.dir / "ui.xml").write_text(DUMP.replace("+48 111 000 009", "+48 111 000 006"))
+        # The ring screen shows first. After the swipe the in-call screen shows the number and the hang-up button.
+        (self.dir / "ui.xml").write_text(self.RING_DUMP)
+        (self.dir / "ui-answered.xml").write_text(DUMP.replace("+48 111 000 009", "+48 111 000 006"))
         if on_top:
             (self.dir / "top").touch()
         return self.run_script("incall_pass")
@@ -328,11 +336,15 @@ class RunTest(unittest.TestCase):
     def adb_calls(self) -> list[str]:
         return (self.dir / "calls.log").read_text().splitlines()
 
-    def test_incall_pass_taps_hang_up_when_the_in_call_screen_is_already_on_top(self) -> None:
+    def test_incall_pass_answers_on_the_ring_screen_then_taps_hang_up(self) -> None:
         result = self.pass_call(on_top=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("| incall_pass | incall_pass | call-ended | call-ended | PASS |", self.summary())
         self.assertFalse([c for c in self.adb_calls() if "am start -n" in c and "CallActivity" in c])
+        calls = self.adb_calls()
+        swipe = next(i for i, c in enumerate(calls) if "input swipe 550 2000 900 2000" in c)
+        tap = next(i for i, c in enumerate(calls) if "input tap 500 900" in c)
+        self.assertLess(swipe, tap)
 
     def test_incall_pass_opens_the_in_call_screen_with_an_intent_when_it_is_not_on_top(self) -> None:
         result = self.pass_call(on_top=False)
@@ -349,6 +361,21 @@ class RunTest(unittest.TestCase):
         top = next(i for i, c in enumerate(calls) if "dumpsys activity top" in c)
         tap = next(i for i, c in enumerate(calls) if "input tap 500 900" in c)
         self.assertLess(top, tap)
+
+    def test_incall_pass_fails_when_the_app_does_not_log_the_answer(self) -> None:
+        result = self.pass_call(on_top=True, log=self.PASS_LOG.replace("pass: answered", "pass: other"))
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("| incall_pass | incall_pass | call-ended | not-answered | FAIL |", self.summary())
+        self.assertFalse([c for c in self.adb_calls() if "input tap 500 900" in c])
+
+    def test_incall_pass_fails_when_the_ring_screen_has_no_answer_button(self) -> None:
+        (self.dir / "logcat.txt").write_text(self.PASS_LOG)
+        (self.dir / "callstate-on-call").write_text("2\n")
+        (self.dir / "ui.xml").write_text(DUMP.replace("+48 111 000 009", "+48 111 000 006"))
+        (self.dir / "top").touch()
+        result = self.run_script("incall_pass")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("no-answer-button | FAIL", self.summary())
 
     # --- E2E_MIC=blackhole: the caller WAV goes into BlackHole, the app reads it as its microphone (issue #107) ---
 

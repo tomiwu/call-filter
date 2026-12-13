@@ -291,7 +291,9 @@ E2E_MIC=blackhole scripts/e2e/mic/blackhole-run.sh scripts/e2e/run.sh phone-debu
   courier new_number sales_finance robocall_first silent_caller
 ```
 
-For PCM-seam runs (default), `emu-start.sh` sets `QEMU_AUDIO_DRV=none`. Do not use that for the real microphone path.
+For PCM-seam runs (default), `emu-start.sh` sets `QEMU_AUDIO_DRV=none` and does not pass `-allow-host-audio`. Do not use that for the real microphone path.
+
+For the mic phase (`QEMU_AUDIO_IN_DRV` set to a real driver such as `coreaudio`), `emu-start.sh` passes `-allow-host-audio` to the emulator. Without that flag the emulator zeroes the host audio input, and the app hears only silence (peak 8, no transcript; issue #136). The output stays off (`QEMU_AUDIO_OUT_DRV=none`), and `blackhole-run.sh` still refuses to run when it is not. `scripts/test_emu_start.py` checks both command lines. The real effect on the Mac emulator is **not proved here**: the mic rows must show a peak near 13000 and a transcript in the full `scripts/e2e/mac-run.sh` run.
 
 ### What it proves, and what it cannot prove
 

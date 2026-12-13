@@ -6,6 +6,7 @@
 # system-images;android-36;default;x86_64. Host audio is off: the app gets the caller audio from the debug PCM seam.
 # With QEMU_AUDIO_IN_DRV or QEMU_AUDIO_OUT_DRV set, host audio is not forced off. scripts/e2e/mic/blackhole-run.sh sets them
 # (input coreaudio, output none) for the real microphone path (docs/E2E.md).
+# Then the emulator gets -allow-host-audio: without it the emulator zeroes the host input (issue #136). The output stays off.
 set -u
 AVD="${1:-callfilter36}"
 ANDROID_SERIAL="${ANDROID_SERIAL:-emulator-5554}"
@@ -19,8 +20,12 @@ pkill -9 -f "qemu-system.*-avd $AVD" 2>/dev/null; sleep 1
 rm -f "$HOME/.android/avd/$AVD.avd/"*.lock
 "$ADB" kill-server >/dev/null 2>&1; "$ADB" start-server >/dev/null 2>&1
 [ -n "${QEMU_AUDIO_IN_DRV:-}${QEMU_AUDIO_OUT_DRV:-}" ] || export QEMU_AUDIO_DRV=none
+# (The ${A[@]+...} form keeps an empty array safe under set -u in bash 3.2 on macOS.)
+# Host audio input only when the mic phase asks for a real input driver (not "none").
+HOST_AUDIO=()
+case "${QEMU_AUDIO_IN_DRV:-none}" in none) ;; *) HOST_AUDIO=(-allow-host-audio) ;; esac
 nohup "$SDK/emulator/emulator" -avd "$AVD" -port "$PORT" -no-window -no-snapshot -no-boot-anim -no-metrics \
-  -gpu swiftshader_indirect > "$OUT/emulator.log" 2>&1 &
+  ${HOST_AUDIO[@]+"${HOST_AUDIO[@]}"} -gpu swiftshader_indirect > "$OUT/emulator.log" 2>&1 &
 for i in $(seq 1 75); do
   [ "$("$ADB" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && { echo "booted after ~$((i * 4)) s"; exit 0; }
   sleep 4

@@ -433,17 +433,6 @@ incall_front() {
   incall_wait 10
 }
 
-# After a pass: the in-call screen has the number and a hang-up button. Tap it: the call ends.
-# The tap starts only when the in-call screen is on top (it was flaky before: 2 of 4 runs).
-kind_incall_pass() { # base
-  base_call "$1" || return
-  incall_front || { GOT="no-incall-screen"; return; }
-  ui_wait 15 digits "$S_NUMBER" || { GOT="no-number-on-screen"; return; }
-  ui_tap call_end 10 || { GOT="no-hang-up-button"; return; }
-  gsm_wait gone inbound 15 || { GOT="call-not-ended"; return; }
-  GOT="call-ended"
-}
-
 # After a pass the phone rings for the owner (the caller hears nothing). Nobody answers: the ring time ends, the
 # log has "pass: timeout" and the call ends. The answer and the decline need a person: see the S9 check (#15).
 kind_ring_timeout() { # base ring_seconds
@@ -544,6 +533,20 @@ kind_pass_answer() { # base spec
   [ "$(call_state)" = 2 ] || { GOT="call-not-active"; return; }
   caller_hangs_up "$2" || return
   GOT="answered-unmuted"
+}
+
+# After a pass the ring screen shows, not the in-call screen (issues #66, #67). The harness answers on the ring screen. Then the
+# in-call screen has the number and a hang-up button. Tap it: the call ends.
+# The tap starts only when the in-call screen is on top (it was flaky before: 2 of 4 runs).
+kind_incall_pass() { # base
+  pass_start "$1" 20 || return
+  ring_press accept || { GOT="no-answer-button"; return; }
+  wait_log "pass: answered" 15 || { GOT="not-answered"; return; }
+  incall_front || { GOT="no-incall-screen"; return; }
+  ui_wait 15 digits "$S_NUMBER" || { GOT="no-number-on-screen"; return; }
+  ui_tap call_end 10 || { GOT="no-hang-up-button"; return; }
+  gsm_wait gone inbound 15 || { GOT="call-not-ended"; return; }
+  GOT="call-ended"
 }
 
 # Decline: `cannot_talk` plays, the call ends, the note has the outcome.

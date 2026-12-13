@@ -10,7 +10,7 @@ The harness simulates calls on an Android emulator and checks what the `:phone` 
 - Contacts: a saved contact rings and is not answered (log line `screening: decision Ring`, call state ringing).
 - Greeting: no greeting → the call is not answered. With a greeting → the app answers, routes to the speaker, plays it.
 - Speech: the offline Vosk model hears invented Polish caller lines and the classifier drops or passes the call.
-- Ringtone: scenario `screened_silent` checks that a screened call has no active ringtone player after the filter answers (`dumpsys audio`). That is the harness substitute for gRPC output capture, which this host cannot use (see below). The harness does not prove that a contact call makes a sound: the ring of a contact call is the Fossify notification, and the emulator has no audio output here.
+- Ringtone: scenario `screened_silent` checks that a screened call that the filter does not pass (a finance sales line, dropped) has no active ringtone player after the filter answers (`dumpsys audio`). A passed call rings again for the owner (issues #66, #67), so the row must not use a passed line. That is the harness substitute for gRPC output capture, which this host cannot use (see below). The harness does not prove that a contact call makes a sound: the ring of a contact call is the Fossify notification, and the emulator has no audio output here.
 - Telecom actions: hang-up for a drop. After a pass the call stays up and rings for the owner (state `RingingForUser`, uplink muted); nobody answers, so the ring time ends and the call is hung up (scenario `ring_timeout`).
 - Uplink: the mute flag and the audio route of Telecom are right in each phase of a screened call (see "Uplink check").
 - Dial pad: the `DIAL` intent opens the dial pad with the number, the call button places a call, and the in-call screen ends it. An outgoing call is never screened.
@@ -148,7 +148,7 @@ Columns: name, invented number, contact yes/no, greeting yes/no, caller line bef
 | `unclear_ask` | `pass-ask` | An unclear line: the log has `uplink: live for the ask clip` (the clip plays once), then the call passes. |
 | `courier`, `new_number` | `pass` | A courier, or a person who says that the number is new: the call stays up. |
 | `robocall_first` | `drop` | A robocall line before the greeting. |
-| `screened_silent` | `silent` | The filter answers and no ringtone player is active. |
+| `screened_silent` | `silent` | The caller says a finance sales line, so the filter does not pass the call. The filter answers, `ring: decision Silent` is in the log, and no ringtone player is active. A passed call rings for the owner, so a pass line would fail this row. |
 | `early_first_word` | `pass-word` | The first word comes early and is heard. |
 
 Every row that listens must also have a timing line `timing: decision_ms=<n> early=<true|false> category=<name> p=<0.xx>` with `n` at most 300 (`E2E_DECISION_MS_MAX`). A row with a right result and a slower decision gets the result `slow-decision(<n>ms)`, and a row with no timing line gets `no-timing-line`. The S9 value comes from issue #15. A row that never listens (a robocall drop) has no timing line and is not checked. The classifier lines of these rows also run through the real model in `E2eLinesTest` (`:screening`), so a row and the model cannot drift apart. That test does not replace the emulator run: Vosk may write other words than the line that the voice speaks.

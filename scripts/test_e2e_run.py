@@ -41,7 +41,7 @@ case "$1" in
       [ -f "$f" ] && cat "$f" ;;
     esac; exit 0 ;;
   install)
-    # $D/install-mode: "incompatible" fails while the old app is installed (a signature change), "broken" always fails.
+    # $D/old-app: the install fails with a signature error until `uninstall`. $D/install-broken: it always fails.
     if [ -f "$D/install-broken" ]; then printf 'Performing Streamed Install\nadb: failed to install x.apk: Failure [INSTALL_FAILED_OLDER_SDK]\n'; exit 1; fi
     if [ -f "$D/old-app" ]; then
       printf 'Performing Streamed Install\nadb: failed to install x.apk: Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package signatures do not match]\n'

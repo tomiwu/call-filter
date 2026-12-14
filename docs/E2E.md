@@ -64,6 +64,8 @@ scripts/e2e/run.sh courier dial_out          # only these rows (names from the t
 
 The APK must be a **debug** build with the Vosk model (`python3 scripts/vosk_model.py` first). The model is in `phone/src/main/assets` (git-ignored), and `:phone` packages it from there. `E2E_SKIP_INSTALL=1` skips the install and uses the app that is on the emulator.
 
+If the install fails, `run.sh` prints the full `adb install` output and stops with exit code 1. When the output has `INSTALL_FAILED_UPDATE_INCOMPATIBLE` (the debug app on the emulator has another signature, for example a CI build and a local build), `run.sh` prints that error, runs `adb uninstall` for the debug app on the emulator, and installs again. This is safe because `scripts/e2e/target.sh` allows an emulator only. The uninstall also removes the app data: `run.sh` sets the role, the permissions and the test contact again. Any other install error is not repaired.
+
 `run.sh` makes the fixtures on the first run (`scripts/e2e/fixtures/`, not in git), installs the APK with all permissions granted, marks the first-run help screen as shown, sets the default Phone app role, turns on the accessibility service (`io.github.tomiwu.callfilter.app.dialer.CallAudioAccessibilityService`, in `:screening`), and adds the test contact. It stops with exit code 1 if the install fails or the app does not get the role.
 
 Output goes to `scripts/e2e/out/<time>/`:
@@ -86,7 +88,7 @@ It goes from a cold start to one pass/fail table. It needs no person, no real mi
 | Option | APK that the run uses |
 | --- | --- |
 | `--apk PATH` | A given debug APK of `:phone` (with the Vosk model). |
-| `--ref REF` | The `call-filter-debug` artifact of the latest green `CI` run of the branch or tag `REF` (`gh run list` and `gh run download`; `gh` must be logged in). |
+| `--ref REF` | The `call-filter-smoke-apk` artifact of the latest green `release-apk.yml` run of the branch or tag `REF` (`gh run list` and `gh run download`; `gh` must be logged in). That workflow runs `scripts/vosk_model.py`, so the APK has the Vosk model. The `CI` workflow does not, so `--ref` never uses its APK. When `REF` has no green `release-apk.yml` run, the script stops and prints `gh workflow run release-apk.yml --ref REF`. |
 | none | `./gradlew :phone:assembleDebug`. It needs a JDK. |
 
 `ROW...` are row names from `scenarios.tsv` and `scenarios-ui.tsv`. With no names, all rows run.
@@ -94,7 +96,7 @@ It goes from a cold start to one pass/fail table. It needs no person, no real mi
 Steps:
 
 1. **Host check.** The script looks for `python3`, `adb`, the emulator binary, the AVD `callfilter36`, the helper `cfaudio` and the audio device `BlackHole 2ch`. It lists each missing item with the fix, and exits with code 2 before it starts anything. It also refuses to start when the default input is already BlackHole (an earlier run was killed).
-2. **APK.** As in the table.
+2. **APK.** As in the table. Then the script checks that the APK has `assets/vosk-model-small-pl-0.22/`. When it has not, the script exits with code 2 before it starts the emulator, and the message names the missing model (without it, every row that listens fails with `speech-to-text model failed: FileNotFoundException`, issue #137). This check also covers `--apk` and the Gradle build.
 3. **Seam run.** `emu-start.sh` cold-boots the emulator. `run.sh` runs all rows with the PCM seam. The rows of `uplink.tsv` have their uplink check here too.
 4. **Microphone run.** `blackhole-run.sh` restarts the emulator with BlackHole as the default input (the emulator reads the default input only when it boots), and `run.sh` runs with `E2E_MIC=blackhole`. These rows run: each row of `scenarios.tsv` with a caller line, and each row of `uplink.tsv`. These rows also have the uplink check (#104).
 5. **Table.** The script writes `summary.md` and `results.tsv` in `scripts/e2e/out/mac-<time>/` and prints the table. Columns: phase, scenario, kind, expected, got, result, uplink, seconds, peak, zero reads, transcript. The folders `seam/` and `mic/` have the normal output of `run.sh`, and `seam.log` and `mic.log` have its screen output.

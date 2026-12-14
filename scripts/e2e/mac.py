@@ -10,15 +10,20 @@
         phase `mic`) and the row `time_budget`.
   mac.py failed RESULTS.tsv
         exit 1 when a row has the result FAIL, or when the table has no row.
+  mac.py apk-model APK
+        exit 0 when the APK has the Vosk model folder (assets/vosk-model-small-pl-0.22/). Exit 1 when it has not, or when
+        the file is not a zip.
 """
 from __future__ import annotations
 
 import sys
+import zipfile
 
 RESULT_COLUMNS = ["scenario", "kind", "expect", "got", "result", "uplink", "seconds", "peak", "zeroReads", "transcript"]
 HEADER = ["phase", *RESULT_COLUMNS]
 GUARD_PHASE = "mic"
 DEFAULT_BUDGET_SECONDS = 720
+MODEL_DIR = "assets/vosk-model-small-pl-0.22/"
 
 
 def read_rows(path: str) -> list[list[str]]:
@@ -85,6 +90,15 @@ def failed(table: str) -> bool:
     return not lines or any(len(f) > 5 and f[5] == "FAIL" for f in lines)
 
 
+def apk_has_model(path: str) -> bool:
+    """True when the APK (a zip) has at least one file in the Vosk model folder."""
+    try:
+        with zipfile.ZipFile(path) as apk:
+            return any(name.startswith(MODEL_DIR) and not name.endswith("/") for name in apk.namelist())
+    except (OSError, zipfile.BadZipFile):
+        return False
+
+
 def parse_phase(spec: str) -> tuple[str, str, int] | None:
     """`seam=path/results.tsv:0` gives ("seam", "path/results.tsv", 0)."""
     name, _, rest = spec.partition("=")
@@ -123,6 +137,8 @@ def run(argv: list[str]) -> int:
     if command == "failed" and len(args) == 1:
         with open(args[0], encoding="utf-8") as handle:
             return 1 if failed(handle.read()) else 0
+    if command == "apk-model" and len(args) == 1:
+        return 0 if apk_has_model(args[0]) else 1
     print(__doc__, file=sys.stderr)
     return 2
 

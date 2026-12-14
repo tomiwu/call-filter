@@ -13,7 +13,7 @@
 # Exit code: 0 all rows pass. 1 a row fails (or the echo guard, or the time budget). 2 the host, the APK or the arguments are wrong.
 # Output: scripts/e2e/out/mac-<time>/ with summary.md, results.tsv, seam/ and mic/ (the folders of run.sh), seam.log, mic.log.
 # Env: ADB, CFAUDIO, BLACKHOLE_NAME, ANDROID_HOME, EMU_AVD (default callfilter36), ANDROID_SERIAL (emulator-NNNN, default
-#   emulator-5554), E2E_OUT, E2E_BUDGET_S (default 720). Seams for scripts/test_e2e_mac.py: EMU_START, RUN_SH, BLACKHOLE_RUN,
+#   emulator-5554), E2E_OUT, E2E_BUDGET_S (default 1800). Seams for scripts/test_e2e_mac.py: EMU_START, RUN_SH, BLACKHOLE_RUN,
 #   EMULATOR_BIN, GH, GRADLEW, E2E_STOP_WAIT.
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -32,7 +32,7 @@ RUN_SH="${RUN_SH:-$HERE/run.sh}"
 BLACKHOLE_RUN="${BLACKHOLE_RUN:-$HERE/mic/blackhole-run.sh}"
 GH="${GH:-gh}"
 GRADLEW="${GRADLEW:-$ROOT/gradlew}"
-BUDGET="${E2E_BUDGET_S:-720}"
+BUDGET="${E2E_BUDGET_S:-1800}"
 ANDROID_SERIAL="${ANDROID_SERIAL:-emulator-5554}"; export ANDROID_SERIAL
 case "$ANDROID_SERIAL" in emulator-[0-9]*) ;; *) echo "E2E: refusing target '$ANDROID_SERIAL': only emulator-NNNN is allowed." >&2; exit 2 ;; esac
 

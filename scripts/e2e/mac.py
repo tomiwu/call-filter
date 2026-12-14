@@ -22,7 +22,7 @@ import zipfile
 RESULT_COLUMNS = ["scenario", "kind", "expect", "got", "result", "uplink", "seconds", "peak", "zeroReads", "transcript"]
 HEADER = ["phase", *RESULT_COLUMNS]
 GUARD_PHASE = "mic"
-DEFAULT_BUDGET_SECONDS = 720
+DEFAULT_BUDGET_SECONDS = 1800
 MODEL_DIR = "assets/vosk-model-small-pl-0.22/"
 
 

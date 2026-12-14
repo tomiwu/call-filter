@@ -198,6 +198,30 @@ class MergeTest(unittest.TestCase):
         self.assertIsNone(mac.parse_phase("seam"))
         self.assertIsNone(mac.parse_phase("seam=a.tsv:x"))
 
+    def test_the_default_budget_fits_a_full_run(self) -> None:
+        # Issue #138: a full run took 1234 s (seam 795 s, mic 400 s). The default must pass it with a margin.
+        self.assertEqual(mac.DEFAULT_BUDGET_SECONDS, 1800)
+        self.assertGreaterEqual(mac.DEFAULT_BUDGET_SECONDS, 1234 * 1.4)
+
+    def test_the_default_budget_is_the_same_in_the_script_the_module_and_the_docs(self) -> None:
+        script = MAC_RUN.read_text()
+        self.assertIn('BUDGET="${E2E_BUDGET_S:-1800}"', script)
+        self.assertIn("E2E_BUDGET_S (default 1800)", script)
+        docs = (Path(__file__).parent.parent / "docs" / "E2E.md").read_text()
+        self.assertIn("at most 1800 s (30 minutes)", docs)
+        self.assertNotIn("720", docs)
+
+    def test_the_merge_command_uses_the_default_budget(self) -> None:
+        def budget_got(elapsed: int) -> str:
+            path = Path(tempfile.mkdtemp()) / "s.tsv"
+            path.write_text(table())
+            self.addCleanup(path.unlink)
+            text = mac.parse_merge(["--elapsed", str(elapsed), f"seam={path}:0"])
+            return next(r[4] for r in (l.split("\t") for l in text.splitlines()) if r[1] == "time_budget")
+        self.assertEqual(budget_got(1234), "under-budget")
+        self.assertEqual(budget_got(1800), "under-budget")
+        self.assertEqual(budget_got(1801), "1801s-over-1800s")
+
     def test_the_merge_command_rejects_a_wrong_argument(self) -> None:
         self.assertEqual(mac.run(["merge"]), 2)
         self.assertEqual(mac.run(["merge", "--budget", "x", "seam=a:0"]), 2)

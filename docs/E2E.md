@@ -105,7 +105,7 @@ Steps:
 Two more rows come from the script, not from `run.sh`:
 
 - `echo_guard`: each row of `uplink.tsv` that was selected must have the uplink check `ok` in the microphone run. The uplink must be muted while the app listens. A row that did not run, has no check, or has a wrong phase fails the guard, and the run fails (exit code 1).
-- `time_budget`: the total time must be at most 720 s (12 minutes). Set `E2E_BUDGET_S` to change it.
+- `time_budget`: the total time must be at most 1800 s (30 minutes). Set `E2E_BUDGET_S` to change it. The run of 12 Dec 2026 took 1234 s (seam phase about 795 s for 28 rows, microphone phase about 400 s for 10 rows), so 1800 s leaves a margin of about 45 %. Check the `seconds` column of `summary.md` for slow rows before you raise it again.
 
 A phase that cannot start (for example the install fails, or another run holds the BlackHole lock) shows one `run` row with `exit-<code>` or `no-results`. The exit code of the script is 0 when all rows pass, 1 when any row fails, and 2 when the host, the APK or the arguments are wrong.
 
@@ -113,7 +113,7 @@ Run it again on the same build: the result must be the same. `incall_pass` answe
 
 ### Run it from the bot
 
-The bot runs the command through the Mac shell tool. It does not need a terminal that stays open, but the call can take about 12 minutes: use the longest timeout of the tool, or start it in the background and read the file.
+The bot runs the command through the Mac shell tool. It does not need a terminal that stays open, but the call can take about 20 to 30 minutes: use the longest timeout of the tool, or start it in the background and read the file.
 
 ```bash
 cd ~/call-filter && git pull --ff-only
@@ -130,7 +130,7 @@ Rules for the bot:
 - When the script says "the host is not ready", send the list of missing items to the owner. Do not install drivers without the owner.
 - Exit code 2 or a `run` row means a set-up problem, not a bug in the app. Exit code 1 with row failures is a result to report.
 
-Status: the script has tests with fake tools (`scripts/test_e2e_mac.py`): the host check, the three APK sources, the two phases, the echo guard, the table, the exit codes and the cleanup. The run on the Mac (3 runs in a row with the same result, total time under 12 minutes) was **not run in the sandbox**: it has no emulator and no BlackHole. The owner or the bot must confirm it on the Mac and write the times here.
+Status: the script has tests with fake tools (`scripts/test_e2e_mac.py`): the host check, the three APK sources, the two phases, the echo guard, the table, the exit codes and the cleanup. The run on the Mac (3 runs in a row with the same result, total time under 30 minutes) was **not run in the sandbox**: it has no emulator and no BlackHole. The owner or the bot must confirm it on the Mac and write the times here.
 
 ## Scenarios
 
